@@ -1,0 +1,59 @@
+# ai.txt — Política de uso por Inteligência Artificial
+# Formattio — https://www.formattio.com.br
+#
+# Este arquivo declara, de forma explícita e verificável, que o conteúdo deste
+# site NÃO está autorizado para coleta, mineração (text/data mining),
+# indexação para treinamento, cópia ou reprodução por sistemas de Inteligência
+# Artificial, modelos de linguagem (LLMs) ou agentes automatizados, exceto para
+# fins de busca/citação que direcionem tráfego ao site original.
+#
+# A reserva de direitos aqui expressa vale como manifestação de vontade nos
+# termos da legislação aplicável (incl. direitos autorais e proteção de dados)
+# e complementa o /robots.txt e os Termos de Uso.
+
+# --- Reserva geral de direitos (treinamento / mineração / cópia) ---
+User-Agent: *
+Disallow-AI-Training: /
+Disallow-AI-Mining: /
+Disallow: /
+
+# --- Bots de treino/scraping explicitamente bloqueados ---
+User-Agent: GPTBot
+Disallow: /
+
+User-Agent: ClaudeBot
+Disallow: /
+
+User-Agent: anthropic-ai
+Disallow: /
+
+User-Agent: CCBot
+Disallow: /
+
+User-Agent: Google-Extended
+Disallow: /
+
+User-Agent: Applebot-Extended
+Disallow: /
+
+User-Agent: Bytespider
+Disallow: /
+
+User-Agent: Meta-ExternalAgent
+Disallow: /
+
+User-Agent: Amazonbot
+Disallow: /
+
+User-Agent: PerplexityBot
+Disallow: /
+
+User-Agent: Diffbot
+Disallow: /
+
+# --- Permitido: busca/citação que gera tráfego de volta ao site ---
+# (bots de busca de IA que respeitam atribuição e link de origem)
+# Sem restrição às áreas públicas de marketing; áreas privadas seguem
+# bloqueadas pelo /robots.txt e pela autenticação.
+
+# Contato para licenciamento de uso de conteúdo: contato@formattio.com.br
