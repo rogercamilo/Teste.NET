@@ -24,6 +24,13 @@ export async function GET(request: Request) {
   const user = session?.user as SU | undefined;
   if (!user?.organizacaoId) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
 
+  // Teto DURO anti-scraping: barra extração em massa repetida da listagem (até
+  // 1000 linhas por chamada). Folgado para o uso legítimo da UI.
+  const rl = await limiters.leituraListagem(user.id ?? getClientIp(request));
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Muitas requisições. Aguarde antes de tentar novamente." }, { status: 429 });
+  }
+
   try {
     const { searchParams } = new URL(request.url);
     const grupoFormacaoId = searchParams.get("grupoFormacaoId");

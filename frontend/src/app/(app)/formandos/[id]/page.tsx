@@ -1,6 +1,9 @@
 ﻿import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { getClientIpFromHeaders } from "@/lib/audit-log";
+import { registrarLeituraFicha } from "@/lib/leitura-anomalia";
 import { getOrgBranding } from "@/lib/org-cache";
 import { toFormando, toComentario, toEvento, toPresenca, toAgendamento, toGrupoFormacao } from "@/lib/converters";
 import type { SessionUser } from "@/lib/auth-helpers";
@@ -32,6 +35,17 @@ export default async function FormandoDetailPage({
   ]);
 
   if (!formandoRow) redirect("/formandos");
+
+  // Detecção de anomalia (não bloqueia): conta leituras de fichas distintas por
+  // usuário; uma rajada anômala dispara alerta de scraping. Só após confirmar
+  // que a ficha existe e é acessível, para não contar sondagens de 404.
+  registrarLeituraFicha({
+    userId: user.id,
+    organizacaoId: user.organizacaoId,
+    ip: getClientIpFromHeaders(await headers()),
+    fichaId: id,
+    recurso: "ficha_formando",
+  });
 
   // Uma única rodada paralela após carregar formando+org: processos (condicional
   // ao tipo de org), coleções do formando e cartas de etapa não dependem entre si.

@@ -148,6 +148,21 @@ export const limiters = {
   /** 5 data exports per user per hour — prevents bulk data harvesting. */
   export: (userId: string) => rateLimit(`export:${userId}`, 5, 60 * 60 * 1000),
 
+  /**
+   * 120 leituras de ficha individual por usuário por minuto (API). Teto DURO
+   * anti-scraping: um humano abre pouquíssimas fichas/min; 120 cobre uso intenso
+   * e chamadas repetidas da UI, mas corta a varredura automatizada da ficha via
+   * API. Complementa o alerta de anomalia (lib/leitura-anomalia.ts).
+   */
+  leituraFicha: (userId: string) => rateLimit(`leitura_ficha:${userId}`, 120, 60 * 1000),
+
+  /**
+   * 60 leituras de listagem por usuário por minuto (API). A UI carrega a lista
+   * poucas vezes por navegação; 60/min é folgado para o uso legítimo e barra a
+   * extração em massa repetida do endpoint de listagem (retorna até 1000 linhas).
+   */
+  leituraListagem: (userId: string) => rateLimit(`leitura_listagem:${userId}`, 60, 60 * 1000),
+
   /** 10 invite acceptances per IP per hour — prevents bulk account creation. */
   conviteAccept: (ip: string) => rateLimit(`convite_accept:${ip}`, 10, 60 * 60 * 1000),
 

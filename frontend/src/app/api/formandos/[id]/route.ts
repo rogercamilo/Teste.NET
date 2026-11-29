@@ -5,16 +5,24 @@ import { logAction, logError, getClientIp } from "@/lib/audit-log";
 import { limiters } from "@/lib/rate-limit";
 import { UpdateFormandoSchema, isValidId, parseJson } from "@/lib/schemas";
 import { offboardFidellis } from "@/lib/fidellis-integration";
+import { registrarLeituraFicha } from "@/lib/leitura-anomalia";
 
 import { SessionUser as SU } from "@/lib/auth-helpers";
 type Params = { params: Promise<{ id: string }> };
 
 import { toFormando } from "@/lib/converters";
 
-export async function GET(_req: Request, { params }: Params) {
+export async function GET(req: Request, { params }: Params) {
   const session = await auth();
   const user = session?.user as SU | undefined;
   if (!user?.organizacaoId) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+
+  // Teto DURO anti-scraping na leitura de ficha via API (ver limiters.leituraFicha).
+  const rl = await limiters.leituraFicha(user.id ?? getClientIp(req));
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Muitas requisições. Aguarde antes de tentar novamente." }, { status: 429 });
+  }
+
   try {
     const { id } = await params;
     if (!isValidId(id)) return Response.json({ error: "Não encontrado" }, { status: 404 });
@@ -26,6 +34,15 @@ export async function GET(_req: Request, { params }: Params) {
       include: { progressoEtapas: true, grupoFormacao: { select: { gradeId: true } } },
     });
     if (!row) return NextResponse.json({ error: "Não encontrado" }, { status: 404 });
+
+    // Alerta de anomalia (não bloqueia): alimenta o detector de leitura em massa.
+    registrarLeituraFicha({
+      userId: user.id,
+      organizacaoId: user.organizacaoId,
+      ip: getClientIp(req),
+      fichaId: id,
+      recurso: "ficha_formando(api)",
+    });
 
     const { grupoFormacao, ...rest } = row;
     let totalFormacoes = rest.totalFormacoes;

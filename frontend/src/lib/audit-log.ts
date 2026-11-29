@@ -176,6 +176,7 @@ export type AuditAction =
   | "comunicado_sent"
   | "bulk_action_applied"
   | "db_pool_alert"
+  | "leitura_massa_detectada"
   | "email_suppressed"
   | "email_send_skipped_suppressed"
   | "lead_subscribed"
@@ -215,7 +216,7 @@ export function anonymizeIp(ip: string | null | undefined): string {
   return "unknown";
 }
 
-export function getClientIp(request: Request): string {
+export function getClientIpFromHeaders(headers: Headers): string {
   // Only trust forwarded headers when explicitly behind a known reverse proxy.
   // Without TRUST_PROXY=true an attacker can spoof these headers to bypass rate limits.
   if (process.env.TRUST_PROXY === "true") {
@@ -224,7 +225,7 @@ export function getClientIp(request: Request): string {
     // que o Envoy apenas anexa, deixando qualquer valor forjado pelo cliente à frente.
     // Fonte canônica do IP real no Railway; crítico num produto multi-tenant para impedir
     // que um atacante forje o IP de um tenant e esgote o rate-limit dos seus usuários.
-    const envoy = request.headers.get("x-envoy-external-address")?.trim();
+    const envoy = headers.get("x-envoy-external-address")?.trim();
 
     // Atrás do proxy da Cloudflare (nuvem laranja), o peer imediato reportado pelo
     // Envoy é um IP de EGRESS da Cloudflare — não o visitante. O IP real vem em
@@ -233,20 +234,26 @@ export function getClientIp(request: Request): string {
     // isso barra spoof de um atacante que bata direto no origin do Railway forjando
     // o header. Fora da Cloudflare (envoy não-CF) o ramo é inerte — retrocompatível.
     if (envoy && isCloudflareIp(envoy)) {
-      const cf = request.headers.get("cf-connecting-ip")?.trim();
+      const cf = headers.get("cf-connecting-ip")?.trim();
       if (cf) return cf;
     }
     if (envoy) return envoy;
 
     // Fallback (ambientes sem Envoy): usa o ÚLTIMO hop do X-Forwarded-For — o que o proxy
     // confiável anexou — nunca o primeiro, que é controlado pelo cliente.
-    const forwarded = request.headers.get("x-forwarded-for");
+    const forwarded = headers.get("x-forwarded-for");
     if (forwarded) {
       const hops = forwarded.split(",").map((h) => h.trim()).filter(Boolean);
       if (hops.length > 0) return hops[hops.length - 1];
     }
   }
-  return request.headers.get("x-real-ip") ?? "unknown";
+  return headers.get("x-real-ip") ?? "unknown";
+}
+
+/** Extrai o IP do cliente de uma Request (rotas de API). Para Server Components,
+ *  use `getClientIpFromHeaders(await headers())`. */
+export function getClientIp(request: Request): string {
+  return getClientIpFromHeaders(request.headers);
 }
 
 export function logError(
