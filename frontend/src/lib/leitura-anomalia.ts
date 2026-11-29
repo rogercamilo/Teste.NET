@@ -35,32 +35,37 @@ interface Tracker {
   lastAlert: number;
 }
 
-const byUser = new Map<string, Tracker>();
+// Chave do bucket = `${userId}:${tipo}` — cada tipo de recurso (ficha, dossiê…)
+// tem contagem independente, para um não diluir a rajada do outro.
+const byBucket = new Map<string, Tracker>();
 let lastCleanup = Date.now();
 const CLEANUP_INTERVAL = 10 * 60_000;
 
 function cleanup(now: number): void {
-  for (const [key, t] of byUser) {
+  for (const [key, t] of byBucket) {
     const janelaExpirada = now - t.windowStart >= WINDOW_MS;
     const cooldownExpirado = now - t.lastAlert >= ALERT_COOLDOWN_MS;
-    if (janelaExpirada && cooldownExpirado) byUser.delete(key);
+    if (janelaExpirada && cooldownExpirado) byBucket.delete(key);
   }
 }
 
 /**
- * Registra a leitura de uma ficha e dispara o alerta se o padrão for anômalo.
+ * Registra a leitura de um recurso individual (ficha, dossiê…) e dispara o alerta
+ * se o padrão for anômalo (muitos registros DISTINTOS do mesmo tipo numa janela).
  * Chamada em fire-and-forget; nunca lança.
+ *
+ * `tipo` é o discriminador ESTÁVEL do bucket (ex.: "ficha_formando") — leituras do
+ * mesmo recurso pela página e pela API devem usar o mesmo `tipo` para agregarem.
  */
-export function registrarLeituraFicha(opts: {
+export function registrarLeituraRecurso(opts: {
   userId?: string;
   organizacaoId?: string;
   ip?: string;
-  fichaId: string;
-  /** Rótulo do recurso lido (ex.: "ficha_formando", "ficha_formando(api)"). */
-  recurso?: string;
+  tipo: string;
+  recursoId: string;
 }): void {
-  const { userId, organizacaoId, ip, fichaId, recurso = "ficha_formando" } = opts;
-  if (!userId || !fichaId) return;
+  const { userId, organizacaoId, ip, tipo, recursoId } = opts;
+  if (!userId || !recursoId) return;
 
   try {
     const now = Date.now();
@@ -69,13 +74,14 @@ export function registrarLeituraFicha(opts: {
       lastCleanup = now;
     }
 
-    let t = byUser.get(userId);
+    const bucketKey = `${userId}:${tipo}`;
+    let t = byBucket.get(bucketKey);
     if (!t || now - t.windowStart >= WINDOW_MS) {
       // Janela nova: preserva o lastAlert para honrar o cooldown entre rajadas.
       t = { ids: new Set(), windowStart: now, lastAlert: t?.lastAlert ?? 0 };
-      byUser.set(userId, t);
+      byBucket.set(bucketKey, t);
     }
-    t.ids.add(fichaId);
+    t.ids.add(recursoId);
 
     if (t.ids.size >= THRESHOLD && now - t.lastAlert >= ALERT_COOLDOWN_MS) {
       t.lastAlert = now;
@@ -84,7 +90,7 @@ export function registrarLeituraFicha(opts: {
         userId,
         ip,
         {
-          recurso,
+          recurso: tipo,
           distintos: t.ids.size,
           janelaMin: Math.round(WINDOW_MS / 60_000),
         },
@@ -97,4 +103,20 @@ export function registrarLeituraFicha(opts: {
   } catch {
     // Best-effort: jamais interrompe a leitura por causa da telemetria.
   }
+}
+
+/** Atalho para a leitura de ficha de formando (o recurso mais sensível). */
+export function registrarLeituraFicha(opts: {
+  userId?: string;
+  organizacaoId?: string;
+  ip?: string;
+  fichaId: string;
+}): void {
+  registrarLeituraRecurso({
+    userId: opts.userId,
+    organizacaoId: opts.organizacaoId,
+    ip: opts.ip,
+    tipo: "ficha_formando",
+    recursoId: opts.fichaId,
+  });
 }

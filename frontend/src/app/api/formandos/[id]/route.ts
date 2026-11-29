@@ -17,8 +17,8 @@ export async function GET(req: Request, { params }: Params) {
   const user = session?.user as SU | undefined;
   if (!user?.organizacaoId) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
 
-  // Teto DURO anti-scraping na leitura de ficha via API (ver limiters.leituraFicha).
-  const rl = await limiters.leituraFicha(user.id ?? getClientIp(req));
+  // Teto DURO anti-scraping na leitura de ficha via API.
+  const rl = await limiters.leituraDetalhe("formando", user.id ?? getClientIp(req));
   if (!rl.allowed) {
     return NextResponse.json({ error: "Muitas requisições. Aguarde antes de tentar novamente." }, { status: 429 });
   }
@@ -41,7 +41,6 @@ export async function GET(req: Request, { params }: Params) {
       organizacaoId: user.organizacaoId,
       ip: getClientIp(req),
       fichaId: id,
-      recurso: "ficha_formando(api)",
     });
 
     const { grupoFormacao, ...rest } = row;

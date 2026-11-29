@@ -44,7 +44,6 @@ export default async function FormandoDetailPage({
     organizacaoId: user.organizacaoId,
     ip: getClientIpFromHeaders(await headers()),
     fichaId: id,
-    recurso: "ficha_formando",
   });
 
   // Uma única rodada paralela após carregar formando+org: processos (condicional

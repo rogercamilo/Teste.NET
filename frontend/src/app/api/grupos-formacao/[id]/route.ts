@@ -10,10 +10,17 @@ import { criarNotificacao } from "@/lib/notificacoes";
 type Params = { params: Promise<{ id: string }> };
 import { toGrupoFormacao } from "@/lib/converters";
 
-export async function GET(_req: Request, { params }: Params) {
+export async function GET(req: Request, { params }: Params) {
   const session = await auth();
   const user = session?.user as SU | undefined;
   if (!user?.organizacaoId) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+
+  // Teto DURO anti-scraping na leitura de grupo via API.
+  const rl = await limiters.leituraDetalhe("grupo", user.id ?? getClientIp(req));
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Muitas requisições. Aguarde antes de tentar novamente." }, { status: 429 });
+  }
+
   const { id } = await params;
   if (!isValidId(id)) return Response.json({ error: "Não encontrado" }, { status: 404 });
   try {

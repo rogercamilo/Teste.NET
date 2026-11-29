@@ -149,19 +149,30 @@ export const limiters = {
   export: (userId: string) => rateLimit(`export:${userId}`, 5, 60 * 60 * 1000),
 
   /**
-   * 120 leituras de ficha individual por usuário por minuto (API). Teto DURO
-   * anti-scraping: um humano abre pouquíssimas fichas/min; 120 cobre uso intenso
-   * e chamadas repetidas da UI, mas corta a varredura automatizada da ficha via
-   * API. Complementa o alerta de anomalia (lib/leitura-anomalia.ts).
+   * 120 leituras de registro individual por usuário/recurso por minuto (API).
+   * Teto DURO anti-scraping: um humano abre pouquíssimos registros/min; 120 cobre
+   * uso intenso e chamadas repetidas da UI, mas corta a varredura automatizada.
+   * Bucket separado por `recurso` (ex.: "formando", "grupo", "relatorio") para não
+   * misturar orçamentos entre telas. Complementa lib/leitura-anomalia.ts.
    */
-  leituraFicha: (userId: string) => rateLimit(`leitura_ficha:${userId}`, 120, 60 * 1000),
+  leituraDetalhe: (recurso: string, userId: string) =>
+    rateLimit(`leitura_det:${recurso}:${userId}`, 120, 60 * 1000),
 
   /**
-   * 60 leituras de listagem por usuário por minuto (API). A UI carrega a lista
-   * poucas vezes por navegação; 60/min é folgado para o uso legítimo e barra a
-   * extração em massa repetida do endpoint de listagem (retorna até 1000 linhas).
+   * 60 leituras de listagem por usuário/recurso por minuto (API). A UI carrega a
+   * lista poucas vezes por navegação; 60/min é folgado para o uso legítimo e barra
+   * a extração em massa repetida do endpoint de listagem.
    */
-  leituraListagem: (userId: string) => rateLimit(`leitura_listagem:${userId}`, 60, 60 * 1000),
+  leituraListagem: (recurso: string, userId: string) =>
+    rateLimit(`leitura_lst:${recurso}:${userId}`, 60, 60 * 1000),
+
+  /**
+   * 40 leituras de dossiê consolidado por usuário por minuto (API). Mais apertado
+   * que `leituraDetalhe` porque o dossiê é o dado pessoal COMPLETO de um formando
+   * em JSON (joia da coroa) e não faz parte de um fluxo de cliques rápido. Barra o
+   * agente que itera formandoIds puxando o perfil inteiro de cada pessoa.
+   */
+  leituraDossie: (userId: string) => rateLimit(`leitura_dossie:${userId}`, 40, 60 * 1000),
 
   /** 10 invite acceptances per IP per hour — prevents bulk account creation. */
   conviteAccept: (ip: string) => rateLimit(`convite_accept:${ip}`, 10, 60 * 60 * 1000),

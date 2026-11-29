@@ -196,9 +196,35 @@ describe("limiters", () => {
 
   for (const [nome, arg] of restantes) {
     it(`${nome} libera a primeira chamada`, async () => {
-      const res = await limiters[nome](k(arg));
+      // `limiters[nome]` é a união de todas as assinaturas (algumas com 2 args);
+      // os presets em `restantes` são todos de 1 arg, então afrouxamos o tipo.
+      const fn = limiters[nome] as unknown as (
+        a: string
+      ) => Promise<{ allowed: boolean; remaining: number }>;
+      const res = await fn(k(arg));
       expect(res.allowed).toBe(true);
       expect(res.remaining).toBeGreaterThanOrEqual(0);
     });
   }
+
+  // ── Limitadores de leitura (anti-scraping) ──
+  it("leituraDetalhe separa buckets por recurso", async () => {
+    const uid = k("det-user");
+    const a = await limiters.leituraDetalhe("formando", uid);
+    const b = await limiters.leituraDetalhe("grupo", uid);
+    expect(a.allowed).toBe(true);
+    expect(b.allowed).toBe(true);
+  });
+
+  it("leituraListagem libera a primeira chamada", async () => {
+    const res = await limiters.leituraListagem("relatorio", k("lst-user"));
+    expect(res.allowed).toBe(true);
+  });
+
+  it("leituraDossie bloqueia após 40 leituras no minuto", async () => {
+    const uid = k("dossie-user");
+    for (let i = 0; i < 40; i++) await limiters.leituraDossie(uid);
+    const res = await limiters.leituraDossie(uid);
+    expect(res.allowed).toBe(false);
+  });
 });

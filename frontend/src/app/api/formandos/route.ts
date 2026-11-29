@@ -26,7 +26,7 @@ export async function GET(request: Request) {
 
   // Teto DURO anti-scraping: barra extração em massa repetida da listagem (até
   // 1000 linhas por chamada). Folgado para o uso legítimo da UI.
-  const rl = await limiters.leituraListagem(user.id ?? getClientIp(request));
+  const rl = await limiters.leituraListagem("formando", user.id ?? getClientIp(request));
   if (!rl.allowed) {
     return NextResponse.json({ error: "Muitas requisições. Aguarde antes de tentar novamente." }, { status: 429 });
   }

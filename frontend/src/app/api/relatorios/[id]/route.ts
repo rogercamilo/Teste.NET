@@ -11,6 +11,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const user = session?.user as SU | undefined;
   if (!user?.organizacaoId) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
 
+  // Teto DURO anti-scraping na leitura de relatório via API.
+  const rl = await limiters.leituraDetalhe("relatorio", user.id ?? getClientIp(request));
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Muitas requisições. Aguarde antes de tentar novamente." }, { status: 429 });
+  }
+
   try {
     const { id } = await params;
     const row = await prisma.relatorioEtapa.findFirst({

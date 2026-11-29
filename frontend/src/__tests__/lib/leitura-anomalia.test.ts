@@ -8,11 +8,12 @@ vi.mock("@/lib/audit-log", () => ({
 // O módulo lê os thresholds de env no load. Setamos ANTES do import dinâmico
 // (import estático seria içado acima destas atribuições — gotcha de ESM).
 let registrarLeituraFicha: typeof import("@/lib/leitura-anomalia").registrarLeituraFicha;
+let registrarLeituraRecurso: typeof import("@/lib/leitura-anomalia").registrarLeituraRecurso;
 
 beforeAll(async () => {
   process.env.LEITURA_ANOMALIA_WINDOW_MS = "60000";
   process.env.LEITURA_ANOMALIA_THRESHOLD = "5";
-  ({ registrarLeituraFicha } = await import("@/lib/leitura-anomalia"));
+  ({ registrarLeituraFicha, registrarLeituraRecurso } = await import("@/lib/leitura-anomalia"));
 });
 
 function lerFichas(userId: string, ids: string[]) {
@@ -59,5 +60,24 @@ describe("registrarLeituraFicha (detecção de anomalia de leitura)", () => {
     lerFichas("u-cooldown", ids); // cruza o limiar uma vez; zera e segue contando
     // Só um alerta mesmo com 20 fichas (o cooldown bloqueia o segundo).
     expect(logAction).toHaveBeenCalledTimes(1);
+  });
+
+  it("tipos distintos têm buckets independentes (não somam entre si)", () => {
+    // 4 fichas + 4 dossiês para o mesmo usuário: nenhum tipo cruza o limiar de 5.
+    for (const id of ["a", "b", "c", "d"]) {
+      registrarLeituraRecurso({ userId: "u-mix", tipo: "ficha_formando", recursoId: id });
+      registrarLeituraRecurso({ userId: "u-mix", tipo: "dossie_formando", recursoId: id });
+    }
+    expect(logAction).not.toHaveBeenCalled();
+  });
+
+  it("alerta rotula o recurso com o tipo informado", () => {
+    const ids = Array.from({ length: 5 }, (_, i) => `d${i}`);
+    for (const recursoId of ids) {
+      registrarLeituraRecurso({ userId: "u-dossie", organizacaoId: "org1", tipo: "dossie_formando", recursoId });
+    }
+    expect(logAction).toHaveBeenCalledTimes(1);
+    const [, , , detalhes] = logAction.mock.calls[0];
+    expect(detalhes).toMatchObject({ recurso: "dossie_formando", distintos: 5 });
   });
 });
