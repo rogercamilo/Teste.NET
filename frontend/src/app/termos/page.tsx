@@ -25,19 +25,20 @@ const tocSections = [
   { id: "uso-aceitavel", num: "7", label: "Uso Aceitável" },
   { id: "dados-privacidade", num: "8", label: "Dados e Privacidade" },
   { id: "propriedade", num: "9", label: "Propriedade Intelectual" },
-  { id: "disponibilidade", num: "10", label: "Disponibilidade e Garantias" },
-  { id: "seguranca", num: "11", label: "Segurança da Informação" },
-  { id: "backup-retencao", num: "12", label: "Backup e Retenção" },
-  { id: "exportacao", num: "13", label: "Exportação de Dados" },
-  { id: "subprocessadores", num: "14", label: "Subprocessadores" },
-  { id: "logs-auditoria", num: "15", label: "Logs e Auditoria" },
-  { id: "limitacao", num: "16", label: "Limitação de Responsabilidade" },
-  { id: "indenizacao", num: "17", label: "Indenização" },
-  { id: "forca-maior", num: "18", label: "Força Maior" },
-  { id: "suspensao", num: "19", label: "Suspensão e Rescisão" },
-  { id: "alteracoes", num: "20", label: "Alterações" },
-  { id: "foro", num: "21", label: "Legislação e Foro" },
-  { id: "contato", num: "22", label: "Contato" },
+  { id: "scraping-ia", num: "10", label: "Scraping e IA" },
+  { id: "disponibilidade", num: "11", label: "Disponibilidade e Garantias" },
+  { id: "seguranca", num: "12", label: "Segurança da Informação" },
+  { id: "backup-retencao", num: "13", label: "Backup e Retenção" },
+  { id: "exportacao", num: "14", label: "Exportação de Dados" },
+  { id: "subprocessadores", num: "15", label: "Subprocessadores" },
+  { id: "logs-auditoria", num: "16", label: "Logs e Auditoria" },
+  { id: "limitacao", num: "17", label: "Limitação de Responsabilidade" },
+  { id: "indenizacao", num: "18", label: "Indenização" },
+  { id: "forca-maior", num: "19", label: "Força Maior" },
+  { id: "suspensao", num: "20", label: "Suspensão e Rescisão" },
+  { id: "alteracoes", num: "21", label: "Alterações" },
+  { id: "foro", num: "22", label: "Legislação e Foro" },
+  { id: "contato", num: "23", label: "Contato" },
 ];
 
 export default function TermosDeUsoPage() {
@@ -313,9 +314,84 @@ export default function TermosDeUsoPage() {
               </div>
             </section>
 
-            {/* ── 10. Disponibilidade e Garantias ──────────────────── */}
+            {/* ── 10. Scraping, Coleta Automatizada e IA ───────────── */}
+            <section id="scraping-ia" className="scroll-mt-20">
+              <LegalSectionHeader
+                num="10"
+                title="Scraping, Coleta Automatizada e Inteligência Artificial"
+              />
+              <div className="space-y-4">
+                <div className="prose prose-neutral dark:prose-invert max-w-none">
+                  <p>
+                    A estrutura, o design, a organização de telas, os fluxos, os textos e os dados
+                    exibidos na plataforma Formattio são protegidos e destinam-se exclusivamente ao
+                    uso interativo por usuários humanos autorizados. É{" "}
+                    <strong>expressamente vedado</strong>, sem autorização prévia e por escrito da
+                    Formattio:
+                  </p>
+                  <ul>
+                    <li>
+                      acessar, copiar, coletar, indexar ou reproduzir, por meios automatizados
+                      (<em>crawlers</em>, <em>scrapers</em>, <em>bots</em>, agentes de IA ou
+                      scripts), o conteúdo, a estrutura, o layout ou os dados da plataforma;
+                    </li>
+                    <li>
+                      extrair, replicar ou reconstruir, no todo ou em parte, o esquema de telas, a
+                      organização funcional, a modelagem de dados ou a lógica de negócio da
+                      plataforma, inclusive para fins de clonagem ou desenvolvimento de produto
+                      concorrente;
+                    </li>
+                    <li>
+                      utilizar o conteúdo, os dados ou a interface da plataforma para{" "}
+                      <strong>
+                        treinar, ajustar (<em>fine-tuning</em>) ou alimentar
+                      </strong>{" "}
+                      modelos de inteligência artificial, modelos de linguagem (LLMs) ou conjuntos
+                      de dados (<em>datasets</em>);
+                    </li>
+                    <li>
+                      empregar agentes de IA, automações ou ferramentas de navegação assistida
+                      para, a partir de uma sessão autenticada, varrer, exportar em massa ou
+                      extrair sistematicamente os dados acessíveis à Organização;
+                    </li>
+                    <li>
+                      contornar, desativar ou burlar quaisquer medidas técnicas de proteção,
+                      limitação de requisições (<em>rate limiting</em>), autenticação ou detecção
+                      de automação.
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="rounded-lg border border-border/60 bg-card/40 px-4 py-4 text-sm text-muted-foreground leading-relaxed">
+                  <strong className="text-foreground">
+                    Reserva de direitos para mineração e IA (opt-out).
+                  </strong>{" "}
+                  A Formattio reserva expressamente todos os direitos relativos à mineração de
+                  textos e dados (<em>text and data mining</em>) e ao uso de seu conteúdo para
+                  treinamento de inteligência artificial. Essa reserva é manifestada também por
+                  meios técnicos legíveis por máquina — notadamente os arquivos{" "}
+                  <code>/robots.txt</code> e <code>/ai.txt</code> da plataforma —, cujo desrespeito
+                  caracteriza violação destes Termos e dos direitos de propriedade intelectual
+                  aplicáveis.
+                </div>
+
+                <div className="prose prose-neutral dark:prose-invert max-w-none">
+                  <p>
+                    As credenciais de acesso são pessoais e intransferíveis; seu uso por meio de
+                    agentes automatizados para replicar, espelhar ou exfiltrar dados da plataforma
+                    constitui uso indevido. A Formattio poderá adotar, a seu critério, medidas de
+                    contenção — incluindo limitação de requisições, bloqueio de acesso, desafios de
+                    verificação e <strong>suspensão preventiva</strong> da conta (cláusula 20) —,
+                    bem como buscar as medidas judiciais cabíveis, utilizando os logs e trilhas de
+                    auditoria (cláusula 16) como meio de prova.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* ── 11. Disponibilidade e Garantias ──────────────────── */}
             <section id="disponibilidade" className="scroll-mt-20">
-              <LegalSectionHeader num="10" title="Disponibilidade e Isenção de Garantias" />
+              <LegalSectionHeader num="11" title="Disponibilidade e Isenção de Garantias" />
               <div className="space-y-4">
                 <div className="prose prose-neutral dark:prose-invert max-w-none">
                   <p>
@@ -352,7 +428,7 @@ export default function TermosDeUsoPage() {
 
             {/* ── 11. Segurança da Informação ──────────────────────── */}
             <section id="seguranca" className="scroll-mt-20">
-              <LegalSectionHeader num="11" title="Segurança da Informação" />
+              <LegalSectionHeader num="12" title="Segurança da Informação" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
                 <p>
                   A Formattio adota medidas técnicas e administrativas razoáveis e compatíveis com o estado
@@ -377,7 +453,7 @@ export default function TermosDeUsoPage() {
 
             {/* ── 12. Backup, Retenção e Exclusão ──────────────────── */}
             <section id="backup-retencao" className="scroll-mt-20">
-              <LegalSectionHeader num="12" title="Backup, Retenção e Exclusão de Dados" />
+              <LegalSectionHeader num="13" title="Backup, Retenção e Exclusão de Dados" />
               <div className="space-y-4">
                 <div className="prose prose-neutral dark:prose-invert max-w-none">
                   <p>
@@ -410,7 +486,7 @@ export default function TermosDeUsoPage() {
 
             {/* ── 13. Exportação de Dados ──────────────────────────── */}
             <section id="exportacao" className="scroll-mt-20">
-              <LegalSectionHeader num="13" title="Exportação de Dados" />
+              <LegalSectionHeader num="14" title="Exportação de Dados" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
                 <p>
                   A exportação de dados observará os formatos e limitações técnicas disponibilizados pela
@@ -425,7 +501,7 @@ export default function TermosDeUsoPage() {
 
             {/* ── 14. Subprocessadores ─────────────────────────────── */}
             <section id="subprocessadores" className="scroll-mt-20">
-              <LegalSectionHeader num="14" title="Subprocessadores" />
+              <LegalSectionHeader num="15" title="Subprocessadores" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
                 <p>
                   A Formattio poderá utilizar provedores terceirizados ("<strong>suboperadores</strong>" ou
@@ -449,7 +525,7 @@ export default function TermosDeUsoPage() {
 
             {/* ── 15. Logs e Auditoria ─────────────────────────────── */}
             <section id="logs-auditoria" className="scroll-mt-20">
-              <LegalSectionHeader num="15" title="Logs, Auditoria e Validade Probatória" />
+              <LegalSectionHeader num="16" title="Logs, Auditoria e Validade Probatória" />
               <div className="space-y-4">
                 <div className="prose prose-neutral dark:prose-invert max-w-none">
                   <p>
@@ -469,7 +545,7 @@ export default function TermosDeUsoPage() {
 
             {/* ── 16. Limitação de Responsabilidade ────────────────── */}
             <section id="limitacao" className="scroll-mt-20">
-              <LegalSectionHeader num="16" title="Limitação de Responsabilidade" />
+              <LegalSectionHeader num="17" title="Limitação de Responsabilidade" />
               <div className="space-y-4">
                 <div className="rounded-lg border border-red-200 dark:border-red-800/50 bg-red-50/60 dark:bg-red-950/20 px-4 py-4">
                   <p className="text-sm font-semibold text-red-800 dark:text-red-300 mb-3">
@@ -517,7 +593,7 @@ export default function TermosDeUsoPage() {
 
             {/* ── 17. Indenização ──────────────────────────────────── */}
             <section id="indenizacao" className="scroll-mt-20">
-              <LegalSectionHeader num="17" title="Indenização" />
+              <LegalSectionHeader num="18" title="Indenização" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
                 <p>
                   A Organização compromete-se a indenizar e manter a Formattio indene de quaisquer
@@ -537,7 +613,7 @@ export default function TermosDeUsoPage() {
 
             {/* ── 18. Força Maior ──────────────────────────────────── */}
             <section id="forca-maior" className="scroll-mt-20">
-              <LegalSectionHeader num="18" title="Força Maior e Caso Fortuito" />
+              <LegalSectionHeader num="19" title="Força Maior e Caso Fortuito" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
                 <p>
                   A Formattio não será responsabilizada por falhas ou atrasos decorrentes de eventos de força
@@ -550,7 +626,7 @@ export default function TermosDeUsoPage() {
 
             {/* ── 19. Suspensão e Rescisão ─────────────────────────── */}
             <section id="suspensao" className="scroll-mt-20">
-              <LegalSectionHeader num="19" title="Suspensão Preventiva e Rescisão" />
+              <LegalSectionHeader num="20" title="Suspensão Preventiva e Rescisão" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
                 <p>
                   A Formattio poderá <strong>suspender preventivamente</strong> o acesso à plataforma quando
@@ -567,7 +643,7 @@ export default function TermosDeUsoPage() {
 
             {/* ── 20. Alterações ───────────────────────────────────── */}
             <section id="alteracoes" className="scroll-mt-20">
-              <LegalSectionHeader num="20" title="Alterações nestes Termos" />
+              <LegalSectionHeader num="21" title="Alterações nestes Termos" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
                 <p>
                   Estes Termos podem ser atualizados. Quando ocorrer alteração relevante, notificaremos por
@@ -584,7 +660,7 @@ export default function TermosDeUsoPage() {
 
             {/* ── 21. Legislação e Foro ────────────────────────────── */}
             <section id="foro" className="scroll-mt-20">
-              <LegalSectionHeader num="21" title="Legislação Aplicável e Foro" />
+              <LegalSectionHeader num="22" title="Legislação Aplicável e Foro" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
                 <p>
                   Estes Termos são regidos pela legislação brasileira, incluindo a Lei nº 13.709/2018
@@ -600,7 +676,7 @@ export default function TermosDeUsoPage() {
 
             {/* ── 22. Contato ──────────────────────────────────────── */}
             <section id="contato" className="scroll-mt-20">
-              <LegalSectionHeader num="22" title="Contato" />
+              <LegalSectionHeader num="23" title="Contato" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
                 <p>
                   Dúvidas sobre estes Termos podem ser enviadas para{" "}
