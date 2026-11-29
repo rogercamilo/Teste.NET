@@ -227,4 +227,11 @@ describe("limiters", () => {
     const res = await limiters.leituraDossie(uid);
     expect(res.allowed).toBe(false);
   });
+
+  it("exportOrganizacao bloqueia após 10 exports no dia", async () => {
+    const uid = k("exportorg-user");
+    for (let i = 0; i < 10; i++) await limiters.exportOrganizacao(uid);
+    const res = await limiters.exportOrganizacao(uid);
+    expect(res.allowed).toBe(false);
+  });
 });

@@ -19,6 +19,7 @@ export const SECURITY_THRESHOLDS: Record<string, number> = {
   login_blocked: 15, // rate-limit / lockout batendo com força
   upload_rejected_malware: 5, // sondagem de upload malicioso
   leitura_massa_detectada: 1, // varredura/scraping de fichas por sessão autenticada
+  organizacao_exportada: 3, // dumps repetidos do tenant inteiro (exfiltração)
 };
 
 /** Rótulos legíveis para o e-mail de alerta. */
@@ -27,6 +28,7 @@ export const SECURITY_LABELS: Record<string, string> = {
   login_blocked: "Tentativas de login bloqueadas",
   upload_rejected_malware: "Uploads maliciosos rejeitados",
   leitura_massa_detectada: "Leitura em massa de fichas (possível scraping)",
+  organizacao_exportada: "Exportações da organização inteira (possível exfiltração)",
 };
 
 export interface SecuritySignal {

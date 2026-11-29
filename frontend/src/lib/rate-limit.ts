@@ -149,6 +149,15 @@ export const limiters = {
   export: (userId: string) => rateLimit(`export:${userId}`, 5, 60 * 60 * 1000),
 
   /**
+   * 10 exportações da ORGANIZAÇÃO INTEIRA por usuário por DIA. Mais apertado que
+   * `export` porque cada chamada despeja o tenant completo (usuários, formandos,
+   * comentários, presenças…) num único JSON — a maior superfície de exfiltração.
+   * 10/dia é folgado para backup/migração legítimos e corta a repetição abusiva.
+   * Reforçado pelo sinal `organizacao_exportada` no monitor de segurança.
+   */
+  exportOrganizacao: (userId: string) => rateLimit(`export_org:${userId}`, 10, 24 * 60 * 60 * 1000),
+
+  /**
    * 120 leituras de registro individual por usuário/recurso por minuto (API).
    * Teto DURO anti-scraping: um humano abre pouquíssimos registros/min; 120 cobre
    * uso intenso e chamadas repetidas da UI, mas corta a varredura automatizada.

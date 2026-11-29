@@ -11,10 +11,20 @@ import { toComentario } from "@/lib/converters";
 import { getUserName } from "@/lib/current-user";
 import { CreateComentarioSchema, parseJson } from "@/lib/schemas";
 
+// Teto de segurança para o caminho não paginado — evita dump de todos os
+// comentários da org (dado pessoal sensível) numa única chamada.
+const UNBOUNDED_CAP = 2000;
+
 export async function GET(request: Request) {
   const session = await auth();
   const user = session?.user as SU | undefined;
   if (!user?.organizacaoId) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+
+  // Teto DURO anti-scraping na leitura de comentários (observações sobre formandos).
+  const rl = await limiters.leituraListagem("comentario", user.id ?? getClientIp(request));
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Muitas requisições. Aguarde antes de tentar novamente." }, { status: 429 });
+  }
 
   try {
     const { searchParams } = new URL(request.url);
@@ -28,7 +38,7 @@ export async function GET(request: Request) {
     const orderBy = { criadoEm: "desc" as const };
 
     if (!pagination) {
-      const rows = await prisma.comentarioFormando.findMany({ where, orderBy });
+      const rows = await prisma.comentarioFormando.findMany({ where, orderBy, take: UNBOUNDED_CAP });
       return NextResponse.json(rows.map(toComentario));
     }
 

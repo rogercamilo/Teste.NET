@@ -18,7 +18,7 @@ export async function GET(request: Request) {
   const orgId = actor.organizacaoId;
   if (!orgId) return NextResponse.json({ error: "Organização não encontrada" }, { status: 400 });
 
-  const rl = await limiters.export(actor.id);
+  const rl = await limiters.exportOrganizacao(actor.id);
   if (!rl.allowed) {
     return NextResponse.json({ error: "Limite de exportações atingido. Aguarde antes de tentar novamente." }, { status: 429 });
   }
