@@ -39,7 +39,11 @@ export async function POST(req: NextRequest) {
 
   let event: ResendEvent;
   try {
-    event = new Webhook(secret).verify(payload, headers) as ResendEvent;
+    // svix 2: verify() valida a assinatura (lança se inválida) e NÃO retorna
+    // mais o payload parseado — parseamos explicitamente após validar. Se a
+    // assinatura for inválida ou o JSON malformado, cai no catch → 400.
+    new Webhook(secret).verify(payload, headers);
+    event = JSON.parse(payload) as ResendEvent;
   } catch (err) {
     logError("resend webhook signature", err);
     return NextResponse.json({ error: "Assinatura inválida" }, { status: 400 });
