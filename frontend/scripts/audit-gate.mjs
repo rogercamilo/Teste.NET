@@ -43,7 +43,7 @@ function rodarAudit() {
   } catch (e) {
     const out = e.stdout?.toString?.() ?? "";
     if (out) return out;
-    throw new Error("Falha ao executar `npm audit`: " + (e.message ?? e));
+    throw new Error("Falha ao executar `npm audit`: " + (e.message ?? e), { cause: e });
   }
 }
 
