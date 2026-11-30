@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
-import { withSentryConfig } from "@sentry/nextjs";
+// Sentry v11: o wrapper de build migrou do entry principal (SDK de runtime) para
+// o subpath dedicado `@sentry/nextjs/config`.
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
   // argon2 uses native addons — must not be bundled by webpack

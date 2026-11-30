@@ -8,7 +8,6 @@ export function initSentryClient(): void {
   Sentry.init({
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
     environment: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT || process.env.NODE_ENV,
-    sendDefaultPii: false,
     tracesSampleRate: 0.1,
     debug: false,
     beforeSend(event) {
