@@ -87,6 +87,35 @@ jobs:
             echo "::warning title=Security audit::npm audit encontrou vulnerabilidades high/critical — ver resumo do job (não bloqueia o deploy)."
           fi
 
+  dependency-gate:
+    name: Dependency gate (PR — bloqueia CVE nova)
+    # BLOQUEANTE, mas SÓ em pull_request — de propósito NÃO entra no caminho de
+    # deploy (deploy = push em master, needs [ci, e2e]). Assim barra CVE
+    # high/critical NOVA de produção chegando por um PR, sem reintroduzir o
+    # estrangulamento de deploy do incidente 2026-07-23 (audit bloqueante no job
+    # `ci`). Resíduos aceitos/não-exploráveis ficam em frontend/.audit-allowlist.json.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          PRISMA_SKIP_POSTINSTALL_GENERATE: "true"
+
+      - name: Gate — falha em high/critical de produção fora da allowlist
+        run: node scripts/audit-gate.mjs
+
   coverage-diff:
     name: Coverage regression (PR vs base)
     # Só roda em PR: compara a cobertura do head com a da base para pegar erosão

@@ -1,0 +1,11 @@
+{
+  "_comment": "Advisories HIGH/CRITICAL de PRODUÇÃO aceitas conscientemente (não exploráveis no runtime). O gate (scripts/audit-gate.mjs, job dependency-gate em CI) as ignora. Revisar na data 'expires'. Moderadas não precisam entrar aqui — o gate só barra high/critical.",
+  "allow": [
+    {
+      "ghsa": "GHSA-2883-xcg3-v3hh",
+      "package": "js-yaml (via gray-matter)",
+      "reason": "DoS (CPU) exige YAML malicioso no frontmatter. A entrada é confiável — são os .mdx do blog, versionados no repo, não input de usuário. gray-matter@4.0.3 é a última versão e fixa js-yaml@3; forçar js-yaml@4 quebra a API (safeLoad). Reavaliar quando o upstream publicar patch.",
+      "expires": "2027-03-01"
+    }
+  ]
+}
