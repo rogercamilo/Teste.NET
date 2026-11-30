@@ -21,6 +21,14 @@ updates:
       prefix-development: "chore(deps-dev)"
     labels:
       - "dependencies"
+    ignore:
+      # svix 2.x exige Node 22 e o app roda em Node 20 (nixpacks nodejs_20, CI
+      # node-version 20). A v1.99.1 não tem CVE — é só version-update. Ignoramos
+      # o MAJOR para o Dependabot não re-propor semanalmente um bump bloqueado.
+      # NÃO afeta security updates (se surgir CVE, o alerta ainda abre PR) nem os
+      # minor/patch da v1. Reavaliar junto de uma migração deliberada p/ Node 22.
+      - dependency-name: "svix"
+        update-types: ["version-update:semver-major"]
     groups:
       # Agrupa minor/patch num único PR por tipo — reduz ruído para dev solo.
       # Majors ficam FORA dos grupos (um PR individual cada, por serem breaking).
