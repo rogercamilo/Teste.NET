@@ -10,21 +10,37 @@ import { SessionUser as SU } from "@/lib/auth-helpers";
 
 import { toEvento } from "@/lib/converters";
 
+// Teto de segurança para o caminho não paginado — evita dump de todos os eventos
+// (avaliações de adesão, motivos) da org num JSON numa única chamada.
+const UNBOUNDED_CAP = 2000;
+
 export async function GET(request: Request) {
   const session = await auth();
   const user = session?.user as SU | undefined;
   if (!user?.organizacaoId) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+
+  // Teto DURO anti-scraping na leitura de eventos (dado sensível: avaliações).
+  const rl = await limiters.leituraListagem("evento", user.id ?? getClientIp(request));
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Muitas requisições. Aguarde antes de tentar novamente." }, { status: 429 });
+  }
 
   try {
     const { searchParams } = new URL(request.url);
     const formandoId = searchParams.get("formandoId");
     const where: Record<string, unknown> = { organizacaoId: user.organizacaoId };
     if (formandoId) where.formandoId = formandoId;
+    // Escopo de autorização: o formador comunitário só enxerga eventos dos
+    // formandos do seu próprio grupo (espelha presenças/comentários). Sem isto o
+    // FC lia as avaliações de TODA a org (over-exposure).
+    if (user.role === "formador_comunitario") {
+      where.formando = { grupoFormacaoId: user.grupoFormacaoId ?? null };
+    }
     const pagination = parsePagination(searchParams);
     const orderBy = { criadoEm: "desc" as const };
 
     if (!pagination) {
-      const rows = await prisma.eventoFormando.findMany({ where, orderBy });
+      const rows = await prisma.eventoFormando.findMany({ where, orderBy, take: UNBOUNDED_CAP });
       return NextResponse.json(rows.map(toEvento));
     }
 

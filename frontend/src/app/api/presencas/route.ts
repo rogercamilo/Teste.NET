@@ -11,10 +11,20 @@ import { toPresenca } from "@/lib/converters";
 import { CreatePresencaSchema, parseJson } from "@/lib/schemas";
 import { recomputeProgressoPresenca } from "@/lib/progresso-presenca.server";
 
+// Teto de segurança para o caminho não paginado — evita dump de todas as
+// presenças da org num JSON numa única chamada.
+const UNBOUNDED_CAP = 5000;
+
 export async function GET(request: Request) {
   const session = await auth();
   const user = session?.user as SU | undefined;
   if (!user?.organizacaoId) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+
+  // Teto DURO anti-scraping na leitura de presenças.
+  const rl = await limiters.leituraListagem("presenca", user.id ?? getClientIp(request));
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Muitas requisições. Aguarde antes de tentar novamente." }, { status: 429 });
+  }
 
   try {
     const { searchParams } = new URL(request.url);
@@ -30,7 +40,7 @@ export async function GET(request: Request) {
     const orderBy = { data: "desc" as const };
 
     if (!pagination) {
-      const rows = await prisma.presencaFormacao.findMany({ where, orderBy });
+      const rows = await prisma.presencaFormacao.findMany({ where, orderBy, take: UNBOUNDED_CAP });
       return NextResponse.json(rows.map(toPresenca));
     }
 
