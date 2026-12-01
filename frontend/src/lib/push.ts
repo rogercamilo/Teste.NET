@@ -1,4 +1,6 @@
-import webpush, { type PushSubscription as WebPushSubscription } from "web-push";
+// web-push 4 é ESM com exports NOMEADOS (sem default) — importamos as funções
+// diretamente em vez de `import webpush from "web-push"` (que a v4 não provê).
+import { setVapidDetails, sendNotification, type PushSubscription as WebPushSubscription } from "web-push";
 import { prisma } from "@/lib/prisma";
 import { logError } from "@/lib/audit-log";
 import { isAllowedPushEndpoint } from "@/lib/ssrf";
@@ -14,7 +16,7 @@ function ensureVapid(): void {
   if (!subject || !publicKey || !privateKey) {
     throw new Error("VAPID env vars not configured (VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY)");
   }
-  webpush.setVapidDetails(subject, publicKey, privateKey);
+  setVapidDetails(subject, publicKey, privateKey);
   vapidInitialized = true;
 }
 
@@ -49,7 +51,7 @@ async function sendToOne(sub: StoredSubscription, payload: PushPayload): Promise
     keys: { p256dh: sub.p256dh, auth: sub.auth },
   };
   try {
-    await webpush.sendNotification(pushSub, JSON.stringify(payload));
+    await sendNotification(pushSub, JSON.stringify(payload));
     return "ok";
   } catch (err: unknown) {
     const status = (err as { statusCode?: number }).statusCode;
