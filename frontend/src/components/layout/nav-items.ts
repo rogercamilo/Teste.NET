@@ -144,15 +144,16 @@ export function resolveNavGroups(opts: {
   grupoFormacaoId?: string | null;
   termoGrupoFormacao: string;
   termoFormando: string;
+  termoFormacaoEspecifica?: string;
   tipoOrg: TipoOrganizacao | null | undefined;
   vocacionalOk: boolean;
   formacaoEspecificaOk?: boolean;
 }): NavGroup[] {
-  const { role, grupoFormacaoId, termoGrupoFormacao, termoFormando, tipoOrg, vocacionalOk, formacaoEspecificaOk } = opts;
+  const { role, grupoFormacaoId, termoGrupoFormacao, termoFormando, termoFormacaoEspecifica, tipoOrg, vocacionalOk, formacaoEspecificaOk } = opts;
 
   if (role === "super_admin") return navGroupsSuperAdmin;
 
-  const termos: Termos = { grupoFormacao: termoGrupoFormacao, formando: termoFormando };
+  const termos: Termos = { grupoFormacao: termoGrupoFormacao, formando: termoFormando, formacaoEspecifica: termoFormacaoEspecifica };
   const caps: NavCapabilities = { vocacional: vocacionalOk, formacaoEspecifica: formacaoEspecificaOk ?? false };
 
   if (role === "formador_pedagogico") {
