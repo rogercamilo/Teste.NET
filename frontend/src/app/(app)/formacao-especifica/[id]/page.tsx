@@ -38,7 +38,7 @@ export default async function EstruturaDetailPage({ params }: { params: Promise<
   });
   if (!estrutura) notFound();
 
-  const [inscricoes, formandosOrg] = await Promise.all([
+  const [inscricoes, formandosOrg, agendamentos] = await Promise.all([
     prisma.inscricaoFormacaoEspecifica.findMany({
       where: { estruturaId: id, organizacaoId: user.organizacaoId },
       orderBy: { dataInscricao: "desc" },
@@ -53,13 +53,40 @@ export default async function EstruturaDetailPage({ params }: { params: Promise<
           take: 1000,
         })
       : Promise.resolve([]),
+    // Encontros desta formação (agenda reutilizada) — mais recentes primeiro.
+    prisma.agendamento.findMany({
+      where: { grupoFormacaoId: id, organizacaoId: user.organizacaoId, deletedAt: null },
+      orderBy: { dataInicio: "desc" },
+      select: { id: true, formacaoTema: true, dataInicio: true, local: true },
+    }),
   ]);
 
+  const presencas = agendamentos.length
+    ? await prisma.presencaFormacao.findMany({
+        where: { agendamentoId: { in: agendamentos.map((a) => a.id) }, organizacaoId: user.organizacaoId },
+        select: { agendamentoId: true, formandoId: true, statusFormador: true },
+      })
+    : [];
+
   const inscritosIds = new Set(inscricoes.map((i) => i.formandoId));
+  // Chamada: gestão sempre; FC só se for o formador responsável pela estrutura.
+  const podeChamada = gestao || estrutura.formadorId === user.id;
 
   return (
     <EstruturaDetailClient
       gestao={gestao}
+      podeChamada={podeChamada}
+      agendamentos={agendamentos.map((a) => ({
+        id: a.id,
+        tema: a.formacaoTema,
+        dataInicio: a.dataInicio.toISOString(),
+        local: a.local,
+      }))}
+      presencas={presencas.map((p) => ({
+        agendamentoId: p.agendamentoId,
+        formandoId: p.formandoId,
+        status: (p.statusFormador as "presente" | "ausente" | "justificado" | null) ?? null,
+      }))}
       estrutura={{
         id: estrutura.id,
         nome: estrutura.nome,
