@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { auth } from "@/auth";
+import { getAuthSession } from "@/lib/request-context";
 import { redirect } from "next/navigation";
 import type { SessionUser } from "@/lib/auth-helpers";
 import SuperAdminClient from "./SuperAdminClient";
@@ -7,7 +7,7 @@ import SuperAdminClient from "./SuperAdminClient";
 export default async function SuperAdminPage() {
   let session;
   try {
-    session = await auth();
+    session = await getAuthSession();
   } catch {
     session = null;
   }

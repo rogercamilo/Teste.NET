@@ -1,5 +1,5 @@
 import { redirect, notFound } from "next/navigation";
-import { auth } from "@/auth";
+import { getAuthSession } from "@/lib/request-context";
 import { prisma } from "@/lib/prisma";
 import type { SessionUser } from "@/lib/auth-helpers";
 import { hasVocacionalAccess, isGestao, temPermissao } from "@/types";
@@ -10,7 +10,7 @@ import TurmaDetailClient from "./TurmaDetailClient";
 export const dynamic = "force-dynamic";
 
 export default async function TurmaVocacionalPage({ params }: { params: Promise<{ id: string }> }) {
-  const session = await auth();
+  const session = await getAuthSession();
   const user = session?.user as SessionUser | undefined;
   if (!user?.organizacaoId) redirect("/login");
   if (!temPermissao(user.role, "formador_comunitario")) redirect("/dashboard");

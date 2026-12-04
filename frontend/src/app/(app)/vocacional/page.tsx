@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { getAuthSession } from "@/lib/request-context";
 import { prisma } from "@/lib/prisma";
 import type { SessionUser } from "@/lib/auth-helpers";
 import { hasVocacionalAccess, isGestao, temPermissao } from "@/types";
@@ -8,7 +8,7 @@ import VocacionalClient from "./VocacionalClient";
 export const dynamic = "force-dynamic";
 
 export default async function VocacionalPage() {
-  const session = await auth();
+  const session = await getAuthSession();
   const user = session?.user as SessionUser | undefined;
   if (!user?.organizacaoId) redirect("/login");
 

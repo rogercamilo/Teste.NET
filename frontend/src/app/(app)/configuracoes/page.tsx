@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getAuthSession } from "@/lib/request-context";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { toGrupoFormacao } from "@/lib/converters";
@@ -9,7 +9,7 @@ import { getUserName } from "@/lib/current-user";
 import ConfiguracoesClient from "./ConfiguracoesClient";
 
 export default async function ConfiguracoesPage() {
-  const session = await auth();
+  const session = await getAuthSession();
   const user = session?.user as SessionUser | undefined;
 
   if (!user?.id) redirect("/dashboard");

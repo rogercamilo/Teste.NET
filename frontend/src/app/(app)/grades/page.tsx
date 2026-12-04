@@ -1,11 +1,11 @@
-﻿import { auth } from "@/auth";
+﻿import { getAuthSession } from "@/lib/request-context";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { toGrade, toGrupoFormacao } from "@/lib/converters";
 import GradesClient from "./GradesClient";
 
 export default async function GradesPage() {
-  const session = await auth();
+  const session = await getAuthSession();
   if (!session?.user) redirect("/login");
 
   const user = session.user as { role?: string; organizacaoId?: string; grupoFormacaoId?: string | null };

@@ -1,7 +1,5 @@
 ﻿import { redirect } from "next/navigation";
-import { auth } from "@/auth";
-import { getOrgBranding } from "@/lib/org-cache";
-import { getUserProfile } from "@/lib/current-user";
+import { getRequestContext } from "@/lib/request-context";
 import { isGestao, type ComunidadeConfig, type TipoOrganizacao } from "@/types";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppTopbar } from "@/components/layout/AppTopbar";
@@ -15,56 +13,45 @@ import CookiePreferencesLink from "@/components/CookiePreferencesLink";
 import QuotaWarningBanner from "@/components/QuotaWarningBanner";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  // Contexto único e deduplicado por request: sessão + branding do tenant +
+  // nome/foto do banco. As páginas compartilham a mesma sessão cacheada.
+  const ctx = await getRequestContext();
+  if (!ctx) redirect("/login");
 
-  const sessionUser = session.user as {
-    name?: string | null;
-    email?: string | null;
-    id?: string;
-    role?: string;
-    organizacaoId?: string;
-    grupoFormacaoId?: string | null;
-    primeiroAcesso?: boolean;
-  };
+  const { user: sessionUser, org, profile } = ctx;
 
   let orgBranding = { onboardingConcluido: true, temaCor: null as string | null, nomePlataforma: null as string | null, nome: "" };
   let comunidadeInitial: ComunidadeConfig | undefined;
 
-  if (sessionUser.organizacaoId && sessionUser.role !== "super_admin") {
-    const org = await getOrgBranding(sessionUser.organizacaoId);
-    if (org) {
-      orgBranding = { ...orgBranding, ...org };
-      if (!org.onboardingConcluido && isGestao(sessionUser.role)) redirect("/onboarding");
-      comunidadeInitial = {
-        tipoOrganizacao: org.tipoOrganizacao as TipoOrganizacao,
-        nome: org.nome,
-        descricao: org.descricao ?? "",
-        endereco: org.endereco ?? "",
-        missao: org.missao ?? "",
-        anoFundacao: org.anoFundacao ?? "",
-        logoUrl: org.logoUrl ?? undefined,
-        termoGrupoFormacao: org.termoGrupoFormacao ?? undefined,
-        termoFormando: org.termoFormando ?? undefined,
-        termoFormador: org.termoFormador ?? undefined,
-        termoPreDiscipulado: org.termoPreDiscipulado ?? undefined,
-        termoDiscipulado: org.termoDiscipulado ?? undefined,
-        termoPrimeirasPromessas: org.termoPrimeirasPromessas ?? undefined,
-        termoFormacaoPermanente: org.termoFormacaoPermanente ?? undefined,
-        vocacionalHabilitado: org.vocacionalHabilitado ?? false,
-        termoVocacional: org.termoVocacional ?? undefined,
-        termoAcompanhamentoVocacional: org.termoAcompanhamentoVocacional ?? undefined,
-        vocacionalDuracaoPadraoMeses: org.vocacionalDuracaoPadraoMeses ?? undefined,
-        instagramHandle: org.instagramHandle ?? undefined,
-        youtubeUrl: org.youtubeUrl ?? undefined,
-        nomePlataforma: org.nomePlataforma ?? undefined,
-        temaCor: org.temaCor ?? undefined,
-      };
-    }
+  if (org) {
+    orgBranding = { ...orgBranding, ...org };
+    if (!org.onboardingConcluido && isGestao(sessionUser.role)) redirect("/onboarding");
+    comunidadeInitial = {
+      tipoOrganizacao: org.tipoOrganizacao as TipoOrganizacao,
+      nome: org.nome,
+      descricao: org.descricao ?? "",
+      endereco: org.endereco ?? "",
+      missao: org.missao ?? "",
+      anoFundacao: org.anoFundacao ?? "",
+      logoUrl: org.logoUrl ?? undefined,
+      termoGrupoFormacao: org.termoGrupoFormacao ?? undefined,
+      termoFormando: org.termoFormando ?? undefined,
+      termoFormador: org.termoFormador ?? undefined,
+      termoPreDiscipulado: org.termoPreDiscipulado ?? undefined,
+      termoDiscipulado: org.termoDiscipulado ?? undefined,
+      termoPrimeirasPromessas: org.termoPrimeirasPromessas ?? undefined,
+      termoFormacaoPermanente: org.termoFormacaoPermanente ?? undefined,
+      vocacionalHabilitado: org.vocacionalHabilitado ?? false,
+      termoVocacional: org.termoVocacional ?? undefined,
+      termoAcompanhamentoVocacional: org.termoAcompanhamentoVocacional ?? undefined,
+      vocacionalDuracaoPadraoMeses: org.vocacionalDuracaoPadraoMeses ?? undefined,
+      instagramHandle: org.instagramHandle ?? undefined,
+      youtubeUrl: org.youtubeUrl ?? undefined,
+      nomePlataforma: org.nomePlataforma ?? undefined,
+      temaCor: org.temaCor ?? undefined,
+    };
   }
 
-  // Nome e foto do banco (fonte da verdade) — o JWT não reflete edições de perfil.
-  const profile = await getUserProfile(sessionUser.id);
   const user = {
     name: profile?.nome ?? sessionUser.name ?? "Usuário",
     email: sessionUser.email ?? "",

@@ -1,4 +1,4 @@
-﻿import { auth } from "@/auth";
+﻿import { getAuthSession } from "@/lib/request-context";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { subMonths, startOfMonth, endOfMonth, format } from "date-fns";
@@ -662,7 +662,7 @@ async function getDashboardData(
 }
 
 export default async function DashboardPage() {
-  const session = await auth();
+  const session = await getAuthSession();
   const user = session?.user as SessionUser | undefined;
   if (!user?.organizacaoId) redirect("/login");
 

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { getAuthSession } from "@/lib/request-context";
 import { prisma } from "@/lib/prisma";
 import type { SessionUser } from "@/lib/auth-helpers";
 import { hasCanonicalAccess, temPermissao } from "@/types";
@@ -8,7 +8,7 @@ import LivroRegistroClient from "./LivroRegistroClient";
 export const dynamic = "force-dynamic";
 
 export default async function LivroRegistroPage() {
-  const session = await auth();
+  const session = await getAuthSession();
   const user = session?.user as SessionUser | undefined;
 
   if (!user?.organizacaoId) redirect("/login");

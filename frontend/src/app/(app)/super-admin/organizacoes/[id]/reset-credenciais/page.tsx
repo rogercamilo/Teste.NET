@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getAuthSession } from "@/lib/request-context";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { isValidId } from "@/lib/schemas";
@@ -7,7 +7,7 @@ import ResetCredenciaisClient from "./ResetCredenciaisClient";
 type Params = { params: Promise<{ id: string }> };
 
 export default async function ResetCredenciaisPage({ params }: Params) {
-  const session = await auth();
+  const session = await getAuthSession();
   const user = session?.user as { role?: string } | undefined;
   if (user?.role !== "super_admin") redirect("/dashboard");
 

@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getAuthSession } from "@/lib/request-context";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { toPlano, toGrade } from "@/lib/converters";
@@ -6,7 +6,7 @@ import GrupoFormacaoFormPage from "../GrupoFormacaoFormPage";
 import type { PerfilUsuario, Usuario } from "@/types";
 
 export default async function NovaMoradaPage() {
-  const session = await auth();
+  const session = await getAuthSession();
   if (!session?.user) redirect("/login");
   const user = session.user as { organizacaoId?: string; role?: string };
   if (!user.organizacaoId) redirect("/login");

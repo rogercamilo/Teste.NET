@@ -1,11 +1,11 @@
-import { auth } from "@/auth";
+import { getAuthSession } from "@/lib/request-context";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { toGrade, toPlano } from "@/lib/converters";
 import FormacaoFormPage from "../FormacaoFormPage";
 
 export default async function NovaFormacaoPage() {
-  const session = await auth();
+  const session = await getAuthSession();
   if (!session?.user) redirect("/login");
   const user = session.user as { organizacaoId?: string };
   if (!user.organizacaoId) redirect("/login");
