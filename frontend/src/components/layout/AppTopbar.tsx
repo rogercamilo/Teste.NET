@@ -16,13 +16,14 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { useTermos } from "@/lib/data-store";
+import { useComunidade, useTermos } from "@/lib/data-store";
 import { buildBreadcrumbs } from "./routes";
 
 export function AppTopbar({ role, grupoFormacaoId }: { role: string; grupoFormacaoId?: string | null }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { grupoFormacao, formando } = useTermos();
+  const [comunidade] = useComunidade();
   const [cmdOpen, setCmdOpen] = useState(false);
 
   useEffect(() => {
@@ -36,7 +37,7 @@ export function AppTopbar({ role, grupoFormacaoId }: { role: string; grupoFormac
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const breadcrumbs = buildBreadcrumbs(pathname, { grupoFormacao, formando }, searchParams.get("tab"));
+  const breadcrumbs = buildBreadcrumbs(pathname, { grupoFormacao, formando, formacaoEspecifica: comunidade.termoFormacaoEspecifica }, searchParams.get("tab"));
 
   return (
     <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 bg-background/80 backdrop-blur-sm border-b border-border/60 px-4">

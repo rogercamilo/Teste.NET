@@ -64,8 +64,10 @@ export const sectionRank = (label: string): number => SECTION_RANK[label] ?? 4;
 export interface Termos {
   grupoFormacao: string;
   formando: string;
+  /** Nome do módulo Formação Específica (usado VERBATIM, sem pluralizar). */
+  formacaoEspecifica?: string;
 }
-export type TermoKey = keyof Termos;
+export type TermoKey = "grupoFormacao" | "formando";
 
 /**
  * Como a rota aparece no breadcrumb:
@@ -80,6 +82,8 @@ export interface RouteMeta {
   /** Rótulo base; quando há `termo`, vira `${termos[termo]}s` (ex.: Moradas). */
   label: string;
   termo?: TermoKey;
+  /** Termo usado VERBATIM como rótulo (sem pluralizar); ex.: nome do módulo Formação Específica. */
+  termoVerbatim?: "formacaoEspecifica";
   icon: LucideIcon;
   section: SectionLabel;
   /** Restringe o item a um ou mais tipos de organização. Omitir = todos. */
@@ -126,7 +130,7 @@ export const ROUTE_LIST: RouteMeta[] = [
     requiredTipoOrg: ["nova_comunidade", "instituto_religioso"],
   },
   { href: "/vocacional", label: "Módulo Vocacional", icon: Sprout, section: "Gestão Comunitária", breadcrumb: "section", requiredCapability: "vocacional" },
-  { href: "/formacao-especifica", label: "Formação Específica", icon: GraduationCap, section: "Gestão Comunitária", breadcrumb: "section", requiredCapability: "formacaoEspecifica" },
+  { href: "/formacao-especifica", label: "Formação Específica", termoVerbatim: "formacaoEspecifica", icon: GraduationCap, section: "Gestão Comunitária", breadcrumb: "section", requiredCapability: "formacaoEspecifica" },
   { href: "/livro-registro", label: "Livro de Registro", icon: BookMarked, section: "Gestão Comunitária", breadcrumb: "section", requiredCapability: "vocacional" },
   { href: "/livro-promessas", label: "Livro de Promessas", icon: BookHeart, section: "Gestão Comunitária", breadcrumb: "section", requiredCapability: "vocacional" },
   { href: "/vitrine", label: "Documentos Eclesiásticos", icon: Stamp, section: "Gestão Comunitária", breadcrumb: "section", requiredCapability: "vocacional" },
@@ -151,6 +155,10 @@ export const ROUTES: Record<string, RouteMeta> = Object.fromEntries(
 
 /** Rótulo final da rota, aplicando a terminologia do tenant quando houver `termo`. */
 export function routeLabel(meta: RouteMeta, termos: Termos): string {
+  if (meta.termoVerbatim) {
+    const v = termos[meta.termoVerbatim];
+    return v && v.trim() ? v : meta.label;
+  }
   return meta.termo ? `${termos[meta.termo]}s` : meta.label;
 }
 

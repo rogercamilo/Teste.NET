@@ -70,6 +70,7 @@ export function AppSidebar({ user, nomePlataforma }: AppSidebarProps) {
     grupoFormacaoId: user.grupoFormacaoId,
     termoGrupoFormacao: grupoFormacao,
     termoFormando: formando,
+    termoFormacaoEspecifica: comunidade.termoFormacaoEspecifica,
     tipoOrg,
     vocacionalOk,
     formacaoEspecificaOk,

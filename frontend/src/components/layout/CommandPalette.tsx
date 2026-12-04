@@ -55,6 +55,7 @@ export function CommandPalette({ open, onOpenChange, role, grupoFormacaoId }: Co
       grupoFormacaoId,
       termoGrupoFormacao: grupoFormacao,
       termoFormando: formando,
+      termoFormacaoEspecifica: comunidade.termoFormacaoEspecifica,
       tipoOrg,
       vocacionalOk: hasVocacionalAccess(tipoOrg, comunidade.vocacionalHabilitado),
       formacaoEspecificaOk: hasFormacaoEspecificaAccess(comunidade.formacaoEspecificaHabilitado),
@@ -63,7 +64,7 @@ export function CommandPalette({ open, onOpenChange, role, grupoFormacaoId }: Co
     return groups
       .flatMap((g) => g.items)
       .filter((item) => (seen.has(item.href) ? false : (seen.add(item.href), true)));
-  }, [role, grupoFormacaoId, grupoFormacao, formando, comunidade.tipoOrganizacao, comunidade.vocacionalHabilitado, comunidade.formacaoEspecificaHabilitado]);
+  }, [role, grupoFormacaoId, grupoFormacao, formando, comunidade.tipoOrganizacao, comunidade.vocacionalHabilitado, comunidade.formacaoEspecificaHabilitado, comunidade.termoFormacaoEspecifica]);
 
   const quickActions = useMemo(() => {
     if (!isGestao) return [];
