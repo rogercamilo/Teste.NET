@@ -4,7 +4,6 @@ import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
-import Providers from "@/components/Providers";
 import CookieBanner from "@/components/CookieBanner";
 import MetaPixel from "@/components/MetaPixel";
 import { SITE_URL } from "@/lib/structured-data";
@@ -64,14 +63,17 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <Providers>
-          <TooltipProvider delay={300}>
-            <MetaPixel />
-            {children}
-            <Toaster richColors position="top-right" />
-            <CookieBanner />
-          </TooltipProvider>
-        </Providers>
+        {/* O SessionProvider (next-auth) NÃO fica aqui: useSession só existe no
+            grupo (app), e montá-lo no root dispara um fetch /api/auth/session em
+            TODA página pública (marketing/login) — além de impedir o cache de
+            borda do marketing. Ele vive no (app)/layout, semeado com a sessão do
+            servidor. */}
+        <TooltipProvider delay={300}>
+          <MetaPixel />
+          {children}
+          <Toaster richColors position="top-right" />
+          <CookieBanner />
+        </TooltipProvider>
       </body>
     </html>
   );
