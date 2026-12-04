@@ -13,7 +13,7 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/lib/email", () => ({ sendPlanLimitReachedEmail: vi.fn(async () => {}) }));
 vi.mock("@/lib/audit-log", () => ({ logAction: vi.fn() }));
 
-import { getLimits, canAddUser, canAddGrupoFormacao, canAddFormando, canUpload, getUsage, notifyAvancadoLimitIfNeeded } from "@/lib/plan-limits";
+import { getLimits, canAddUser, canAddGrupoFormacao, canAddFormando, canAddFormacaoEspecifica, canUpload, getUsage, notifyAvancadoLimitIfNeeded } from "@/lib/plan-limits";
 import { prisma } from "@/lib/prisma";
 import { sendPlanLimitReachedEmail } from "@/lib/email";
 import { logAction } from "@/lib/audit-log";
@@ -23,6 +23,7 @@ const formandoCount = vi.mocked(prisma.formando.count);
 const usuarioCount = vi.mocked(prisma.usuario.count);
 const usuarioFindMany = vi.mocked(prisma.usuario.findMany);
 const arquivoAggregate = vi.mocked(prisma.arquivo.aggregate);
+const grupoFormacaoCount = vi.mocked(prisma.grupoFormacao.count);
 const auditLogFindFirst = vi.mocked(prisma.auditLog.findFirst);
 const mockSendEmail = vi.mocked(sendPlanLimitReachedEmail);
 const mockLogAction = vi.mocked(logAction);
@@ -73,6 +74,56 @@ describe("getLimits", () => {
     const l = getLimits("PERSONALIZADO");
     expect(l.usuarios).toBe(Infinity);
     expect(l.storageBytes).toBe(Infinity);
+  });
+
+  it("formações específicas por plano (3/9/17, ∞, 0)", () => {
+    expect(getLimits("GRATUITO").formacoesEspecificas).toBe(0);
+    expect(getLimits("BASICO").formacoesEspecificas).toBe(3);
+    expect(getLimits("INTERMEDIARIO").formacoesEspecificas).toBe(9);
+    expect(getLimits("AVANCADO").formacoesEspecificas).toBe(17);
+    expect(getLimits("PERSONALIZADO").formacoesEspecificas).toBe(Infinity);
+  });
+});
+
+// ── canAddFormacaoEspecifica ──────────────────────────────────────────────────
+
+describe("canAddFormacaoEspecifica", () => {
+  it("GRATUITO (cota 0) → bloqueia sem consultar contagem", async () => {
+    orgFindUnique.mockResolvedValue(activeOrg("GRATUITO") as never);
+    const r = await canAddFormacaoEspecifica("org1");
+    expect(r.allowed).toBe(false);
+    expect(grupoFormacaoCount).not.toHaveBeenCalled();
+  });
+
+  it("PERSONALIZADO → permite sem consultar contagem", async () => {
+    orgFindUnique.mockResolvedValue(activeOrg("PERSONALIZADO") as never);
+    const r = await canAddFormacaoEspecifica("org1");
+    expect(r.allowed).toBe(true);
+    expect(grupoFormacaoCount).not.toHaveBeenCalled();
+  });
+
+  it("abaixo da cota → permite e devolve uso", async () => {
+    orgFindUnique.mockResolvedValue(activeOrg("BASICO") as never);
+    grupoFormacaoCount.mockResolvedValue(1 as never);
+    const r = await canAddFormacaoEspecifica("org1");
+    expect(r.allowed).toBe(true);
+    expect(r.current).toBe(1);
+    expect(r.limit).toBe(3);
+  });
+
+  it("na cota → bloqueia com current/limit", async () => {
+    orgFindUnique.mockResolvedValue(activeOrg("BASICO") as never);
+    grupoFormacaoCount.mockResolvedValue(3 as never);
+    const r = await canAddFormacaoEspecifica("org1");
+    expect(r.allowed).toBe(false);
+    expect(r.current).toBe(3);
+    expect(r.limit).toBe(3);
+  });
+
+  it("org suspensa → bloqueia por acesso", async () => {
+    orgFindUnique.mockResolvedValue({ planoAssinatura: "BASICO", status: "SUSPENSO", trialExpiresAt: null } as never);
+    const r = await canAddFormacaoEspecifica("org1");
+    expect(r.allowed).toBe(false);
   });
 });
 
@@ -321,6 +372,31 @@ describe("getUsage", () => {
     const usage = await getUsage("org1");
     expect(usage.usuarios.percentUsed).toBe(50); // 70/140 * 100
     expect(usage.storage.percentUsed).toBe(50);  // 5GB / 10GB * 100
+  });
+
+  it("inclui o uso de formações específicas (current/limit/percentUsed)", async () => {
+    orgFindUnique.mockResolvedValue({ planoAssinatura: "BASICO" } as never);
+    formandoCount.mockResolvedValue(0 as never);
+    usuarioCount.mockResolvedValue(0 as never);
+    arquivoAggregate.mockResolvedValue({ _sum: { tamanho: 0 } } as never);
+    grupoFormacaoCount.mockResolvedValue(2 as never);
+
+    const usage = await getUsage("org1");
+    expect(usage.formacoesEspecificas.current).toBe(2);
+    expect(usage.formacoesEspecificas.limit).toBe(3);
+    expect(usage.formacoesEspecificas.percentUsed).toBe(67); // round(2/3*100)
+  });
+
+  it("formações específicas: limit null quando PERSONALIZADO (ilimitado)", async () => {
+    orgFindUnique.mockResolvedValue({ planoAssinatura: "PERSONALIZADO" } as never);
+    formandoCount.mockResolvedValue(0 as never);
+    usuarioCount.mockResolvedValue(0 as never);
+    arquivoAggregate.mockResolvedValue({ _sum: { tamanho: 0 } } as never);
+    grupoFormacaoCount.mockResolvedValue(50 as never);
+
+    const usage = await getUsage("org1");
+    expect(usage.formacoesEspecificas.limit).toBeNull();
+    expect(usage.formacoesEspecificas.percentUsed).toBe(0);
   });
 });
 
