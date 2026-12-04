@@ -9,7 +9,11 @@ const isProd = process.env.NODE_ENV === "production";
 
 const CSP_REPORT_URI = "/api/csp-report";
 
-function buildSecurityHeaders(nonce: string): Record<string, string> {
+// Base de headers de segurança comum às TRÊS políticas (app, portal público,
+// marketing). Só a Content-Security-Policy varia — montada por `withCsp`. Manter
+// UMA base evita o risco clássico de adicionar/alterar um header numa variante e
+// esquecer nas outras.
+function baseSecurityHeaders(): Record<string, string> {
   return {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "SAMEORIGIN",
@@ -26,26 +30,40 @@ function buildSecurityHeaders(nonce: string): Record<string, string> {
     } : {}),
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Resource-Policy": "same-origin",
+  };
+}
+
+// Base + a diretiva Content-Security-Policy montada a partir de `directives`
+// (acrescenta report-to/report-uri em produção, igual para todas as políticas).
+function withCsp(directives: string[]): Record<string, string> {
+  return {
+    ...baseSecurityHeaders(),
     "Content-Security-Policy": [
-      "default-src 'self'",
-      // 'strict-dynamic' permite que scripts com nonce carreguem outros scripts dinamicamente.
-      // Em browsers modernos, 'strict-dynamic' ignora 'unsafe-inline' e allowlists de host.
-      // Em dev: 'unsafe-eval' (Turbopack HMR) + 'unsafe-inline' (fallback dev).
-      // Em prod: nenhum dos dois — apenas nonce + strict-dynamic.
-      `script-src 'nonce-${nonce}' 'strict-dynamic' https://js.stripe.com${isProd ? "" : " 'unsafe-eval' 'unsafe-inline'"}`,
-      "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https:",
-      "font-src 'self' data: blob:",
-      "frame-src 'self' https://*.r2.cloudflarestorage.com https://js.stripe.com https://hooks.stripe.com",
-      "connect-src 'self' https://api.stripe.com https://*.stripe.com https://*.sentry.io https://*.ingest.sentry.io https://www.facebook.com https://connect.facebook.net",
-      // 'blob:' cobre o worker do pdf.js (visualizador de documentos).
-      "worker-src 'self' blob:",
-      "object-src 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
+      ...directives,
       ...(isProd ? [`report-to csp-endpoint`, `report-uri ${CSP_REPORT_URI}`] : []),
     ].join("; "),
   };
+}
+
+// CSP do APP autenticado: política forte com nonce + 'strict-dynamic' (que, em
+// browsers modernos, ignora 'unsafe-inline' e allowlists de host; scripts com
+// nonce carregam outros scripts dinamicamente). Em dev: 'unsafe-eval' (Turbopack
+// HMR) + 'unsafe-inline' (fallback); em prod, nenhum dos dois.
+function buildSecurityHeaders(nonce: string): Record<string, string> {
+  return withCsp([
+    "default-src 'self'",
+    `script-src 'nonce-${nonce}' 'strict-dynamic' https://js.stripe.com${isProd ? "" : " 'unsafe-eval' 'unsafe-inline'"}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data: blob:",
+    "frame-src 'self' https://*.r2.cloudflarestorage.com https://js.stripe.com https://hooks.stripe.com",
+    "connect-src 'self' https://api.stripe.com https://*.stripe.com https://*.sentry.io https://*.ingest.sentry.io https://www.facebook.com https://connect.facebook.net",
+    // 'blob:' cobre o worker do pdf.js (visualizador de documentos).
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ]);
 }
 
 // CSP das páginas PÚBLICAS do portal (ativar/recuperar/landings de login): SEM
@@ -59,40 +77,24 @@ function buildSecurityHeaders(nonce: string): Record<string, string> {
 // postura já usada no marketing); o app autenticado mantém nonce+strict-dynamic.
 // Não são cacheadas na borda (páginas de token) — nenhum Cache-Control é setado.
 function buildPortalPublicSecurityHeaders(): Record<string, string> {
-  return {
-    "X-Content-Type-Options": "nosniff",
-    "X-Frame-Options": "SAMEORIGIN",
-    "X-Permitted-Cross-Domain-Policies": "none",
-    "X-Download-Options": "noopen",
-    "X-DNS-Prefetch-Control": "off",
-    "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(self), usb=(), magnetometer=(), accelerometer=(), gyroscope=()",
-    ...(isProd ? {
-      "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
-      "Report-To": `{"group":"csp-endpoint","max_age":86400,"endpoints":[{"url":"${CSP_REPORT_URI}"}]}`,
-    } : {}),
-    "Cross-Origin-Opener-Policy": "same-origin",
-    "Cross-Origin-Resource-Policy": "same-origin",
-    "Content-Security-Policy": [
-      "default-src 'self'",
-      // Sem nonce/strict-dynamic → o Next não carimba nonce nos <link>/<script>.
-      // 'unsafe-inline' cobre os scripts inline do Next (bootstrap de hidratação).
-      `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
-      "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https:",
-      "font-src 'self' data: blob:",
-      "frame-src 'self' https://*.r2.cloudflarestorage.com",
-      // Sentry precisa enviar erros do cliente (envelope) — sem estes hosts o CSP
-      // bloqueia o relato nas telas públicas do portal (login/token) e erros de
-      // formandos no mobile ficam invisíveis. Stripe/Facebook não se aplicam aqui.
-      "connect-src 'self' https://*.sentry.io https://*.ingest.sentry.io",
-      "worker-src 'self' blob:",
-      "object-src 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      ...(isProd ? [`report-to csp-endpoint`, `report-uri ${CSP_REPORT_URI}`] : []),
-    ].join("; "),
-  };
+  return withCsp([
+    "default-src 'self'",
+    // Sem nonce/strict-dynamic → o Next não carimba nonce nos <link>/<script>.
+    // 'unsafe-inline' cobre os scripts inline do Next (bootstrap de hidratação).
+    `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data: blob:",
+    "frame-src 'self' https://*.r2.cloudflarestorage.com",
+    // Sentry precisa enviar erros do cliente (envelope) — sem estes hosts o CSP
+    // bloqueia o relato nas telas públicas do portal (login/token) e erros de
+    // formandos no mobile ficam invisíveis. Stripe/Facebook não se aplicam aqui.
+    "connect-src 'self' https://*.sentry.io https://*.ingest.sentry.io",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ]);
 }
 
 // ── Rotas públicas de marketing (cacheáveis na borda / Cloudflare) ───────────
@@ -123,37 +125,21 @@ function marketingCacheControl(pathname: string): string {
 // scripts inline do Next). Essas páginas não renderizam dado de usuário; o app
 // autenticado mantém o CSP forte (nonce+strict-dynamic) em buildSecurityHeaders.
 function buildMarketingSecurityHeaders(): Record<string, string> {
-  return {
-    "X-Content-Type-Options": "nosniff",
-    "X-Frame-Options": "SAMEORIGIN",
-    "X-Permitted-Cross-Domain-Policies": "none",
-    "X-Download-Options": "noopen",
-    "X-DNS-Prefetch-Control": "off",
-    "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(self), usb=(), magnetometer=(), accelerometer=(), gyroscope=()",
-    ...(isProd ? {
-      "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
-      "Report-To": `{"group":"csp-endpoint","max_age":86400,"endpoints":[{"url":"${CSP_REPORT_URI}"}]}`,
-    } : {}),
-    "Cross-Origin-Opener-Policy": "same-origin",
-    "Cross-Origin-Resource-Policy": "same-origin",
-    "Content-Security-Policy": [
-      "default-src 'self'",
-      // Sem nonce/strict-dynamic. 'unsafe-inline' cobre os scripts inline do Next;
-      // hosts externos (Stripe, Meta Pixel) allowlistados explicitamente.
-      `script-src 'self' 'unsafe-inline' https://js.stripe.com https://connect.facebook.net${isProd ? "" : " 'unsafe-eval'"}`,
-      "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https:",
-      "font-src 'self' data:",
-      "frame-src 'self' https://*.r2.cloudflarestorage.com https://js.stripe.com https://hooks.stripe.com",
-      "connect-src 'self' https://api.stripe.com https://*.stripe.com https://*.sentry.io https://*.ingest.sentry.io https://www.facebook.com https://connect.facebook.net",
-      "worker-src 'self'",
-      "object-src 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      ...(isProd ? [`report-to csp-endpoint`, `report-uri ${CSP_REPORT_URI}`] : []),
-    ].join("; "),
-  };
+  return withCsp([
+    "default-src 'self'",
+    // Sem nonce/strict-dynamic. 'unsafe-inline' cobre os scripts inline do Next;
+    // hosts externos (Stripe, Meta Pixel) allowlistados explicitamente.
+    `script-src 'self' 'unsafe-inline' https://js.stripe.com https://connect.facebook.net${isProd ? "" : " 'unsafe-eval'"}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    "frame-src 'self' https://*.r2.cloudflarestorage.com https://js.stripe.com https://hooks.stripe.com",
+    "connect-src 'self' https://api.stripe.com https://*.stripe.com https://*.sentry.io https://*.ingest.sentry.io https://www.facebook.com https://connect.facebook.net",
+    "worker-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ]);
 }
 
 // Rotas públicas do portal do formando (autenticação própria via portal_session)
