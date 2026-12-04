@@ -6,6 +6,7 @@ import {
   FileBarChart,
   FileText,
   FolderOpen,
+  GraduationCap,
   Home,
   LayoutDashboard,
   Library,
@@ -83,8 +84,11 @@ export interface RouteMeta {
   section: SectionLabel;
   /** Restringe o item a um ou mais tipos de organização. Omitir = todos. */
   requiredTipoOrg?: TipoOrganizacao[];
-  /** "vocacional" = orgs canônicas OU com `vocacionalHabilitado`. */
-  requiredCapability?: "vocacional";
+  /**
+   * "vocacional" = orgs canônicas OU com `vocacionalHabilitado`.
+   * "formacaoEspecifica" = qualquer org com `formacaoEspecificaHabilitado`.
+   */
+  requiredCapability?: "vocacional" | "formacaoEspecifica";
   /** `false` = rota só de breadcrumb, fora do menu lateral (ex.: /viewer). */
   nav?: boolean;
   breadcrumb: BreadcrumbKind;
@@ -121,7 +125,8 @@ export const ROUTE_LIST: RouteMeta[] = [
     section: "Gestão Comunitária", breadcrumb: "section",
     requiredTipoOrg: ["nova_comunidade", "instituto_religioso"],
   },
-  { href: "/vocacional", label: "Período Vocacional", icon: Sprout, section: "Gestão Comunitária", breadcrumb: "section", requiredCapability: "vocacional" },
+  { href: "/vocacional", label: "Módulo Vocacional", icon: Sprout, section: "Gestão Comunitária", breadcrumb: "section", requiredCapability: "vocacional" },
+  { href: "/formacao-especifica", label: "Formação Específica", icon: GraduationCap, section: "Gestão Comunitária", breadcrumb: "section", requiredCapability: "formacaoEspecifica" },
   { href: "/livro-registro", label: "Livro de Registro", icon: BookMarked, section: "Gestão Comunitária", breadcrumb: "section", requiredCapability: "vocacional" },
   { href: "/livro-promessas", label: "Livro de Promessas", icon: BookHeart, section: "Gestão Comunitária", breadcrumb: "section", requiredCapability: "vocacional" },
   { href: "/vitrine", label: "Documentos Eclesiásticos", icon: Stamp, section: "Gestão Comunitária", breadcrumb: "section", requiredCapability: "vocacional" },

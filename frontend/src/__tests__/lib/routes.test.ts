@@ -66,7 +66,7 @@ describe("buildBreadcrumbs", () => {
     ]);
     expect(labels("/comentarios")).toEqual(["Gestão Comunitária@/comentarios", "Comentários@/comentarios"]);
     // Ganho: antes caíam no fallback capitalizado feio ("Vocacional", "Livro-registro").
-    expect(labels("/vocacional")).toEqual(["Gestão Comunitária@/vocacional", "Período Vocacional@/vocacional"]);
+    expect(labels("/vocacional")).toEqual(["Gestão Comunitária@/vocacional", "Módulo Vocacional@/vocacional"]);
     expect(labels("/livro-registro")).toEqual([
       "Gestão Comunitária@/livro-registro", "Livro de Registro@/livro-registro",
     ]);

@@ -680,6 +680,18 @@ export function hasVocacionalAccess(
   return hasCanonicalAccess(tipoOrganizacao) || vocacionalHabilitado === true;
 }
 
+/**
+ * Retorna true se a org pode usar o módulo Formação Específica. Diferente do
+ * vocacional, NÃO tem acesso canônico nativo por tipo de org: é um módulo leve
+ * disponível a qualquer tenant, habilitado por flag próprio em Configurações. A
+ * quantidade de estruturas é limitada pela cota do plano (lib/plan-limits).
+ */
+export function hasFormacaoEspecificaAccess(
+  formacaoEspecificaHabilitado: boolean | null | undefined,
+): boolean {
+  return formacaoEspecificaHabilitado === true;
+}
+
 export const STATUS_ORGANIZACAO_LABELS: Record<StatusOrganizacao, string> = {
   TRIAL: "Trial",
   ATIVO: "Ativo",
@@ -1323,6 +1335,9 @@ export interface ComunidadeConfig {
   termoVocacional?: string;
   termoAcompanhamentoVocacional?: string;
   vocacionalDuracaoPadraoMeses?: number;
+  /** Formação Específica — módulo leve, independente e sem caminho canônico */
+  formacaoEspecificaHabilitado?: boolean;
+  termoFormacaoEspecifica?: string;
   /** Opt-out do FG: envia e-mails de agenda (criação + lembretes) aos formandos. Push/bell não afetados. */
   emailAgendamentoAtivo?: boolean;
   /** Cadência do dever de acompanhar cada formando (1:1), em meses: 1/2/3 = Mensal/Bimestral/Trimestral. */

@@ -27,6 +27,8 @@ const brandingSelect = {
   termoVocacional: true,
   termoAcompanhamentoVocacional: true,
   vocacionalDuracaoPadraoMeses: true,
+  formacaoEspecificaHabilitado: true,
+  termoFormacaoEspecifica: true,
   instagramHandle: true,
   youtubeUrl: true,
 } as const;

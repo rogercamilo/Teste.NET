@@ -193,6 +193,41 @@ export const CreateTurmaVocacionalSchema = z.object({
 
 export const UpdateTurmaVocacionalSchema = CreateTurmaVocacionalSchema.partial();
 
+// ── Formação Específica (módulo leve, SEM caminho canônico) ───────────────────
+
+export const CategoriaEspecificaEnum = z.enum(["curso", "ministerio", "equipe", "outro"]);
+
+export const CreateFormacaoEspecificaSchema = z.object({
+  nome: nonEmptyString(255),
+  categoria: CategoriaEspecificaEnum.optional(),
+  localReuniao: optionalString(500),
+  formadorId: z.string().optional().nullable(),
+  planoId: z.string().optional().nullable(),
+  gradeId: z.string().optional().nullable(),
+  vigenciaInicio: isoDate.optional().nullable(),
+  vigenciaFim: isoDate.optional().nullable(),
+});
+
+export const UpdateFormacaoEspecificaSchema = CreateFormacaoEspecificaSchema.partial();
+
+// Inscrição numa Formação Específica: um Formando EXISTENTE (inclusive
+// vocacionado/membro, em paralelo) OU um participante AVULSO novo (vira um
+// Formando mínimo). Exatamente um dos dois.
+export const InscricaoEspecificaSchema = z
+  .object({
+    formandoId: z.string().min(1).optional(),
+    novo: z
+      .object({
+        nome: nonEmptyString(255),
+        email: z.string().email("E-mail inválido").max(255).optional().or(z.literal("")),
+        telefone: z.string().max(30).optional(),
+      })
+      .optional(),
+  })
+  .refine((d) => !!d.formandoId !== !!d.novo, {
+    message: "Informe um formando existente OU um novo participante",
+  });
+
 export const CreateParticipacaoVocacionalSchema = z.object({
   formandoId: z.string().min(1, "Formando obrigatório"),
   dataIngresso: isoDate.optional().nullable(),
@@ -369,6 +404,8 @@ export const UpdateOrganizacaoSchema = z.object({
   termoVocacional: optionalString(100),
   termoAcompanhamentoVocacional: optionalString(100),
   vocacionalDuracaoPadraoMeses: z.number().int().min(1).max(24).optional(),
+  formacaoEspecificaHabilitado: z.boolean().optional(),
+  termoFormacaoEspecifica: optionalString(100),
   emailAgendamentoAtivo: z.boolean().optional(),
   cadenciaAcompanhamentoMeses: z.number().int().min(1).max(3).optional(),
   ministerios: z.array(z.string().trim().min(1).max(60)).max(50).optional(),

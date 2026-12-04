@@ -6,6 +6,7 @@ vi.mock("@/lib/prisma", () => ({
     formando: { count: vi.fn() },
     usuario: { count: vi.fn(), findMany: vi.fn() },
     arquivo: { aggregate: vi.fn() },
+    grupoFormacao: { count: vi.fn() },
     auditLog: { findFirst: vi.fn() },
   },
 }));

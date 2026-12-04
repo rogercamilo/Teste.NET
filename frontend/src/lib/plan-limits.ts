@@ -7,15 +7,21 @@ export interface PlanLimits {
   /** Total de usuários ativos (formandos + usuários da plataforma). 0 = sem assinatura ativa. */
   usuarios: number;
   storageBytes: number;
+  /**
+   * Nº de estruturas de Formação Específica (GrupoFormacao tipo="especifica") que
+   * a org pode manter. O módulo Vocacional NÃO entra nesta cota (é incluído). 0 =
+   * sem assinatura ativa.
+   */
+  formacoesEspecificas: number;
 }
 
 // GRATUITO = 0 → bloqueia adição de qualquer usuário (estado sem assinatura)
 const LIMITS: Record<PlanoAssinatura, PlanLimits> = {
-  GRATUITO:     { usuarios: 0,        storageBytes: 0 },
-  BASICO:       { usuarios: 60,       storageBytes: 2  * 1024 * 1024 * 1024 },
-  INTERMEDIARIO:{ usuarios: 140,      storageBytes: 10 * 1024 * 1024 * 1024 },
-  AVANCADO:     { usuarios: 350,      storageBytes: 30 * 1024 * 1024 * 1024 },
-  PERSONALIZADO:{ usuarios: Infinity, storageBytes: Infinity },
+  GRATUITO:     { usuarios: 0,        storageBytes: 0,                          formacoesEspecificas: 0 },
+  BASICO:       { usuarios: 60,       storageBytes: 2  * 1024 * 1024 * 1024,    formacoesEspecificas: 3 },
+  INTERMEDIARIO:{ usuarios: 140,      storageBytes: 10 * 1024 * 1024 * 1024,    formacoesEspecificas: 9 },
+  AVANCADO:     { usuarios: 350,      storageBytes: 30 * 1024 * 1024 * 1024,    formacoesEspecificas: 17 },
+  PERSONALIZADO:{ usuarios: Infinity, storageBytes: Infinity,                   formacoesEspecificas: Infinity },
 };
 
 export function getLimits(plano: PlanoAssinatura): PlanLimits {
@@ -97,6 +103,40 @@ export async function canAddGrupoFormacao(): Promise<LimitCheckResult> {
   return { allowed: true };
 }
 
+/**
+ * Verifica se a org pode criar mais uma estrutura de Formação Específica. A cota
+ * depende do plano (lib/plan-limits). O módulo Vocacional não conta aqui.
+ * `reason` é propagado ao cliente, que escolhe a mensagem por papel (admin →
+ * contratar plano; demais → falar com o admin).
+ */
+export async function canAddFormacaoEspecifica(orgId: string): Promise<LimitCheckResult> {
+  const org = await fetchOrgForLimits(orgId);
+  if (!org.ok) return { allowed: false, reason: org.reason };
+
+  const limit = getLimits(org.planoAssinatura).formacoesEspecificas;
+
+  if (limit === 0) {
+    return { allowed: false, reason: "Sem assinatura ativa. Assine um plano para criar formações específicas." };
+  }
+  if (limit === Infinity) return { allowed: true };
+
+  const current = await prisma.grupoFormacao.count({
+    where: { organizacaoId: orgId, tipo: "especifica" },
+  });
+  const percentUsed = Math.round((current / limit) * 100);
+
+  if (current >= limit) {
+    return {
+      allowed: false,
+      reason: `Limite de ${limit} formações específicas atingido no plano atual`,
+      current,
+      limit,
+      percentUsed,
+    };
+  }
+  return { allowed: true, current, limit, percentUsed };
+}
+
 /** @deprecated Use canAddUser. */
 export async function canAddFormando(orgId: string): Promise<LimitCheckResult> {
   return canAddUser(orgId);
@@ -147,16 +187,19 @@ export async function getUsage(orgId: string) {
 
   const limits = getLimits(org.planoAssinatura);
 
-  const [formandosCount, usuariosCount, storageResult] = await Promise.all([
+  const [formandosCount, usuariosCount, storageResult, especificasCount] = await Promise.all([
     prisma.formando.count({ where: { organizacaoId: orgId, deletedAt: null } }),
     prisma.usuario.count({ where: { organizacaoId: orgId, deletedAt: null } }),
     prisma.arquivo.aggregate({ where: { organizacaoId: orgId }, _sum: { tamanho: true } }),
+    prisma.grupoFormacao.count({ where: { organizacaoId: orgId, tipo: "especifica" } }),
   ]);
 
   const totalUsuarios = formandosCount + usuariosCount;
   const storageBytes = storageResult._sum.tamanho ?? 0;
   const usuariosLimit = limits.usuarios === Infinity || limits.usuarios === 0 ? null : limits.usuarios;
   const storageLimit = limits.storageBytes === Infinity || limits.storageBytes === 0 ? null : limits.storageBytes;
+  const especificasLimit =
+    limits.formacoesEspecificas === Infinity || limits.formacoesEspecificas === 0 ? null : limits.formacoesEspecificas;
 
   return {
     plano: org.planoAssinatura,
@@ -169,6 +212,11 @@ export async function getUsage(orgId: string) {
       current: storageBytes,
       limit: storageLimit,
       percentUsed: storageLimit ? Math.round((storageBytes / storageLimit) * 100) : 0,
+    },
+    formacoesEspecificas: {
+      current: especificasCount,
+      limit: especificasLimit,
+      percentUsed: especificasLimit ? Math.round((especificasCount / especificasLimit) * 100) : 0,
     },
   };
 }
