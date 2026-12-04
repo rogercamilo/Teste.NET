@@ -24,7 +24,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { resolveImageSrc } from "@/lib/utils";
 import { resolveNavGroups, type NavGroup } from "./nav-items";
 import { useComunidade, useTermos } from "@/lib/data-store";
-import { hasVocacionalAccess } from "@/types";
+import { hasVocacionalAccess, hasFormacaoEspecificaAccess } from "@/types";
 
 export interface AppSidebarUser {
   name: string;
@@ -63,6 +63,7 @@ export function AppSidebar({ user, nomePlataforma }: AppSidebarProps) {
 
   const tipoOrg = comunidade.tipoOrganizacao;
   const vocacionalOk = hasVocacionalAccess(tipoOrg, comunidade.vocacionalHabilitado);
+  const formacaoEspecificaOk = hasFormacaoEspecificaAccess(comunidade.formacaoEspecificaHabilitado);
 
   const navGroups: NavGroup[] = resolveNavGroups({
     role: user.role,
@@ -71,6 +72,7 @@ export function AppSidebar({ user, nomePlataforma }: AppSidebarProps) {
     termoFormando: formando,
     tipoOrg,
     vocacionalOk,
+    formacaoEspecificaOk,
   });
 
   const initials = user.name

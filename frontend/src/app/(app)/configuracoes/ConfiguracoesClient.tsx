@@ -81,6 +81,7 @@ import {
   RotateCcw,
   Save,
   Send,
+  GraduationCap,
   ShieldCheck,
   Shuffle,
   Sprout,
@@ -2286,6 +2287,55 @@ function ComunidadeTab() {
           </Card>
         );
       })()}
+
+      {/* Formação Específica */}
+      <Card className="border-0 shadow-sm">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+            <GraduationCap className="h-4 w-4 text-muted-foreground" />
+            Formação Específica
+          </CardTitle>
+          <CardDescription className="text-xs">
+            Módulo leve para estruturar cursos avulsos ou a formação de um ministério/equipe
+            (agenda, presença, plano e grade). Não segue o caminho canônico vocacional. A
+            quantidade de estruturas depende do seu plano.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4 pb-6">
+          <label className="flex items-start gap-2.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.formacaoEspecificaHabilitado === true}
+              onChange={(e) => {
+                setForm((prev) => ({ ...prev, formacaoEspecificaHabilitado: e.target.checked }));
+                setDirty(true);
+              }}
+              className="mt-0.5 h-4 w-4 rounded border-border"
+            />
+            <span className="text-sm text-foreground">
+              Habilitar o módulo Formação Específica nesta organização
+              <span className="block text-xs text-muted-foreground">
+                Adiciona o item “Formação Específica” ao menu.
+              </span>
+            </span>
+          </label>
+
+          {form.formacaoEspecificaHabilitado === true && (
+            <div className="grid gap-1.5 sm:max-w-sm">
+              <Label>
+                Nome do módulo{" "}
+                <span className="font-normal text-muted-foreground text-xs">(padrão: "Formação Específica")</span>
+              </Label>
+              <Input
+                value={form.termoFormacaoEspecifica ?? ""}
+                onChange={(e) => handleChange("termoFormacaoEspecifica", e.target.value)}
+                placeholder="Formação Específica"
+                className="h-9 text-sm"
+              />
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Comunicação — e-mail de agenda */}
       <Card className="border-0 shadow-sm">

@@ -40,7 +40,7 @@ export interface NavGroup {
 const ROTAS_GESTAO = [
   "/dashboard", "/agenda", "/relatorios",
   "/grupos-formacao", "/formandos", "/documentos", "/jornada-vocacional",
-  "/vocacional", "/livro-registro", "/livro-promessas", "/vitrine",
+  "/vocacional", "/formacao-especifica", "/livro-registro", "/livro-promessas", "/vitrine",
   "/planos", "/grades", "/formacoes",
   "/configuracoes",
 ];
@@ -105,18 +105,24 @@ export const navGroupsSuperAdmin: NavGroup[] = [
  * seções pela ordem canônica. Seções que ficam vazias após os guards são
  * omitidas.
  */
+/** Capacidades opcionais do tenant que gated itens do menu (ver `requiredCapability`). */
+export interface NavCapabilities {
+  vocacional: boolean;
+  formacaoEspecifica: boolean;
+}
+
 function buildGroups(
   hrefs: string[],
   termos: Termos,
   tipoOrg: TipoOrganizacao | null | undefined,
-  vocacionalOk: boolean,
+  caps: NavCapabilities,
 ): NavGroup[] {
   const bySection = new Map<string, NavItem[]>();
   for (const href of hrefs) {
     const meta = ROUTES[href];
     if (!meta) continue;
     if (meta.requiredTipoOrg && !(tipoOrg != null && meta.requiredTipoOrg.includes(tipoOrg))) continue;
-    if (meta.requiredCapability === "vocacional" && !vocacionalOk) continue;
+    if (meta.requiredCapability && !caps[meta.requiredCapability]) continue;
     const arr = bySection.get(meta.section) ?? [];
     arr.push({ title: routeLabel(meta, termos), href: meta.href, icon: meta.icon });
     bySection.set(meta.section, arr);
@@ -140,26 +146,28 @@ export function resolveNavGroups(opts: {
   termoFormando: string;
   tipoOrg: TipoOrganizacao | null | undefined;
   vocacionalOk: boolean;
+  formacaoEspecificaOk?: boolean;
 }): NavGroup[] {
-  const { role, grupoFormacaoId, termoGrupoFormacao, termoFormando, tipoOrg, vocacionalOk } = opts;
+  const { role, grupoFormacaoId, termoGrupoFormacao, termoFormando, tipoOrg, vocacionalOk, formacaoEspecificaOk } = opts;
 
   if (role === "super_admin") return navGroupsSuperAdmin;
 
   const termos: Termos = { grupoFormacao: termoGrupoFormacao, formando: termoFormando };
+  const caps: NavCapabilities = { vocacional: vocacionalOk, formacaoEspecifica: formacaoEspecificaOk ?? false };
 
   if (role === "formador_pedagogico") {
-    return buildGroups(ROTAS_PEDAGOGICO, termos, tipoOrg, vocacionalOk);
+    return buildGroups(ROTAS_PEDAGOGICO, termos, tipoOrg, caps);
   }
 
   // Fundador reutiliza a navegação de gestão (nav completa); o que muda é o
   // DASHBOARD (executivo), não o menu.
   const isGestao = role === "formador_geral" || role === "administrador" || role === "fundador";
   if (isGestao) {
-    return buildGroups(ROTAS_GESTAO, termos, tipoOrg, vocacionalOk);
+    return buildGroups(ROTAS_GESTAO, termos, tipoOrg, caps);
   }
 
   // Formador Comunitário — injeta "Visão Geral" da morada no topo da seção.
-  const groups = buildGroups(ROTAS_FORMADOR, termos, tipoOrg, vocacionalOk);
+  const groups = buildGroups(ROTAS_FORMADOR, termos, tipoOrg, caps);
   if (grupoFormacaoId) {
     const gc = groups.find((g) => g.label === "Gestão Comunitária");
     if (gc) {

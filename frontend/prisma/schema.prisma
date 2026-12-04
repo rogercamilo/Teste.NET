@@ -47,6 +47,15 @@ enum TipoGrupoFormacao {
   estruturado
   livre
   vocacional
+  especifica
+}
+
+// Status de participação numa Formação Específica (módulo leve, SEM caminho
+// canônico). Espelha o ciclo de vida de ParticipacaoVocacional sem discernimento.
+enum StatusInscricaoEspecifica {
+  ativa
+  concluida
+  cancelada
 }
 
 enum TipoProcessoEclesiastico {
@@ -237,6 +246,11 @@ model Organizacao {
   termoVocacional               String            @default("Período Vocacional")
   termoAcompanhamentoVocacional String            @default("Acompanhamento Vocacional")
   vocacionalDuracaoPadraoMeses  Int               @default(12)
+  // Formação Específica (módulo leve, independente do vocacional e SEM caminho
+  // canônico): flag próprio, habilitado em Configurações como o vocacional. A
+  // quantidade de estruturas é limitada pela cota do plano (lib/plan-limits).
+  formacaoEspecificaHabilitado  Boolean           @default(false)
+  termoFormacaoEspecifica       String            @default("Formação Específica")
   // Redes sociais da comunidade — usadas na evangelização da Travessia (Fatia 4):
   // o card gerado sugere marcar o @ do Instagram; o link do YouTube abre o canal.
   instagramHandle               String? // sem "@" (armazenado normalizado)
@@ -268,37 +282,38 @@ model Organizacao {
   criadoEm                      DateTime          @default(now())
   atualizadoEm                  DateTime          @updatedAt
 
-  usuarios                  Usuario[]
-  gruposFormacao            GrupoFormacao[]
-  formandos                 Formando[]
-  planosFormativos          PlanoFormativo[]
-  gradesFormativas          GradeFormativa[]
-  formacoes                 Formacao[]
-  agendamentos              Agendamento[]
-  presencas                 PresencaFormacao[]
-  comentarios               ComentarioFormando[]
-  eventos                   EventoFormando[]
-  compromissos              Compromisso[]
-  auditLogs                 AuditLog[]
-  arquivos                  Arquivo[]
-  convites                  ConviteUsuario[]
-  configuracao              ConfiguracaoOrg?
-  pushSubscriptions         PushSubscription[]
-  relatorios                RelatorioEtapa[]
-  processosEclesiasticos    ProcessoEclesiastico[]
-  registrosPromessa         RegistroPromessa[]
-  notificacoes              Notificacao[]
-  livrosRegistroTomo        LivroRegistroTomo[]
-  termosRegistro            TermoRegistro[]
-  participacoesVocacional   ParticipacaoVocacional[]
-  acompanhamentosVocacional AcompanhamentoVocacional[]
-  leiturasVocacionais       LeituraVocacional[]
-  acoesLeitura              AcaoLeitura[]
-  acompanhamentosFormando   AcompanhamentoFormando[]
+  usuarios                           Usuario[]
+  gruposFormacao                     GrupoFormacao[]
+  formandos                          Formando[]
+  planosFormativos                   PlanoFormativo[]
+  gradesFormativas                   GradeFormativa[]
+  formacoes                          Formacao[]
+  agendamentos                       Agendamento[]
+  presencas                          PresencaFormacao[]
+  comentarios                        ComentarioFormando[]
+  eventos                            EventoFormando[]
+  compromissos                       Compromisso[]
+  auditLogs                          AuditLog[]
+  arquivos                           Arquivo[]
+  convites                           ConviteUsuario[]
+  configuracao                       ConfiguracaoOrg?
+  pushSubscriptions                  PushSubscription[]
+  relatorios                         RelatorioEtapa[]
+  processosEclesiasticos             ProcessoEclesiastico[]
+  registrosPromessa                  RegistroPromessa[]
+  notificacoes                       Notificacao[]
+  livrosRegistroTomo                 LivroRegistroTomo[]
+  termosRegistro                     TermoRegistro[]
+  participacoesVocacional            ParticipacaoVocacional[]
+  inscricoesFormacaoEspecifica       InscricaoFormacaoEspecifica[]
+  acompanhamentosVocacional          AcompanhamentoVocacional[]
+  leiturasVocacionais                LeituraVocacional[]
+  acoesLeitura                       AcaoLeitura[]
+  acompanhamentosFormando            AcompanhamentoFormando[]
   solicitacoesAcompanhamentoFormando SolicitacaoAcompanhamentoFormando[]
-  solicitacoesLicencaFormando SolicitacaoLicencaFormando[]
-  retiroMateriaisLiberacoes RetiroMaterialLiberacao[]
-  integracaoFidellis        IntegracaoFidellis?
+  solicitacoesLicencaFormando        SolicitacaoLicencaFormando[]
+  retiroMateriaisLiberacoes          RetiroMaterialLiberacao[]
+  integracaoFidellis                 IntegracaoFidellis?
 
   @@index([status])
   @@index([planoAssinatura])
@@ -418,24 +433,28 @@ model GrupoFormacao {
   vocacionalAcompanhamentoAtivo Boolean           @default(false)
   vocacionalTotalRetiros        Int?
   vocacionalDuracaoMeses        Int?
+  // Usado apenas quando tipo = especifica (Formação Específica): rótulo da
+  // finalidade — curso avulso ou formação de ministério/equipe. Só UI/filtro.
+  categoriaEspecifica           String?
   // Mural de Frutos da turma (Fatia 4): o formador liga; cada vocacionado opta
   // por aparecer (ParticipacaoVocacional.muralOptIn). Sem ranking individual.
   muralFrutosAtivo              Boolean           @default(false)
   criadoEm                      DateTime          @default(now())
   atualizadoEm                  DateTime          @updatedAt
 
-  organizacao             Organizacao              @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
-  formador                Usuario?                 @relation("GrupoFormacaoFormador", fields: [formadorId], references: [id])
-  plano                   PlanoFormativo?          @relation(fields: [planoId], references: [id])
-  grade                   GradeFormativa?          @relation(fields: [gradeId], references: [id])
-  formandos               Formando[]
-  agendamentos            Agendamento[]
-  agendamentoGrupos       AgendamentoGrupo[]
-  participacoesVocacional ParticipacaoVocacional[]
+  organizacao              Organizacao                   @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
+  formador                 Usuario?                      @relation("GrupoFormacaoFormador", fields: [formadorId], references: [id])
+  plano                    PlanoFormativo?               @relation(fields: [planoId], references: [id])
+  grade                    GradeFormativa?               @relation(fields: [gradeId], references: [id])
+  formandos                Formando[]
+  agendamentos             Agendamento[]
+  agendamentoGrupos        AgendamentoGrupo[]
+  participacoesVocacional  ParticipacaoVocacional[]
+  inscricoesEspecificas    InscricaoFormacaoEspecifica[]
   retiroMateriaisLiberados RetiroMaterialLiberacao[]
-  leiturasVocacionais     LeituraVocacional[]
+  leiturasVocacionais      LeituraVocacional[]
   // Usuários vinculados a este grupo de formação (formadores_comunitarios)
-  usuarios                Usuario[]                @relation("UsuarioGrupoFormacao")
+  usuarios                 Usuario[]                     @relation("UsuarioGrupoFormacao")
 
   @@index([organizacaoId])
   @@index([formadorId])
@@ -497,27 +516,28 @@ model Formando {
   criadoEm            DateTime        @default(now())
   atualizadoEm        DateTime        @updatedAt
 
-  organizacao             Organizacao              @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
-  grupoFormacao           GrupoFormacao?           @relation(fields: [grupoFormacaoId], references: [id])
-  progressoEtapas         ProgressoEtapa[]
-  presencas               PresencaFormacao[]
-  comentarios             ComentarioFormando[]
-  eventos                 EventoFormando[]
-  compromissos            Compromisso[]
-  relatorios              RelatorioEtapa[]
-  processosEclesiasticos  ProcessoEclesiastico[]
-  registrosPromessa       RegistroPromessa[]
-  pushSubscriptions       PushSubscription[]
-  termosRegistro          TermoRegistro[]
-  participacoesVocacional ParticipacaoVocacional[]
-  accessTokens            FormandoAccessToken[]
-  acoesLeitura            AcaoLeitura[]
-  acompanhamentos         AcompanhamentoFormando[]
-  acompanhamentosComoAlvo Agendamento[]              @relation("AgendamentoAcompanhadoFormando")
+  organizacao                Organizacao                         @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
+  grupoFormacao              GrupoFormacao?                      @relation(fields: [grupoFormacaoId], references: [id])
+  progressoEtapas            ProgressoEtapa[]
+  presencas                  PresencaFormacao[]
+  comentarios                ComentarioFormando[]
+  eventos                    EventoFormando[]
+  compromissos               Compromisso[]
+  relatorios                 RelatorioEtapa[]
+  processosEclesiasticos     ProcessoEclesiastico[]
+  registrosPromessa          RegistroPromessa[]
+  pushSubscriptions          PushSubscription[]
+  termosRegistro             TermoRegistro[]
+  participacoesVocacional    ParticipacaoVocacional[]
+  inscricoesEspecificas      InscricaoFormacaoEspecifica[]
+  accessTokens               FormandoAccessToken[]
+  acoesLeitura               AcaoLeitura[]
+  acompanhamentos            AcompanhamentoFormando[]
+  acompanhamentosComoAlvo    Agendamento[]                       @relation("AgendamentoAcompanhadoFormando")
   solicitacoesAcompanhamento SolicitacaoAcompanhamentoFormando[]
-  solicitacoesLicenca     SolicitacaoLicencaFormando[]
-  notificacoes            Notificacao[]
-  consentimentoDizimo     ConsentimentoDizimo?
+  solicitacoesLicenca        SolicitacaoLicencaFormando[]
+  notificacoes               Notificacao[]
+  consentimentoDizimo        ConsentimentoDizimo?
 
   @@index([organizacaoId])
   @@index([grupoFormacaoId])
@@ -613,19 +633,19 @@ model PlanoFormativo {
 // ==========================================================
 
 model RetiroPlano {
-  id             String  @id @default(cuid())
-  planoId        String
-  tipo           String
-  numero         Int
-  tema           String
-  trechoBiblico  String?
-  objetivo       String
-  quandoRealizar String
-  cargaHoraria   Int     @default(0)
+  id                      String  @id @default(cuid())
+  planoId                 String
+  tipo                    String
+  numero                  Int
+  tema                    String
+  trechoBiblico           String?
+  objetivo                String
+  quandoRealizar          String
+  cargaHoraria            Int     @default(0)
   // Material de direcionamento do retiro (comunitário) — uso do FORMADOR,
   // exibido na aplicação (plano e grade). Nunca vai ao portal do formando.
-  materialAnexo   String?
-  materialAnexoId String?
+  materialAnexo           String?
+  materialAnexoId         String?
   // Material de direcionamento destinado ao FORMANDO — só chega ao portal do
   // formando quando LIBERADO por grupo (ver RetiroMaterialLiberacao). Enquanto
   // não liberado, é visível apenas ao formador (plano e grupo).
@@ -689,28 +709,28 @@ model EixoPlano {
 // ==========================================================
 
 model GradeFormativa {
-  id               String   @id @default(cuid())
+  id               String    @id @default(cuid())
   organizacaoId    String?
-  isGlobal         Boolean  @default(false)
-  nome             String   @default("")
+  isGlobal         Boolean   @default(false)
+  nome             String    @default("")
   planoId          String
   planoNome        String
   nivelFormativo   String // NivelFormativo
   vigenciaInicio   DateTime
   vigenciaFim      DateTime
-  versao           String   @default("1.0")
-  totalFormacoes   Int      @default(0)
+  versao           String    @default("1.0")
+  totalFormacoes   Int       @default(0)
   objetivos        String?
   fundamentacao    String?
   documentoAnexo   String?
   documentoAnexoId String?
-  ativo            Boolean  @default(true)
+  ativo            Boolean   @default(true)
   // Revisão editorial: nulo = ainda não revisada. Preenchidos ao "Marcar como
   // revisada" (indicador do dashboard do Formador Pedagógico).
   revisadoEm       DateTime?
   revisadoPor      String?
-  criadoEm         DateTime @default(now())
-  atualizadoEm     DateTime @updatedAt
+  criadoEm         DateTime  @default(now())
+  atualizadoEm     DateTime  @updatedAt
 
   organizacao    Organizacao?    @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
   plano          PlanoFormativo  @relation(fields: [planoId], references: [id])
@@ -769,12 +789,12 @@ model Etapa {
 // ==========================================================
 
 model Formacao {
-  id            String  @id @default(cuid())
-  organizacaoId String?
-  isGlobal      Boolean @default(false)
-  tema          String
-  objetivo      String
-  descricao     String
+  id             String  @id @default(cuid())
+  organizacaoId  String?
+  isGlobal       Boolean @default(false)
+  tema           String
+  objetivo       String
+  descricao      String
   nivelFormativo String // NivelFormativo
   tipoFormacao   String // TipoFormacao
 
@@ -792,30 +812,30 @@ model Formacao {
   origemEm  DateTime?
 
   // Governança da formação PONTUAL (fora do caminho — regra 6).
-  codigo                  String? // identificador próprio (não gated pela grade)
+  codigo                   String? // identificador próprio (não gated pela grade)
   responsavelInstitucional String? // ≠ formador que ministra (definido no grupo)
-  dataRealizacao          DateTime?
-  contextoRealizacao      String?
-  statusRealizacao        String    @default("registrada") // StatusRealizacao: registrada | realizada
+  dataRealizacao           DateTime?
+  contextoRealizacao       String?
+  statusRealizacao         String    @default("registrada") // StatusRealizacao: registrada | realizada
 
-  cargaHoraria        Int
-  modalidade          String // Modalidade
-  materialApoio       String?
+  cargaHoraria            Int
+  modalidade              String // Modalidade
+  materialApoio           String?
   // Anexo destinado ao FORMANDO — servido também no Portal do Formando (legado:
   // era "documento da formação"; hoje é explicitamente o material do formando).
-  documentoAnexo      String?
-  documentoAnexoId    String?
+  documentoAnexo          String?
+  documentoAnexoId        String?
   // Anexo destinado ao FORMADOR — visível só na aplicação (nunca no portal).
   materialFormadorAnexo   String?
   materialFormadorAnexoId String?
-  observacoesFormador String?
+  observacoesFormador     String?
   // Revisão editorial: nulo = ainda não revisada. Preenchidos ao "Marcar como
   // revisada" (indicador do dashboard do Formador Pedagógico).
-  revisadoEm          DateTime?
-  revisadoPor         String?
-  deletedAt           DateTime?
-  criadoEm            DateTime  @default(now())
-  atualizadoEm        DateTime  @updatedAt
+  revisadoEm              DateTime?
+  revisadoPor             String?
+  deletedAt               DateTime?
+  criadoEm                DateTime  @default(now())
+  atualizadoEm            DateTime  @updatedAt
 
   organizacao  Organizacao?    @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
   plano        PlanoFormativo? @relation(fields: [planoId], references: [id], onDelete: SetNull)
@@ -872,14 +892,14 @@ model Agendamento {
   criadoEm              DateTime  @default(now())
   atualizadoEm          DateTime  @updatedAt
 
-  organizacao        Organizacao        @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
-  formacao           Formacao?          @relation(fields: [formacaoId], references: [id])
-  formador           Usuario            @relation("AgendamentoFormador", fields: [formadorId], references: [id])
-  grupoFormacao      GrupoFormacao?     @relation(fields: [grupoFormacaoId], references: [id], onDelete: SetNull)
-  acompanhadoFormando Formando?         @relation("AgendamentoAcompanhadoFormando", fields: [acompanhadoFormandoId], references: [id], onDelete: SetNull)
-  acompanhadoUsuario Usuario?           @relation("AgendamentoAcompanhadoUsuario", fields: [acompanhadoUsuarioId], references: [id], onDelete: SetNull)
-  grupos             AgendamentoGrupo[]
-  presencas          PresencaFormacao[]
+  organizacao         Organizacao        @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
+  formacao            Formacao?          @relation(fields: [formacaoId], references: [id])
+  formador            Usuario            @relation("AgendamentoFormador", fields: [formadorId], references: [id])
+  grupoFormacao       GrupoFormacao?     @relation(fields: [grupoFormacaoId], references: [id], onDelete: SetNull)
+  acompanhadoFormando Formando?          @relation("AgendamentoAcompanhadoFormando", fields: [acompanhadoFormandoId], references: [id], onDelete: SetNull)
+  acompanhadoUsuario  Usuario?           @relation("AgendamentoAcompanhadoUsuario", fields: [acompanhadoUsuarioId], references: [id], onDelete: SetNull)
+  grupos              AgendamentoGrupo[]
+  presencas           PresencaFormacao[]
 
   @@index([organizacaoId])
   @@index([dataInicio])
@@ -1042,12 +1062,12 @@ model Compromisso {
 // ==========================================================
 
 model Arquivo {
-  id              String   @id @default(cuid())
+  id              String    @id @default(cuid())
   organizacaoId   String
   nome            String
   tamanho         Int
   tipo            String // MIME type
-  extensao        String   @default(".pdf") // .pdf | .docx | .doc
+  extensao        String    @default(".pdf") // .pdf | .docx | .doc
   storageKey      String // path relativo no disco ou key no R2
   uploadedById    String?
   uploadedByNome  String?
@@ -1059,11 +1079,11 @@ model Arquivo {
   formandoId      String?
   formandoNome    String?
   tipoEvento      String?
-  grupoFormacaoId String?  @map("morada_id")
+  grupoFormacaoId String?   @map("morada_id")
   // Data de realização do evento associado ao arquivo (ex.: carta de etapa).
   // Opcional — quando ausente, a data efetiva é o `criadoEm` (registro).
   dataEvento      DateTime?
-  criadoEm        DateTime @default(now())
+  criadoEm        DateTime  @default(now())
 
   organizacao             Organizacao             @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
   evento                  EventoFormando?         @relation(fields: [eventoId], references: [id], onDelete: SetNull)
@@ -1513,6 +1533,32 @@ model ParticipacaoVocacional {
   @@index([organizacaoId, status])
 }
 
+// Inscrição numa Formação Específica (GrupoFormacao tipo=especifica). Vínculo
+// ADICIONAL e paralelo: NÃO toca Formando.grupoFormacaoId nem a turma vocacional
+// — um membro/vocacionado pode participar em paralelo à jornada principal. É uma
+// cópia enxuta de ParticipacaoVocacional, SEM nada do caminho canônico (carta,
+// desfecho, foro íntimo, termo, processo).
+model InscricaoFormacaoEspecifica {
+  id            String                    @id @default(cuid())
+  organizacaoId String
+  estruturaId   String // → GrupoFormacao (tipo=especifica)
+  formandoId    String
+  status        StatusInscricaoEspecifica @default(ativa)
+  dataInscricao DateTime                  @default(now())
+  dataConclusao DateTime?
+  criadoEm      DateTime                  @default(now())
+  atualizadoEm  DateTime                  @updatedAt
+
+  organizacao Organizacao   @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
+  estrutura   GrupoFormacao @relation(fields: [estruturaId], references: [id], onDelete: Cascade)
+  formando    Formando      @relation(fields: [formandoId], references: [id], onDelete: Cascade)
+
+  @@unique([estruturaId, formandoId])
+  @@index([organizacaoId])
+  @@index([estruturaId])
+  @@index([organizacaoId, status])
+}
+
 // Anotações de evolução do acompanhamento individual — FORO ÍNTIMO.
 // anotacaoEvolucao é cifrada em repouso (lib/crypto.ts). Visível só ao
 // acompanhador + formador responsável pela turma + formador geral/admin.
@@ -1690,23 +1736,23 @@ enum TipoAcaoLeitura {
 // `capituloId` aponta o capítulo lido e o par (formando, capítulo) é único —
 // um capítulo rende fruto uma só vez; desmarcar remove a linha.
 model AcaoLeitura {
-  id            String          @id @default(cuid())
-  organizacaoId String
-  formandoId    String
-  leituraId     String
-  capituloId    String? // preenchido para tipo=leitura e tipo=partilha
-  tipo          TipoAcaoLeitura @default(leitura)
-  frutos        Int
+  id               String          @id @default(cuid())
+  organizacaoId    String
+  formandoId       String
+  leituraId        String
+  capituloId       String? // preenchido para tipo=leitura e tipo=partilha
+  tipo             TipoAcaoLeitura @default(leitura)
+  frutos           Int
   // Conteúdo da partilha textual (tipo=partilha): reflexão do vocacionado sobre
   // o capítulo, visível ao formador. Nulo nas demais ações.
   texto            String?
   // Reação do formador à partilha (Fatia 3): curtida + nota curta de incentivo.
   // Só se aplica a linhas tipo=partilha; `formadorReagiuId` guarda quem reagiu.
-  formadorCurtiu   Boolean   @default(false)
+  formadorCurtiu   Boolean         @default(false)
   formadorNota     String?
   formadorReagiuEm DateTime?
   formadorReagiuId String?
-  criadoEm      DateTime        @default(now())
+  criadoEm         DateTime        @default(now())
 
   organizacao Organizacao       @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
   formando    Formando          @relation(fields: [formandoId], references: [id], onDelete: Cascade)
@@ -1737,21 +1783,21 @@ enum NewsletterLeadStatus {
 /// entrega do eBook + upsell do canal WhatsApp. Sem vínculo de tenant: é da
 /// plataforma. O `token` (segredo) autoriza confirmar E descadastrar em 1 clique.
 model NewsletterLead {
-  id             String               @id @default(cuid())
-  nome           String
-  email          String               @unique // sempre normalizado em minúsculas
-  telefone       String? // WhatsApp opcional (E.164 ou como digitado)
-  status         NewsletterLeadStatus @default(pendente)
-  origem         String               @default("landing") // ponto de captura (landing, obrigado, etc.)
-  token          String               @unique // segredo p/ confirmar/descadastrar em 1 clique
+  id              String               @id @default(cuid())
+  nome            String
+  email           String               @unique // sempre normalizado em minúsculas
+  telefone        String? // WhatsApp opcional (E.164 ou como digitado)
+  status          NewsletterLeadStatus @default(pendente)
+  origem          String               @default("landing") // ponto de captura (landing, obrigado, etc.)
+  token           String               @unique // segredo p/ confirmar/descadastrar em 1 clique
   // Consentimento LGPD (base legal: consentimento, Art. 7º I / 8º)
-  consentLGPD    Boolean              @default(false)
-  consentEm      DateTime?
-  consentVersao  String? // versão do texto de consentimento aceito
-  whatsappOptIn  Boolean              @default(false) // marcou interesse no canal WhatsApp
-  ipAnon         String? // IP anonimizado no cadastro (auditoria anti-abuso)
-  criadoEm       DateTime             @default(now())
-  confirmadoEm   DateTime?
+  consentLGPD     Boolean              @default(false)
+  consentEm       DateTime?
+  consentVersao   String? // versão do texto de consentimento aceito
+  whatsappOptIn   Boolean              @default(false) // marcou interesse no canal WhatsApp
+  ipAnon          String? // IP anonimizado no cadastro (auditoria anti-abuso)
+  criadoEm        DateTime             @default(now())
+  confirmadoEm    DateTime?
   descadastradoEm DateTime?
 
   @@index([status])

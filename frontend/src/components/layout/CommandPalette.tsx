@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/command";
 import { resolveNavGroups } from "./nav-items";
 import { useComunidade, useTermos } from "@/lib/data-store";
-import { hasVocacionalAccess } from "@/types";
+import { hasVocacionalAccess, hasFormacaoEspecificaAccess } from "@/types";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -57,12 +57,13 @@ export function CommandPalette({ open, onOpenChange, role, grupoFormacaoId }: Co
       termoFormando: formando,
       tipoOrg,
       vocacionalOk: hasVocacionalAccess(tipoOrg, comunidade.vocacionalHabilitado),
+      formacaoEspecificaOk: hasFormacaoEspecificaAccess(comunidade.formacaoEspecificaHabilitado),
     });
     const seen = new Set<string>();
     return groups
       .flatMap((g) => g.items)
       .filter((item) => (seen.has(item.href) ? false : (seen.add(item.href), true)));
-  }, [role, grupoFormacaoId, grupoFormacao, formando, comunidade.tipoOrganizacao, comunidade.vocacionalHabilitado]);
+  }, [role, grupoFormacaoId, grupoFormacao, formando, comunidade.tipoOrganizacao, comunidade.vocacionalHabilitado, comunidade.formacaoEspecificaHabilitado]);
 
   const quickActions = useMemo(() => {
     if (!isGestao) return [];
