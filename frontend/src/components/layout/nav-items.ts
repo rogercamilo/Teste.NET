@@ -1,31 +1,21 @@
-﻿import {
-  BookHeart,
-  BookMarked,
-  BookOpen,
+import {
   Building2,
-  Calendar,
   DollarSign,
-  FileBarChart,
-  FolderOpen,
   Gift,
   Home,
   LayoutDashboard,
-  Library,
   Lock,
   MessageSquareQuote,
   Rocket,
-  ScrollText,
   Server,
   Settings,
   Shield,
   Sparkles,
-  Sprout,
-  Stamp,
   UserCog,
   type LucideIcon,
-  Users,
 } from "lucide-react";
 import type { TipoOrganizacao } from "@/types";
+import { ROUTES, routeLabel, sectionRank, type Termos } from "./routes";
 
 export interface NavItem {
   title: string;
@@ -33,13 +23,6 @@ export interface NavItem {
   icon: LucideIcon;
   badge?: number;
   exact?: boolean;
-  /** Restringe o item a um ou mais tipos de organização. Omitir = visível para todos. */
-  requiredTipoOrg?: TipoOrganizacao[];
-  /**
-   * Restringe o item a uma capability da org. "vocacional" = orgs canônicas OU
-   * com `vocacionalHabilitado`. Avaliado em AppSidebar via hasVocacionalAccess.
-   */
-  requiredCapability?: "vocacional";
 }
 
 export interface NavGroup {
@@ -48,115 +31,44 @@ export interface NavGroup {
 }
 
 /**
- * Formador Geral e Administrador — acesso completo à plataforma.
- * Ordem das seções (fixa, igual a todos os perfis): Principal → Formativo →
- * Gestão Comunitária → Sistema.
+ * Conjuntos de rotas por papel, NA ORDEM de exibição. Os metadados (rótulo,
+ * ícone, seção, terminologia, guards) vêm do registro único em `routes.ts` —
+ * aqui define-se apenas QUAIS rotas cada papel enxerga. O agrupamento por seção e
+ * a ordem canônica (Principal → Formativo → Gestão Comunitária → Sistema) são
+ * impostos por `buildGroups`/`sectionRank`, não pela ordem deste array.
  */
-export const navGroupsGestao: NavGroup[] = [
-  {
-    label: "Principal",
-    items: [
-      { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-      { title: "Agenda", href: "/agenda", icon: Calendar },
-      { title: "Relatórios", href: "/relatorios", icon: FileBarChart },
-    ],
-  },
-  {
-    label: "Gestão Comunitária",
-    items: [
-      { title: "Moradas", href: "/grupos-formacao", icon: Home },
-      { title: "Formandos", href: "/formandos", icon: Users },
-      { title: "Auditoria Documental", href: "/documentos", icon: FolderOpen },
-      {
-        title: "Jornada Vocacional",
-        href: "/jornada-vocacional",
-        icon: ScrollText,
-        requiredTipoOrg: ["nova_comunidade", "instituto_religioso"],
-      },
-      {
-        title: "Período Vocacional",
-        href: "/vocacional",
-        icon: Sprout,
-        requiredCapability: "vocacional",
-      },
-      {
-        title: "Livro de Registro",
-        href: "/livro-registro",
-        icon: BookMarked,
-        requiredCapability: "vocacional",
-      },
-      {
-        title: "Livro de Promessas",
-        href: "/livro-promessas",
-        icon: BookHeart,
-        requiredCapability: "vocacional",
-      },
-      {
-        title: "Documentos Eclesiásticos",
-        href: "/vitrine",
-        icon: Stamp,
-        requiredCapability: "vocacional",
-      },
-    ],
-  },
-  {
-    label: "Formativo",
-    items: [
-      { title: "Planos Formativos", href: "/planos", icon: BookOpen },
-      { title: "Grades Formativas", href: "/grades", icon: Library },
-      { title: "Formações", href: "/formacoes", icon: BookOpen },
-    ],
-  },
-  {
-    label: "Sistema",
-    items: [
-      { title: "Configurações", href: "/configuracoes", icon: Settings },
-    ],
-  },
+const ROTAS_GESTAO = [
+  "/dashboard", "/agenda", "/relatorios",
+  "/grupos-formacao", "/formandos", "/documentos", "/jornada-vocacional",
+  "/vocacional", "/livro-registro", "/livro-promessas", "/vitrine",
+  "/planos", "/grades", "/formacoes",
+  "/configuracoes",
 ];
 
-/**
- * Formador Pedagógico — especialista de conteúdo. Vê Dashboard + Agenda +
- * o bloco Formativo (Planos/Grades/Formações) + Configurações (Perfil).
- * NÃO tem o bloco de Gestão Comunitária (moradas, formandos, vocacional, livros...).
- */
-export const navGroupsFormadorPedagogico: NavGroup[] = [
-  {
-    label: "Principal",
-    items: [
-      { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-      { title: "Agenda", href: "/agenda", icon: Calendar },
-    ],
-  },
-  {
-    label: "Formativo",
-    items: [
-      { title: "Planos Formativos", href: "/planos", icon: BookOpen },
-      { title: "Grades Formativas", href: "/grades", icon: Library },
-      { title: "Formações", href: "/formacoes", icon: BookOpen },
-    ],
-  },
-  {
-    label: "Sistema",
-    items: [
-      { title: "Configurações", href: "/configuracoes", icon: Settings },
-    ],
-  },
+/** Formador Comunitário — acesso restrito à sua morada. */
+const ROTAS_FORMADOR = [
+  "/dashboard", "/agenda", "/relatorios",
+  "/formandos", "/jornada-vocacional",
+  "/planos", "/grades", "/formacoes",
+  "/configuracoes",
+];
+
+/** Formador Pedagógico — especialista de conteúdo (sem Gestão Comunitária). */
+const ROTAS_PEDAGOGICO = [
+  "/dashboard", "/agenda",
+  "/planos", "/grades", "/formacoes",
+  "/configuracoes",
 ];
 
 /**
  * Super Admin — acesso global à plataforma. O cockpit é uma página única com
- * régua de abas; cada item do menu faz deep-link para a aba via `?tab=`, de modo
- * que a barra lateral é a navegação primária (igual ao resto do app) e todas as
- * áreas ficam visíveis e alcançáveis em um clique. A aba ativa é derivada da URL
- * em `SuperAdminClient`; o estado ativo do item é resolvido em `AppSidebar`.
+ * régua de abas; cada item faz deep-link via `?tab=`. Permanece estático (não é
+ * rota de tenant e não participa do registro `routes.ts`).
  */
 export const navGroupsSuperAdmin: NavGroup[] = [
   {
     label: "Principal",
-    items: [
-      { title: "Visão Geral", href: "/super-admin?tab=visao-geral", icon: LayoutDashboard },
-    ],
+    items: [{ title: "Visão Geral", href: "/super-admin?tab=visao-geral", icon: LayoutDashboard }],
   },
   {
     label: "Negócio",
@@ -187,30 +99,39 @@ export const navGroupsSuperAdmin: NavGroup[] = [
 ];
 
 /**
- * Ordem canônica das seções do sidebar — IGUAL para todos os perfis:
- * Principal → Formativo → Gestão Comunitária → Sistema (Administração, exclusiva
- * do super-admin, fica entre Gestão Comunitária e Sistema). Rótulos desconhecidos
- * caem logo antes de "Sistema". `resolveNavGroups` ordena por este rank, de modo
- * que a ordem é garantida estruturalmente — não depende de como cada array acima
- * foi escrito.
+ * Agrupa uma lista de rotas (por href) em `NavGroup[]`: resolve cada href no
+ * registro, aplica os guards de tipo de org / capability vocacional, bucketiza
+ * por seção (preservando a ordem da lista dentro de cada seção) e ordena as
+ * seções pela ordem canônica. Seções que ficam vazias após os guards são
+ * omitidas.
  */
-const SECTION_RANK: Record<string, number> = {
-  Principal: 0,
-  Formativo: 1,
-  Negócio: 1, // super-admin (nunca coexiste com Formativo)
-  "Gestão Comunitária": 2,
-  Plataforma: 2, // super-admin (nunca coexiste com Gestão Comunitária)
-  Administração: 3,
-  Sistema: 5,
-};
-const sectionRank = (label: string): number => SECTION_RANK[label] ?? 4;
+function buildGroups(
+  hrefs: string[],
+  termos: Termos,
+  tipoOrg: TipoOrganizacao | null | undefined,
+  vocacionalOk: boolean,
+): NavGroup[] {
+  const bySection = new Map<string, NavItem[]>();
+  for (const href of hrefs) {
+    const meta = ROUTES[href];
+    if (!meta) continue;
+    if (meta.requiredTipoOrg && !(tipoOrg != null && meta.requiredTipoOrg.includes(tipoOrg))) continue;
+    if (meta.requiredCapability === "vocacional" && !vocacionalOk) continue;
+    const arr = bySection.get(meta.section) ?? [];
+    arr.push({ title: routeLabel(meta, termos), href: meta.href, icon: meta.icon });
+    bySection.set(meta.section, arr);
+  }
+  return [...bySection.entries()]
+    .map(([label, items]) => ({ label, items }))
+    .sort((a, b) => sectionRank(a.label) - sectionRank(b.label));
+}
 
 /**
- * Resolve os grupos de navegação para um usuário: escolhe o conjunto por papel,
- * injeta "Visão Geral" da morada do formador, impõe a ordem canônica das seções
- * (igual em todos os perfis), aplica os guards de tipo de org / capability
- * vocacional e substitui a terminologia customizada. Fonte única usada pelo
- * `AppSidebar` e pelo `CommandPalette` (Cmd-K).
+ * Resolve os grupos de navegação para um usuário: escolhe o conjunto de rotas por
+ * papel, aplica guards + terminologia (via registro único) e impõe a ordem
+ * canônica das seções. Para o Formador Comunitário, injeta a "Visão Geral" da sua
+ * morada no topo da Gestão Comunitária. Fonte única usada pelo `AppSidebar` e pelo
+ * `CommandPalette` (Cmd-K).
  */
 export function resolveNavGroups(opts: {
   role: string;
@@ -221,85 +142,32 @@ export function resolveNavGroups(opts: {
   vocacionalOk: boolean;
 }): NavGroup[] {
   const { role, grupoFormacaoId, termoGrupoFormacao, termoFormando, tipoOrg, vocacionalOk } = opts;
-  const isSuperAdmin = role === "super_admin";
-  // Fundador reutiliza a navegação de gestão (nav completa): ele enxerga todas as
-  // áreas; o que muda é o DASHBOARD (executivo), não o menu.
+
+  if (role === "super_admin") return navGroupsSuperAdmin;
+
+  const termos: Termos = { grupoFormacao: termoGrupoFormacao, formando: termoFormando };
+
+  if (role === "formador_pedagogico") {
+    return buildGroups(ROTAS_PEDAGOGICO, termos, tipoOrg, vocacionalOk);
+  }
+
+  // Fundador reutiliza a navegação de gestão (nav completa); o que muda é o
+  // DASHBOARD (executivo), não o menu.
   const isGestao = role === "formador_geral" || role === "administrador" || role === "fundador";
-  const isFormadorPedagogico = role === "formador_pedagogico";
+  if (isGestao) {
+    return buildGroups(ROTAS_GESTAO, termos, tipoOrg, vocacionalOk);
+  }
 
-  const baseGroups: NavGroup[] = isSuperAdmin
-    ? navGroupsSuperAdmin
-    : isFormadorPedagogico
-    ? navGroupsFormadorPedagogico
-    : isGestao
-    ? navGroupsGestao
-    : navGroupsFormador.map((g) => {
-        if (g.label === "Gestão Comunitária" && grupoFormacaoId) {
-          return {
-            ...g,
-            items: [
-              { title: "Visão Geral", href: `/grupos-formacao/${grupoFormacaoId}`, icon: Home },
-              ...g.items,
-            ],
-          };
-        }
-        return g;
-      });
-
-  // Ordem canônica das seções, idêntica em todos os perfis. `sort` estável (spec
-  // JS) preserva a ordem dos itens dentro de cada seção.
-  const ordered = [...baseGroups].sort((a, b) => sectionRank(a.label) - sectionRank(b.label));
-
-  return ordered.map((g) => ({
-    ...g,
-    items: g.items
-      .filter((item) => !item.requiredTipoOrg || (tipoOrg != null && item.requiredTipoOrg.includes(tipoOrg)))
-      .filter((item) => item.requiredCapability !== "vocacional" || vocacionalOk)
-      .map((item) => ({
-        ...item,
-        title:
-          item.title === "Moradas" ? `${termoGrupoFormacao}s` :
-          item.title === "Formandos" ? `${termoFormando}s` :
-          item.title,
-      })),
-  }));
+  // Formador Comunitário — injeta "Visão Geral" da morada no topo da seção.
+  const groups = buildGroups(ROTAS_FORMADOR, termos, tipoOrg, vocacionalOk);
+  if (grupoFormacaoId) {
+    const gc = groups.find((g) => g.label === "Gestão Comunitária");
+    if (gc) {
+      gc.items = [
+        { title: "Visão Geral", href: `/grupos-formacao/${grupoFormacaoId}`, icon: Home },
+        ...gc.items,
+      ];
+    }
+  }
+  return groups;
 }
-
-/** Formador Comunitário — acesso restrito à sua morada */
-export const navGroupsFormador: NavGroup[] = [
-  {
-    label: "Principal",
-    items: [
-      { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-      { title: "Agenda", href: "/agenda", icon: Calendar },
-      { title: "Relatórios", href: "/relatorios", icon: FileBarChart },
-    ],
-  },
-  {
-    label: "Gestão Comunitária",
-    items: [
-      { title: "Formandos", href: "/formandos", icon: Users },
-      {
-        title: "Jornada Vocacional",
-        href: "/jornada-vocacional",
-        icon: ScrollText,
-        requiredTipoOrg: ["nova_comunidade", "instituto_religioso"],
-      },
-    ],
-  },
-  {
-    label: "Formativo",
-    items: [
-      { title: "Planos Formativos", href: "/planos", icon: BookOpen },
-      { title: "Grades Formativas", href: "/grades", icon: Library },
-      { title: "Formações", href: "/formacoes", icon: BookOpen },
-    ],
-  },
-  {
-    label: "Sistema",
-    items: [
-      { title: "Configurações", href: "/configuracoes", icon: Settings },
-    ],
-  },
-];
-
