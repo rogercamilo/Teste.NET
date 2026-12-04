@@ -1,5 +1,6 @@
 ﻿import { redirect } from "next/navigation";
-import { getRequestContext } from "@/lib/request-context";
+import { SessionProvider } from "next-auth/react";
+import { getAuthSession, getRequestContext } from "@/lib/request-context";
 import { isGestao, type ComunidadeConfig, type TipoOrganizacao } from "@/types";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppTopbar } from "@/components/layout/AppTopbar";
@@ -19,6 +20,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!ctx) redirect("/login");
 
   const { user: sessionUser, org, profile } = ctx;
+  // Sessão completa p/ semear o SessionProvider (deduplicada — mesmo cache do ctx).
+  const session = await getAuthSession();
 
   let orgBranding = { onboardingConcluido: true, temaCor: null as string | null, nomePlataforma: null as string | null, nome: "" };
   let comunidadeInitial: ComunidadeConfig | undefined;
@@ -65,6 +68,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const themeCss = getThemeInlineCss(orgBranding.temaCor);
 
   return (
+    <SessionProvider session={session} refetchOnWindowFocus={false}>
     <SidebarProvider>
       <ComunidadeProvider initialData={comunidadeInitial}>
         {themeCss && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
@@ -101,5 +105,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </SidebarInset>
       </ComunidadeProvider>
     </SidebarProvider>
+    </SessionProvider>
   );
 }
