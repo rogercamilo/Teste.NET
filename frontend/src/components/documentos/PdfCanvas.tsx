@@ -131,6 +131,9 @@ export default function PdfCanvas({
           <Document
             file={fileUrl}
             options={PDF_OPTIONS}
+            // react-pdf 11 liga Suspense por padrão (loading/erro via boundary).
+            // Mantemos o comportamento v10: props `loading`/`error` + onLoadError.
+            suspense={false}
             onLoadSuccess={onLoad}
             onLoadError={() => setError(true)}
             loading={
