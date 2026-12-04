@@ -1,11 +1,11 @@
-import { auth } from "@/auth";
+import { getAuthSession } from "@/lib/request-context";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { toPlano } from "@/lib/converters";
 import GradeFormPage from "../GradeFormPage";
 
 export default async function NovaGradePage() {
-  const session = await auth();
+  const session = await getAuthSession();
   if (!session?.user) redirect("/login");
   const user = session.user as { organizacaoId?: string; role?: string };
   if (!user.organizacaoId) redirect("/login");

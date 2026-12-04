@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getAuthSession } from "@/lib/request-context";
 import { notFound, redirect } from "next/navigation";
 import { getRelatorioDef, podeVerRelatorio, normalizarPeriodo } from "@/lib/relatorios/catalogo";
 import { carregarRelatorio, type RelatorioCarregado } from "@/lib/relatorios/carregar";
@@ -16,7 +16,7 @@ export default async function RelatorioSlugPage({
 }) {
   const { slug } = await params;
   const sp = await searchParams;
-  const session = await auth();
+  const session = await getAuthSession();
   const user = session?.user as SessionUser | undefined;
   if (!user?.organizacaoId) redirect("/login");
 

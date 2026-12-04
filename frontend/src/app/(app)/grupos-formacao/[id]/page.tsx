@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getAuthSession } from "@/lib/request-context";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import {
@@ -22,7 +22,7 @@ export default async function GrupoFormacaoDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const [{ id }, session] = await Promise.all([params, auth()]);
+  const [{ id }, session] = await Promise.all([params, getAuthSession()]);
 
   if (!session?.user) redirect("/login");
 

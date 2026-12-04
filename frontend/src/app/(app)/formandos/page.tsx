@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getAuthSession } from "@/lib/request-context";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
@@ -14,7 +14,7 @@ export default async function FormandosPage({
 }: {
   searchParams: Promise<{ q?: string; nivel?: string; acesso?: string; page?: string }>;
 }) {
-  const session = await auth();
+  const session = await getAuthSession();
   if (!session?.user) redirect("/login");
 
   const user = session.user as {

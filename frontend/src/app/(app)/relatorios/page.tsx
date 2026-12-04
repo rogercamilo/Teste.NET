@@ -1,4 +1,4 @@
-import { auth } from "@/auth";
+import { getAuthSession } from "@/lib/request-context";
 import { redirect } from "next/navigation";
 import { FileBarChart } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -10,7 +10,7 @@ import type { PerfilUsuario } from "@/types";
 const PERFIS_RELATORIOS: PerfilUsuario[] = ["formador_comunitario", "formador_geral", "fundador", "administrador"];
 
 export default async function RelatoriosPage() {
-  const session = await auth();
+  const session = await getAuthSession();
   const user = session?.user as SessionUser | undefined;
   if (!user?.organizacaoId) redirect("/login");
 

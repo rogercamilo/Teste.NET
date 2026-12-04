@@ -1,4 +1,4 @@
-﻿import { auth } from "@/auth";
+﻿import { getAuthSession } from "@/lib/request-context";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { toAgendamento, toFormacao, toGrupoFormacao, toCompromisso } from "@/lib/converters";
@@ -6,7 +6,7 @@ import { type SessionUser } from "@/lib/auth-helpers";
 import AgendaClient from "./AgendaClient";
 
 export default async function AgendaPage() {
-  const session = await auth();
+  const session = await getAuthSession();
   if (!session?.user) redirect("/login");
 
   const user = session.user as SessionUser;

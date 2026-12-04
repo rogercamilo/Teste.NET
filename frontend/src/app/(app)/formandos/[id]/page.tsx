@@ -1,4 +1,4 @@
-﻿import { auth } from "@/auth";
+﻿import { getAuthSession } from "@/lib/request-context";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
@@ -18,7 +18,7 @@ export default async function FormandoDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const session = await auth();
+  const session = await getAuthSession();
   const user = session?.user as SessionUser | undefined;
 
   if (!user?.organizacaoId) redirect("/login");
