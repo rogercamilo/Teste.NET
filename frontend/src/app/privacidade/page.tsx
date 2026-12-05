@@ -744,9 +744,14 @@ export default function PoliticaPrivacidadePage() {
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   A Formattio mantém um{" "}
                   <strong className="text-foreground">Canal de Privacidade e Proteção de Dados</strong>{" "}
-                  dedicado ao atendimento de questões relacionadas ao tratamento de dados pessoais. Não
-                  possuímos Encarregado (DPO) formalmente designado nesta fase, mas o canal é monitorado
-                  por responsáveis internos com competência para responder às demandas dos titulares.
+                  dedicado ao atendimento de questões relacionadas ao tratamento de dados pessoais. A
+                  Formattio designou formalmente um{" "}
+                  <strong className="text-foreground">Encarregado pela Proteção de Dados Pessoais (DPO)</strong>,
+                  nos termos do art. 41 da LGPD — função exercida pela pessoa responsável pela administração
+                  operacional da Formattio, que atua com autonomia técnica e acesso direto à administração.
+                  O contato com o Encarregado é realizado pelo e-mail{" "}
+                  <strong className="text-foreground">privacidade@formattio.com.br</strong> ou pelo
+                  formulário indicado abaixo.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <a
