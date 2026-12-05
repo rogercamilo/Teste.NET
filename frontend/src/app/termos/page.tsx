@@ -158,18 +158,24 @@ export default function TermosDeUsoPage() {
 
             {/* ── 3. Natureza Empresarial ──────────────────────────── */}
             <section id="natureza" className="scroll-mt-20">
-              <LegalSectionHeader num="3" title="Natureza Empresarial da Plataforma" />
+              <LegalSectionHeader num="3" title="Natureza Empresarial e Institucional da Plataforma" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
                 <p>
-                  A plataforma destina-se exclusivamente a <strong>uso profissional e organizacional</strong>,
-                  no contexto de atividades institucionais, administrativas e formativas das Organizações
+                  A plataforma destina-se a <strong>uso profissional e organizacional</strong>, no contexto
+                  de atividades institucionais, administrativas e formativas das Organizações contratantes,
+                  e não a consumidores finais para uso pessoal autônomo.
+                </p>
+                <p>
+                  A relação estabelecida por estes Termos tem natureza <strong>preponderantemente
+                  empresarial e institucional (B2B)</strong> e rege-se, em regra, pelo Código Civil (Lei nº
+                  10.406/2002) e pelas demais normas aplicáveis às relações entre a Formattio e as Organizações
                   contratantes.
                 </p>
                 <p>
-                  O serviço não é direcionado a consumidores finais para uso pessoal autônomo. A relação
-                  estabelecida por estes Termos é de natureza empresarial e institucional (B2B), não se
-                  aplicando, portanto, disposições típicas das relações de consumo que sejam incompatíveis
-                  com essa natureza.
+                  Caso, no caso concreto, a relação venha a caracterizar-se como de consumo nos termos da
+                  legislação e da jurisprudência aplicáveis, <strong>prevalecerão as normas cogentes do Código
+                  de Defesa do Consumidor</strong> (Lei nº 8.078/1990) naquilo que for incompatível com estes
+                  Termos, sem prejuízo da validade das demais disposições.
                 </p>
               </div>
             </section>
