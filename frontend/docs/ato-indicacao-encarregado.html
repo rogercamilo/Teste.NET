@@ -5,86 +5,98 @@
 <title>Ato de Indicação de Encarregado (DPO) — Formattio</title>
 <!--
   TEMPLATE DE PAPEL TIMBRADO FORMATTIO
-  Preencher os dados institucionais marcados com [ ] no rodapé (.lh-footer):
-  razão social e CNPJ. O conteúdo editável do documento fica em <main class="content">.
+  Timbre (cabeçalho + rodapé) repete em toda página: @page sem margem + elementos
+  position:fixed ancorados ao topo/rodapé reais da folha; o conteúdo recebe recuo.
+  Preencher no rodapé (.lh-footer) a [Razão Social] da entidade operadora.
 -->
 <style>
-  @page { size: A4; margin: 36mm 20mm 26mm; }
+  @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
   html, body {
     font-family: 'Segoe UI', 'Inter', Arial, sans-serif;
     color: #1c1917;
-    font-size: 11.2pt;
-    line-height: 1.6;
+    font-size: 10.4pt;
+    line-height: 1.5;
     margin: 0;
   }
 
-  /* ───────── Papel timbrado: cabeçalho e rodapé (repetem em toda página) ───────── */
+  /* ───────── Timbre: cabeçalho fixo no topo da folha ───────── */
   .lh-header {
     position: fixed;
-    top: -26mm; left: 0; right: 0;
-    height: 24mm;
+    top: 0; left: 0; right: 0;
+    height: 30mm;
+    padding: 12mm 20mm 0;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    border-bottom: 2.5px solid #B25433;
-    padding-bottom: 6px;
   }
-  .lh-header .logo svg { height: 34px; width: auto; display: block; }
+  .lh-header::after {
+    content: "";
+    position: absolute;
+    left: 20mm; right: 20mm; bottom: 4mm;
+    border-bottom: 2.5px solid #B25433;
+  }
+  .lh-header .logo svg { height: 40px; width: auto; display: block; }
   .lh-header .meta {
     text-align: right;
-    font-size: 8.4pt;
-    color: #78716c;
-    line-height: 1.5;
+    font-size: 8.4pt; color: #78716c; line-height: 1.5;
   }
   .lh-header .meta b { color: #B25433; font-weight: 700; letter-spacing: 0.06em; }
 
+  /* ───────── Timbre: rodapé fixo na base da folha ───────── */
   .lh-footer {
     position: fixed;
-    bottom: -18mm; left: 0; right: 0;
+    bottom: 0; left: 0; right: 0;
+    height: 18mm;
+    padding: 0 20mm 10mm;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .lh-footer .inner {
+    width: 100%;
     border-top: 1px solid #e7e0dc;
     padding-top: 6px;
-    font-size: 7.8pt;
-    color: #a8a29e;
     text-align: center;
-    line-height: 1.45;
+    font-size: 7.8pt; color: #a8a29e; line-height: 1.45;
   }
   .lh-footer b { color: #78716c; }
 
-  /* ───────── Conteúdo do documento ───────── */
-  .content { max-width: 100%; }
+  /* ───────── Conteúdo (recuado para liberar o timbre) ───────── */
+  .content { padding: 32mm 20mm 22mm; }
   .kicker {
-    font-size: 9pt; letter-spacing: 0.14em; text-transform: uppercase;
-    color: #B25433; font-weight: 700; margin-bottom: 4px;
+    font-size: 8.4pt; letter-spacing: 0.14em; text-transform: uppercase;
+    color: #B25433; font-weight: 700; margin-bottom: 3px;
   }
-  h1 { font-size: 16pt; line-height: 1.25; margin: 0 0 16px; color: #1c1917; }
-  p { margin: 0 0 12px; text-align: justify; }
+  h1 { font-size: 15pt; line-height: 1.22; margin: 0 0 11px; color: #1c1917; }
+  p { margin: 0 0 8px; text-align: justify; }
   h2 {
-    font-size: 11.5pt; color: #B25433; margin: 20px 0 8px;
-    padding-bottom: 4px; border-bottom: 1px solid #ece6e2;
+    font-size: 11pt; color: #B25433; margin: 14px 0 6px;
+    padding-bottom: 3px; border-bottom: 1px solid #ece6e2;
   }
   .base {
-    font-size: 9.2pt; color: #57534e;
+    font-size: 8.6pt; color: #57534e;
     background: #faf7f5; border: 1px solid #e7e0dc; border-radius: 8px;
-    padding: 10px 14px; margin-bottom: 20px;
+    padding: 8px 12px; margin-bottom: 12px;
   }
   .fields {
     border: 1px solid #e7e0dc; border-radius: 8px;
-    padding: 12px 16px; margin: 4px 0 6px; background: #fcfbfa;
+    padding: 9px 14px; margin: 4px 0 4px; background: #fcfbfa;
   }
-  .fields div { margin: 3px 0; }
+  .fields div { margin: 2px 0; }
   .fields b { color: #1c1917; }
-  ul { margin: 4px 0 12px; padding-left: 20px; }
-  li { margin: 3px 0; }
-  .local { margin-top: 34px; font-size: 10.5pt; }
-  .sign { margin-top: 42px; display: flex; justify-content: space-between; gap: 40px; }
+  ul { margin: 3px 0 8px; padding-left: 20px; }
+  li { margin: 2px 0; }
+  .note-operadora { font-size: 8.6pt; color: #57534e; margin: 10px 0 0; }
+  .local { margin-top: 20px; font-size: 10pt; }
+  .sign { margin-top: 26px; display: flex; justify-content: space-between; gap: 40px; }
   .sign .box { flex: 1; text-align: center; }
   .sign .line { border-top: 1px solid #1c1917; margin-bottom: 6px; }
-  .sign .name { font-weight: 600; font-size: 10.5pt; }
-  .sign .role { font-size: 9.2pt; color: #57534e; }
+  .sign .name { font-weight: 600; font-size: 10pt; }
+  .sign .role { font-size: 8.8pt; color: #57534e; }
   .digital-note {
-    margin-top: 26px; font-size: 8.8pt; color: #78716c;
-    border-top: 1px dashed #d6cfca; padding-top: 10px;
+    margin-top: 14px; font-size: 8.2pt; color: #78716c;
+    border-top: 1px dashed #d6cfca; padding-top: 8px;
   }
 </style>
 </head>
@@ -117,8 +129,10 @@
 
   <!-- ░░░ TIMBRE — RODAPÉ ░░░ -->
   <footer class="lh-footer">
-    <b>[Razão Social]</b> · CNPJ [00.000.000/0001-00] · Fortaleza/CE ·
-    formattio.com.br · contato@formattio.com.br
+    <div class="inner">
+      <b>[Razão Social]</b> · CNPJ 51.779.466/0001-78 · Fortaleza/CE ·
+      formattio.com.br · contato@formattio.com.br
+    </div>
   </footer>
 
   <!-- ░░░ CONTEÚDO ░░░ -->
@@ -144,6 +158,12 @@
       <div><b>Função na empresa:</b> Responsável pela Administração Operacional</div>
       <div><b>Contato público do Encarregado:</b> privacidade@formattio.com.br</div>
     </div>
+
+    <p class="note-operadora">
+      Para os fins deste ato, a marca <b>Formattio</b> é operada por
+      <b>[Razão Social]</b>, inscrita no CNPJ sob o nº <b>51.779.466/0001-78</b>, até a constituição
+      de pessoa jurídica própria, ocasião em que este ato será revisto.
+    </p>
 
     <h2>Atribuições (art. 41, §2º, LGPD)</h2>
     <ul>
@@ -173,8 +193,8 @@
     <div class="sign">
       <div class="box">
         <div class="line"></div>
-        <div class="name">Representante legal da Formattio</div>
-        <div class="role">Controladora</div>
+        <div class="name">Rogério de Lima Camilo</div>
+        <div class="role">Representante legal da Formattio (Controladora)</div>
       </div>
       <div class="box">
         <div class="line"></div>
