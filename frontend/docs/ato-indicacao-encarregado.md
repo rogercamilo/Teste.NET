@@ -42,7 +42,7 @@ e autonomia técnica.
 
 ---
 
-Local e data: Fortaleza/CE, ____ / ____ / ______
+Local e data: Fortaleza/CE, 5 de dezembro de 2026
 
 <br>
 
