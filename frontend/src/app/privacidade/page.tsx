@@ -125,7 +125,12 @@ export default function PoliticaPrivacidadePage() {
                 </ul>
                 <p>
                   Essa distinção é regulada pelos arts. 5º, VI e VII, e 39 da LGPD. O Acordo de Processamento
-                  de Dados (DPA) integra os documentos contratuais disponibilizados às organizações assinantes.
+                  de Dados (DPA) integra os documentos contratuais apresentados às organizações assinantes no
+                  fluxo de contratação; uma cópia do DPA vigente pode ser solicitada a qualquer momento pelo{" "}
+                  <Link href="#canal-privacidade" className="text-primary hover:underline">
+                    Canal de Privacidade
+                  </Link>{" "}
+                  (seção 15).
                 </p>
               </div>
             </section>
@@ -702,7 +707,10 @@ export default function PoliticaPrivacidadePage() {
                 </div>
                 <div className="rounded-lg border border-border/60 bg-card/40 p-4 space-y-3">
                   <p className="text-sm text-muted-foreground">
-                    As solicitações serão respondidas em até{" "}
+                    Nos termos do art. 19 da LGPD, a confirmação de existência de tratamento e o acesso
+                    aos dados em <strong className="text-foreground">formato simplificado</strong> são
+                    fornecidos <strong className="text-foreground">imediatamente</strong>. A declaração
+                    completa e os demais pedidos são respondidos em até{" "}
                     <strong className="text-foreground">15 dias corridos</strong> a partir do recebimento.
                     Para exercer seus direitos:
                   </p>

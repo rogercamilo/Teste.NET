@@ -258,7 +258,9 @@ export default function TermosDeUsoPage() {
                   </li>
                   <li>Compartilhar credenciais de acesso com pessoas não autorizadas.</li>
                   <li>
-                    Inserir dados de menores de 12 anos sem a devida autorização dos responsáveis legais.
+                    Inserir dados de crianças (menores de 12 anos) ou de adolescentes (entre 12 e 18
+                    anos) sem observar o art. 14 da LGPD — em especial a autorização de pelo menos um
+                    dos pais ou responsável legal, quando exigida, e sempre no melhor interesse do menor.
                   </li>
                   <li>
                     <strong>
@@ -279,7 +281,13 @@ export default function TermosDeUsoPage() {
                   A Organização é o <strong>controlador</strong> dos dados pessoais dos formandos que insere
                   na plataforma. A Formattio atua como <strong>operadora</strong>, processando esses dados
                   exclusivamente conforme as instruções da Organização e nos termos do{" "}
-                  <strong>DPA (Data Processing Agreement)</strong> aceito no momento do cadastro.
+                  <strong>DPA (Data Processing Agreement)</strong>, apresentado à Organização no fluxo
+                  de contratação e cadastro. Uma cópia do DPA vigente pode ser solicitada a qualquer
+                  momento pelo{" "}
+                  <Link href="/privacidade#canal-privacidade" className="text-primary hover:underline">
+                    Canal de Privacidade
+                  </Link>
+                  .
                 </p>
                 <p>
                   A Organização declara possuir <strong>base legal válida</strong> para coleta, armazenamento
@@ -395,7 +403,9 @@ export default function TermosDeUsoPage() {
               <div className="space-y-4">
                 <div className="prose prose-neutral dark:prose-invert max-w-none">
                   <p>
-                    A Formattio empenha-se em manter disponibilidade de <strong>99,9% ao mês</strong>.
+                    A Formattio adota como <strong>meta de disponibilidade</strong> o patamar de 99,9%
+                    ao mês, empenhando-se em alcançá-lo sem que isso constitua garantia contratual de
+                    resultado ou SLA com crédito associado, salvo disposição específica em contrário.
                     Manutenções programadas serão comunicadas com antecedência mínima de 24 horas.
                   </p>
                 </div>
@@ -426,7 +436,7 @@ export default function TermosDeUsoPage() {
               </div>
             </section>
 
-            {/* ── 11. Segurança da Informação ──────────────────────── */}
+            {/* ── 12. Segurança da Informação ──────────────────────── */}
             <section id="seguranca" className="scroll-mt-20">
               <LegalSectionHeader num="12" title="Segurança da Informação" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
@@ -451,7 +461,7 @@ export default function TermosDeUsoPage() {
               </div>
             </section>
 
-            {/* ── 12. Backup, Retenção e Exclusão ──────────────────── */}
+            {/* ── 13. Backup, Retenção e Exclusão ──────────────────── */}
             <section id="backup-retencao" className="scroll-mt-20">
               <LegalSectionHeader num="13" title="Backup, Retenção e Exclusão de Dados" />
               <div className="space-y-4">
@@ -484,7 +494,7 @@ export default function TermosDeUsoPage() {
               </div>
             </section>
 
-            {/* ── 13. Exportação de Dados ──────────────────────────── */}
+            {/* ── 14. Exportação de Dados ──────────────────────────── */}
             <section id="exportacao" className="scroll-mt-20">
               <LegalSectionHeader num="14" title="Exportação de Dados" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
@@ -499,7 +509,7 @@ export default function TermosDeUsoPage() {
               </div>
             </section>
 
-            {/* ── 14. Subprocessadores ─────────────────────────────── */}
+            {/* ── 15. Subprocessadores ─────────────────────────────── */}
             <section id="subprocessadores" className="scroll-mt-20">
               <LegalSectionHeader num="15" title="Subprocessadores" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
@@ -523,7 +533,7 @@ export default function TermosDeUsoPage() {
               </div>
             </section>
 
-            {/* ── 15. Logs e Auditoria ─────────────────────────────── */}
+            {/* ── 16. Logs e Auditoria ─────────────────────────────── */}
             <section id="logs-auditoria" className="scroll-mt-20">
               <LegalSectionHeader num="16" title="Logs, Auditoria e Validade Probatória" />
               <div className="space-y-4">
@@ -543,7 +553,7 @@ export default function TermosDeUsoPage() {
               </div>
             </section>
 
-            {/* ── 16. Limitação de Responsabilidade ────────────────── */}
+            {/* ── 17. Limitação de Responsabilidade ────────────────── */}
             <section id="limitacao" className="scroll-mt-20">
               <LegalSectionHeader num="17" title="Limitação de Responsabilidade" />
               <div className="space-y-4">
@@ -591,7 +601,7 @@ export default function TermosDeUsoPage() {
               </div>
             </section>
 
-            {/* ── 17. Indenização ──────────────────────────────────── */}
+            {/* ── 18. Indenização ──────────────────────────────────── */}
             <section id="indenizacao" className="scroll-mt-20">
               <LegalSectionHeader num="18" title="Indenização" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
@@ -611,7 +621,7 @@ export default function TermosDeUsoPage() {
               </div>
             </section>
 
-            {/* ── 18. Força Maior ──────────────────────────────────── */}
+            {/* ── 19. Força Maior ──────────────────────────────────── */}
             <section id="forca-maior" className="scroll-mt-20">
               <LegalSectionHeader num="19" title="Força Maior e Caso Fortuito" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
@@ -624,7 +634,7 @@ export default function TermosDeUsoPage() {
               </div>
             </section>
 
-            {/* ── 19. Suspensão e Rescisão ─────────────────────────── */}
+            {/* ── 20. Suspensão e Rescisão ─────────────────────────── */}
             <section id="suspensao" className="scroll-mt-20">
               <LegalSectionHeader num="20" title="Suspensão Preventiva e Rescisão" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
@@ -641,7 +651,7 @@ export default function TermosDeUsoPage() {
               </div>
             </section>
 
-            {/* ── 20. Alterações ───────────────────────────────────── */}
+            {/* ── 21. Alterações ───────────────────────────────────── */}
             <section id="alteracoes" className="scroll-mt-20">
               <LegalSectionHeader num="21" title="Alterações nestes Termos" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
@@ -658,7 +668,7 @@ export default function TermosDeUsoPage() {
               </div>
             </section>
 
-            {/* ── 21. Legislação e Foro ────────────────────────────── */}
+            {/* ── 22. Legislação e Foro ────────────────────────────── */}
             <section id="foro" className="scroll-mt-20">
               <LegalSectionHeader num="22" title="Legislação Aplicável e Foro" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
@@ -674,7 +684,7 @@ export default function TermosDeUsoPage() {
               </div>
             </section>
 
-            {/* ── 22. Contato ──────────────────────────────────────── */}
+            {/* ── 23. Contato ──────────────────────────────────────── */}
             <section id="contato" className="scroll-mt-20">
               <LegalSectionHeader num="23" title="Contato" />
               <div className="prose prose-neutral dark:prose-invert max-w-none">
