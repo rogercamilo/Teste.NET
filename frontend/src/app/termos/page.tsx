@@ -704,9 +704,15 @@ export default function TermosDeUsoPage() {
                   (LGPD) e o Marco Civil da Internet (Lei nº 12.965/2014).
                 </p>
                 <p>
-                  Fica eleito o foro da comarca de <strong>Fortaleza/CE</strong> para dirimir controvérsias
-                  relativas a estes Termos, com renúncia expressa a qualquer outro, por mais privilegiado
-                  que seja.
+                  Fica eleito o foro da comarca de <strong>Fortaleza/CE</strong>, domicílio da Formattio,
+                  para dirimir controvérsias relativas a estes Termos.
+                </p>
+                <p>
+                  Essa eleição de foro <strong>não prejudica</strong> as hipóteses em que a legislação
+                  assegure outro foro de forma cogente — em especial, quando a relação se caracterizar como
+                  de consumo, fica resguardado o direito de a parte consumidora demandar no foro de seu
+                  domicílio (art. 101, I, do Código de Defesa do Consumidor). Terceiros não contratantes,
+                  inclusive titulares de dados pessoais, não ficam vinculados a esta eleição de foro.
                 </p>
               </div>
             </section>
