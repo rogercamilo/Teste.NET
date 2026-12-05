@@ -1832,6 +1832,31 @@ function ComunidadeTab() {
     setThemeKey(comunidade.temaCor ?? "azul");
   }, [comunidade.logoUrl, comunidade.temaCor]);
 
+  // Carrega a configuração COMPLETA da organização do banco ao abrir a aba.
+  // O contexto `comunidade` (semeado no layout do servidor) traz só um subconjunto
+  // dos campos — ministérios, cadência de acompanhamento, e-mail de agenda e os
+  // termos de promessa/consagração NÃO vinham, então reapareciam vazios após
+  // recarregar, mesmo estando salvos. Buscar o payload completo aqui (GET devolve
+  // tudo) torna a aba a fonte autoritativa, sem inflar o cache de branding usado
+  // em todas as páginas. Roda só no mount, antes de qualquer edição do usuário.
+  useEffect(() => {
+    let cancelado = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/organizacao");
+        if (!res.ok || cancelado) return;
+        const data = (await res.json()) as ComunidadeConfig;
+        if (cancelado) return;
+        setForm((prev) => ({ ...prev, ...data }));
+        if (data.logoUrl !== undefined) setLogo(data.logoUrl ?? null);
+        if (data.temaCor) setThemeKey(data.temaCor);
+      } catch {
+        /* mantém o que veio do contexto */
+      }
+    })();
+    return () => { cancelado = true; };
+  }, []);
+
   function handleChange(field: keyof ComunidadeConfig, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
     setDirty(true);
@@ -1975,7 +2000,10 @@ function ComunidadeTab() {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-border pt-4">
+            <div className="sm:col-span-2 -mb-1">
+              <p className="text-xs font-medium text-muted-foreground">Localização e redes sociais</p>
+            </div>
             <div className="grid gap-1.5">
               <Label>Endereço / Sede</Label>
               <Input
@@ -1993,9 +2021,6 @@ function ComunidadeTab() {
                 maxLength={4}
               />
             </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="grid gap-1.5">
               <Label>Instagram</Label>
               <Input
