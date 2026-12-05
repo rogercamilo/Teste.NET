@@ -129,13 +129,30 @@ export default function TermosDeUsoPage() {
             {/* ── 2. Descrição do Serviço ──────────────────────────── */}
             <section id="descricao" className="scroll-mt-20">
               <LegalSectionHeader num="2" title="Descrição do Serviço" />
-              <div className="prose prose-neutral dark:prose-invert max-w-none">
-                <p>
-                  A Formattio é uma plataforma SaaS (Software as a Service) de gestão de formação comunitária.
-                  Permite que organizações (doravante "<strong>Organização</strong>" ou "<strong>Tenant</strong>")
-                  gerenciem formandos, grupos de formação, planos formativos, presenças e documentos em ambiente com
-                  segregação lógica completa de dados entre organizações distintas.
-                </p>
+              <div className="space-y-4">
+                <div className="prose prose-neutral dark:prose-invert max-w-none">
+                  <p>
+                    A Formattio é uma plataforma SaaS (Software as a Service) de gestão de formação comunitária.
+                    Permite que organizações (doravante "<strong>Organização</strong>" ou "<strong>Tenant</strong>")
+                    gerenciem formandos, grupos de formação, planos formativos, presenças e documentos em ambiente com
+                    segregação lógica completa de dados entre organizações distintas.
+                  </p>
+                  <p>
+                    A Formattio é ferramenta de gestão institucional e de <strong>foro externo</strong>: destina-se ao
+                    registro e ao acompanhamento administrativo, formativo e comunitário conduzido pela Organização.
+                    A plataforma <strong>não se destina ao foro interno</strong> e{" "}
+                    <strong>não acompanha, hospeda ou registra</strong> direção espiritual, aconselhamento de
+                    consciência, exame de consciência ou confissão sacramental.
+                  </p>
+                </div>
+                <div className="rounded-lg border border-border/60 bg-card/40 px-4 py-4 text-sm text-muted-foreground leading-relaxed">
+                  <strong className="text-foreground">Foro interno e sigilo sacramental.</strong> Por definição e
+                  por respeito ao Direito Canônico, a Formattio não realiza nem suporta atendimento de foro interno.
+                  É vedado inserir na plataforma qualquer conteúdo submetido ao sigilo sacramental (cân. 983) ou
+                  matéria própria da direção espiritual e do foro da consciência. Os registros de acompanhamento
+                  disponíveis têm natureza comunitária e institucional (foro externo), cabendo à Organização
+                  preservar a devida separação entre foro interno e foro externo (cân. 220, 240 §2 e 630 §5).
+                </div>
               </div>
             </section>
 
@@ -261,6 +278,10 @@ export default function TermosDeUsoPage() {
                     Inserir dados de crianças (menores de 12 anos) ou de adolescentes (entre 12 e 18
                     anos) sem observar o art. 14 da LGPD — em especial a autorização de pelo menos um
                     dos pais ou responsável legal, quando exigida, e sempre no melhor interesse do menor.
+                  </li>
+                  <li>
+                    Registrar na plataforma conteúdo submetido ao sigilo sacramental ou matéria própria
+                    da direção espiritual e do foro interno/da consciência.
                   </li>
                   <li>
                     <strong>
