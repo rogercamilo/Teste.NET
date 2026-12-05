@@ -2034,19 +2034,13 @@ function ComunidadeTab() {
             </div>
             <div className="grid gap-1.5">
               <Label>YouTube</Label>
-              <div className="flex h-8 w-full items-center rounded-lg border border-input bg-transparent text-base transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 md:text-sm dark:bg-input/30">
-                <span className="select-none whitespace-nowrap pl-2.5 pr-1 text-muted-foreground">
-                  {YOUTUBE_PREFIX}
-                </span>
-                <input
-                  value={youtubeHandleFromUrl(form.youtubeUrl)}
-                  onChange={(e) => handleChange("youtubeUrl", youtubeUrlFromHandle(e.target.value))}
-                  placeholder="@suacomunidade"
-                  className="h-full min-w-0 flex-1 bg-transparent pr-2.5 py-1 outline-none placeholder:text-muted-foreground"
-                />
-              </div>
+              <Input
+                value={youtubeHandleFromUrl(form.youtubeUrl)}
+                onChange={(e) => handleChange("youtubeUrl", youtubeUrlFromHandle(e.target.value))}
+                placeholder="@suacomunidade"
+              />
               <p className="text-xs text-muted-foreground">
-                Informe só o @ do canal — o endereço completo é montado automaticamente.
+                Informe só o @ do canal — o endereço completo ({YOUTUBE_PREFIX}@…) é montado automaticamente.
               </p>
             </div>
           </div>
