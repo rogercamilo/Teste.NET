@@ -1933,9 +1933,6 @@ function ComunidadeTab() {
       <Card className="border-0 shadow-sm">
         <CardHeader className="pb-4">
           <CardTitle className="text-sm font-semibold">Dados da Comunidade</CardTitle>
-          <CardDescription className="text-xs">
-            Informações exibidas nos documentos e relatórios do sistema
-          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 pb-6">
           <div className="grid gap-1.5">
@@ -2051,10 +2048,6 @@ function ComunidadeTab() {
             <Type className="h-4 w-4 text-muted-foreground" />
             Terminologia
           </CardTitle>
-          <CardDescription className="text-xs">
-            Personalize os nomes exibidos na interface para adaptar a plataforma à sua comunidade.
-            Deixe em branco para usar os termos padrão.
-          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5 pb-6">
 
@@ -2223,10 +2216,6 @@ function ComunidadeTab() {
                 <Sprout className="h-4 w-4 text-muted-foreground" />
                 Período Vocacional
               </CardTitle>
-              <CardDescription className="text-xs">
-                Período formativo prévio e opcional, ofertado a membros não formais para discernimento.
-                Habilitá-lo também libera o Livro de Registro.
-              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 pb-6">
               {isCanonical ? (
@@ -2311,11 +2300,6 @@ function ComunidadeTab() {
             <GraduationCap className="h-4 w-4 text-muted-foreground" />
             Formação Específica
           </CardTitle>
-          <CardDescription className="text-xs">
-            Módulo leve para estruturar cursos avulsos ou a formação de um ministério/equipe
-            (agenda, presença, plano e grade). Não segue o caminho canônico vocacional. A
-            quantidade de estruturas depende do seu plano.
-          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 pb-6">
           <label className="flex items-start gap-2.5 cursor-pointer">
@@ -2360,10 +2344,6 @@ function ComunidadeTab() {
             <Mail className="h-4 w-4 text-muted-foreground" />
             Comunicação por e-mail
           </CardTitle>
-          <CardDescription className="text-xs">
-            Controle os e-mails de agenda enviados aos formandos. As notificações no app (sino) e o push
-            continuam funcionando normalmente.
-          </CardDescription>
         </CardHeader>
         <CardContent className="pb-6">
           <label className="flex items-start gap-2.5 cursor-pointer">
@@ -2394,11 +2374,6 @@ function ComunidadeTab() {
             <CalendarClock className="h-4 w-4 text-muted-foreground" />
             Cadência de acompanhamento
           </CardTitle>
-          <CardDescription className="text-xs">
-            Com que frequência cada formando deve receber um acompanhamento individual do formador
-            comunitário. Define o sinal de “em dia / atrasado” na ficha, na lista de formandos e no painel do
-            formador. É a regra desta comunidade.
-          </CardDescription>
         </CardHeader>
         <CardContent className="pb-6">
           <div className="grid gap-1.5 sm:max-w-xs">
@@ -2430,11 +2405,6 @@ function ComunidadeTab() {
             <HeartHandshake className="h-4 w-4 text-muted-foreground" />
             Ministérios da comunidade
           </CardTitle>
-          <CardDescription className="text-xs">
-            Serviços comunitários da sua comunidade (ex.: Música, Intercessão, Pastoreio, Formação,
-            Aconselhamento). Alimentam o processo de Ministério — quando um membro ingressa ou muda de
-            serviço, você escolhe da lista. Não são ministérios canônicos.
-          </CardDescription>
         </CardHeader>
         <CardContent className="pb-6 space-y-3">
           <div className="flex gap-2 sm:max-w-md">
@@ -2499,9 +2469,6 @@ function ComunidadeTab() {
             <ImageIcon className="h-4 w-4 text-muted-foreground" />
             Logo da Comunidade
           </CardTitle>
-          <CardDescription className="text-xs">
-            Exibida no menu lateral do aplicativo. PNG, JPG, SVG ou WebP — máximo 1 MB.
-          </CardDescription>
         </CardHeader>
         <CardContent className="pb-5">
           {logo ? (
@@ -2582,9 +2549,6 @@ function ComunidadeTab() {
             <Palette className="h-4 w-4 text-muted-foreground" />
             Cor do Tema
           </CardTitle>
-          <CardDescription className="text-xs">
-            Personaliza a cor principal da interface. Aplicado imediatamente.
-          </CardDescription>
         </CardHeader>
         <CardContent className="pb-5">
           <div className="flex flex-wrap gap-4">
@@ -2879,7 +2843,7 @@ function EmailTab() {
   }
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="max-w-4xl space-y-4">
 
       {SMTP_UI_ENABLED && (
       <>
@@ -2916,9 +2880,6 @@ function EmailTab() {
             <Mail className="h-4 w-4 text-muted-foreground" />
             Servidor de Saída (SMTP)
           </CardTitle>
-          <CardDescription className="text-xs">
-            Dados fornecidos pelo seu provedor de e-mail.
-          </CardDescription>
         </CardHeader>
         <CardContent className="pb-5 space-y-4">
 
@@ -3068,9 +3029,6 @@ function EmailTab() {
             <Send className="h-4 w-4 text-muted-foreground" />
             Testar Conexão
           </CardTitle>
-          <CardDescription className="text-xs">
-            Envia um e-mail de teste para confirmar que o servidor está funcionando.
-          </CardDescription>
         </CardHeader>
         <CardContent className="pb-5 space-y-3">
           <div className="grid gap-1.5">
@@ -3147,9 +3105,6 @@ function EmailTab() {
               </span>
             )}
           </CardTitle>
-          <CardDescription className="text-xs">
-            Personalize o conteúdo do e-mail enviado ao formador comunitário no momento do cadastro.
-          </CardDescription>
         </CardHeader>
         <CardContent className="pb-5 space-y-4">
 
