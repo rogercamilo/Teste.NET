@@ -1,8 +1,12 @@
 # Ato de Indicação de Encarregado pelo Tratamento de Dados Pessoais (DPO)
 
-> Documento interno. Preencher nome/data, assinar e arquivar. **Não precisa ser publicado**
-> — o contato público do Encarregado já consta na Política de Privacidade (§15), identificado
-> pela função + e-mail `privacidade@formattio.com.br`.
+> Documento interno. **Não precisa ser publicado** — o contato público do Encarregado já consta
+> na Política de Privacidade (§15), identificado pela função + e-mail `privacidade@formattio.com.br`.
+>
+> Pode ser **preenchido e assinado digitalmente** (não exige assinatura a punho): a assinatura
+> eletrônica tem validade jurídica nos termos da MP nº 2.200-2/2001 — ICP-Brasil (presunção de
+> autenticidade) ou assinatura eletrônica aceita entre as partes (Gov.br, Clicksign, DocuSign etc.).
+> Basta confirmar a data, assinar e arquivar o PDF.
 >
 > Base legal: art. 41 da Lei nº 13.709/2018 (LGPD) e Resolução CD/ANPD nº 18/2024.
 
@@ -12,7 +16,7 @@ A **Formattio**, controladora de dados pessoais nos termos da Lei nº 13.709/201
 meio de seu representante legal, **DESIGNA** formalmente como Encarregada pela Proteção de
 Dados Pessoais (DPO), nos termos do art. 41 da LGPD e da Resolução CD/ANPD nº 18/2024:
 
-- **Nome:** __________________________________________
+- **Nome:** Iranilza Nascimento Lima Camilo
 - **Função na empresa:** Responsável pela Administração Operacional
 - **Contato público do Encarregado:** privacidade@formattio.com.br
 
@@ -38,9 +42,10 @@ e autonomia técnica.
 
 ---
 
-Local e data: _______________________, ____ / ____ / ______
+Local e data: Fortaleza/CE, ____ / ____ / ______
 
 <br>
 
 ______________________________ &nbsp;&nbsp;&nbsp;&nbsp; ______________________________
-Representante legal da Formattio &nbsp;&nbsp;&nbsp;&nbsp; Encarregada (ciente e de acordo)
+Representante legal da Formattio &nbsp;&nbsp;&nbsp;&nbsp; Iranilza Nascimento Lima Camilo
+&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Encarregada / DPO (ciente e de acordo)
