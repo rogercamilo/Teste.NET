@@ -24,16 +24,13 @@
   .lh-header {
     position: fixed;
     top: 0; left: 0; right: 0;
-    height: 30mm;
-    padding: 12mm 20mm 0;
+    padding: 13mm 20mm 0;
+  }
+  .lh-header .bar {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-  }
-  .lh-header::after {
-    content: "";
-    position: absolute;
-    left: 20mm; right: 20mm; bottom: 4mm;
+    padding-bottom: 7px;
     border-bottom: 2.5px solid #B25433;
   }
   .lh-header .logo svg { height: 40px; width: auto; display: block; }
@@ -104,26 +101,28 @@
 
   <!-- ░░░ TIMBRE — CABEÇALHO ░░░ -->
   <header class="lh-header">
-    <div class="logo">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 64" role="img" aria-label="Formattio">
-        <g transform="translate(0 4) scale(0.875)">
-          <g transform="translate(5 0) skewX(-9)" fill="none" stroke="#B25433" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 50V19H38"></path>
-            <path d="M18 33H32"></path>
+    <div class="bar">
+      <div class="logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 64" role="img" aria-label="Formattio">
+          <g transform="translate(0 4) scale(0.875)">
+            <g transform="translate(5 0) skewX(-9)" fill="none" stroke="#B25433" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 50V19H38"></path>
+              <path d="M18 33H32"></path>
+            </g>
+            <g fill="#B25433">
+              <circle cx="48" cy="46" r="1.8" opacity="0.5"></circle>
+              <circle cx="51" cy="36" r="2.5" opacity="0.75"></circle>
+              <circle cx="54" cy="25" r="3.2" opacity="1"></circle>
+            </g>
           </g>
-          <g fill="#B25433">
-            <circle cx="48" cy="46" r="1.8" opacity="0.5"></circle>
-            <circle cx="51" cy="36" r="2.5" opacity="0.75"></circle>
-            <circle cx="54" cy="25" r="3.2" opacity="1"></circle>
-          </g>
-        </g>
-        <text x="76" y="42" font-family="Geist, -apple-system, BlinkMacSystemFont, system-ui, sans-serif" font-weight="600" font-size="32" letter-spacing="-0.015em" fill="#2A1E16">Formattio</text>
-      </svg>
-    </div>
-    <div class="meta">
-      <b>Proteção de Dados</b><br/>
-      formattio.com.br<br/>
-      privacidade@formattio.com.br
+          <text x="76" y="42" font-family="Geist, -apple-system, BlinkMacSystemFont, system-ui, sans-serif" font-weight="600" font-size="32" letter-spacing="-0.015em" fill="#2A1E16">Formattio</text>
+        </svg>
+      </div>
+      <div class="meta">
+        <b>Proteção de Dados</b><br/>
+        formattio.com.br<br/>
+        privacidade@formattio.com.br
+      </div>
     </div>
   </header>
 
