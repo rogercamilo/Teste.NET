@@ -60,40 +60,42 @@
   .lh-footer b { color: #78716c; }
 
   /* ───────── Conteúdo (recuado para liberar o timbre) ───────── */
-  .content { padding: 32mm 20mm 22mm; }
+  .content { padding: 30mm 20mm 20mm; }
   .kicker {
     font-size: 8.4pt; letter-spacing: 0.14em; text-transform: uppercase;
     color: #B25433; font-weight: 700; margin-bottom: 3px;
   }
-  h1 { font-size: 15pt; line-height: 1.22; margin: 0 0 11px; color: #1c1917; }
-  p { margin: 0 0 8px; text-align: justify; }
+  h1 { font-size: 14.5pt; line-height: 1.2; margin: 0 0 9px; color: #1c1917; }
+  p { margin: 0 0 7px; text-align: justify; }
   h2 {
-    font-size: 11pt; color: #B25433; margin: 14px 0 6px;
+    font-size: 10.5pt; color: #B25433; margin: 12px 0 5px;
     padding-bottom: 3px; border-bottom: 1px solid #ece6e2;
   }
   .base {
-    font-size: 8.6pt; color: #57534e;
+    font-size: 8.4pt; color: #57534e;
     background: #faf7f5; border: 1px solid #e7e0dc; border-radius: 8px;
-    padding: 8px 12px; margin-bottom: 12px;
+    padding: 7px 11px; margin-bottom: 10px;
   }
   .fields {
     border: 1px solid #e7e0dc; border-radius: 8px;
-    padding: 9px 14px; margin: 4px 0 4px; background: #fcfbfa;
+    padding: 8px 13px; margin: 3px 0; background: #fcfbfa;
   }
   .fields div { margin: 2px 0; }
   .fields b { color: #1c1917; }
-  ul { margin: 3px 0 8px; padding-left: 20px; }
-  li { margin: 2px 0; }
-  .note-operadora { font-size: 8.6pt; color: #57534e; margin: 10px 0 0; }
-  .local { margin-top: 20px; font-size: 10pt; }
-  .sign { margin-top: 26px; display: flex; justify-content: space-between; gap: 40px; }
+  ul { margin: 3px 0 6px; padding-left: 20px; }
+  li { margin: 1px 0; }
+  .note-operadora { font-size: 8.4pt; color: #57534e; margin: 8px 0 0; }
+  .local { margin-top: 16px; font-size: 10pt; }
+  .sign { margin-top: 30px; display: flex; justify-content: space-between; gap: 40px; }
   .sign .box { flex: 1; text-align: center; }
+  /* espaço reservado para o carimbo de assinatura digital entrar sem cobrir texto */
+  .sign .space { height: 60px; }
   .sign .line { border-top: 1px solid #1c1917; margin-bottom: 6px; }
   .sign .name { font-weight: 600; font-size: 10pt; }
   .sign .role { font-size: 8.8pt; color: #57534e; }
   .digital-note {
-    margin-top: 14px; font-size: 8.2pt; color: #78716c;
-    border-top: 1px dashed #d6cfca; padding-top: 8px;
+    margin-top: 12px; font-size: 8pt; color: #78716c;
+    border-top: 1px dashed #d6cfca; padding-top: 7px;
   }
 </style>
 </head>
@@ -191,11 +193,13 @@
 
     <div class="sign">
       <div class="box">
+        <div class="space"></div>
         <div class="line"></div>
         <div class="name">Rogério de Lima Camilo</div>
         <div class="role">Representante legal da Formattio (Controladora)</div>
       </div>
       <div class="box">
+        <div class="space"></div>
         <div class="line"></div>
         <div class="name">Iranilza Nascimento Lima Camilo</div>
         <div class="role">Encarregada / DPO (ciente e de acordo)</div>
