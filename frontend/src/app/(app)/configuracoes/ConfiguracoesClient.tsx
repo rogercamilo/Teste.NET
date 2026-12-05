@@ -1928,7 +1928,7 @@ function ComunidadeTab() {
   }
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="max-w-4xl space-y-4">
       {/* Dados da Comunidade */}
       <Card className="border-0 shadow-sm">
         <CardHeader className="pb-4">
@@ -2000,10 +2000,7 @@ function ComunidadeTab() {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-border pt-4">
-            <div className="sm:col-span-2 -mb-1">
-              <p className="text-xs font-medium text-muted-foreground">Localização e redes sociais</p>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="grid gap-1.5">
               <Label>Endereço / Sede</Label>
               <Input
