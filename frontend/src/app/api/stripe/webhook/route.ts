@@ -119,9 +119,18 @@ async function handleSubscriptionChange(sub: Stripe.Subscription) {
     (priceId ? resolvePlan(priceId) : null) ??
     ((sub.metadata?.plano as PaidPlan | undefined) || null);
 
-  const ativo = sub.status === "active";
+  const pago = sub.status === "active";
   const trialing = sub.status === "trialing";
-  const novoStatus = ativo ? ("ATIVO" as const) : trialing ? ("TRIAL" as const) : ("SUSPENSO" as const);
+  // Carência no dunning: `past_due` mantém ATIVO (acesso preservado) enquanto os
+  // Smart Retries do Stripe ainda tentam cobrar — o banner de dunning já avisa.
+  // Só suspende quando os retries esgotam (unpaid/canceled/incomplete_expired...).
+  const emCarencia = sub.status === "past_due";
+  const novoStatus =
+    pago || emCarencia
+      ? ("ATIVO" as const)
+      : trialing
+      ? ("TRIAL" as const)
+      : ("SUSPENSO" as const);
 
   await prisma.organizacao.update({
     where: { id: org.id },
@@ -135,11 +144,12 @@ async function handleSubscriptionChange(sub: Stripe.Subscription) {
       // trialExpiresAt acompanha o ciclo: definido no teste, limpo quando vira pago.
       ...(trialing && sub.trial_end
         ? { trialExpiresAt: new Date(sub.trial_end * 1000) }
-        : ativo
+        : pago
         ? { trialExpiresAt: null }
         : {}),
-      // Assinatura ativa = pagamento em dia; limpa qualquer dunning pendente.
-      ...(ativo ? { pagamentoFalhouEm: null } : {}),
+      // Cobrança efetivada (active) limpa o dunning; na carência (past_due) o
+      // pagamentoFalhouEm é preservado para o banner continuar aparecendo.
+      ...(pago ? { pagamentoFalhouEm: null } : {}),
     },
   });
 }
