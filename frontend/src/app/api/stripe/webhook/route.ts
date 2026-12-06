@@ -109,10 +109,12 @@ async function handleEvent(event: Stripe.Event) {
         (priceId ? resolvePlan(priceId) : null) ??
         ((sub.metadata?.plano as PaidPlan | undefined) || null);
 
+      // "trialing" é um estado válido/ativo (checkout envia trial_end), não suspensão.
+      const ativo = sub.status === "active" || sub.status === "trialing";
       await prisma.organizacao.update({
         where: { id: org.id },
         data: {
-          status: sub.status === "active" ? "ATIVO" : "SUSPENSO",
+          status: ativo ? "ATIVO" : "SUSPENSO",
           ...(plano ? { planoAssinatura: plano } : {}),
         },
       });

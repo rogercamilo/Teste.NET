@@ -58,15 +58,24 @@ export async function getBillingInfo(orgId: string): Promise<BillingInfo> {
       ]);
 
       const sub = subscription as unknown as {
-        current_period_end: number;
         cancel_at_period_end: boolean;
-        items: { data: Array<{ price: { unit_amount: number | null; currency: string } }> };
+        items: {
+          data: Array<{
+            current_period_end?: number;
+            price: { unit_amount: number | null; currency: string };
+          }>;
+        };
       };
 
-      base.renewsAt = new Date(sub.current_period_end * 1000).toISOString();
+      // No SDK atual (Stripe 23 / API dahlia) current_period_end saiu da raiz da
+      // Subscription e vive no item da assinatura. Ler da raiz retorna undefined
+      // e quebrava toda a leitura (renovação, valor e faturas sumiam da UI).
+      const item = sub.items.data[0];
       base.cancelAtPeriodEnd = sub.cancel_at_period_end;
 
-      const item = sub.items.data[0];
+      if (item?.current_period_end) {
+        base.renewsAt = new Date(item.current_period_end * 1000).toISOString();
+      }
       if (item?.price) {
         base.amountCents = item.price.unit_amount;
         base.currency = item.price.currency;
