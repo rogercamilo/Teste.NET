@@ -83,6 +83,9 @@ const schema = z
     STRIPE_PRICE_BASICO: z.string().optional(),
     STRIPE_PRICE_INTERMEDIARIO: z.string().optional(),
     STRIPE_PRICE_AVANCADO: z.string().optional(),
+    // ID da configuração do Billing Portal (gerada por scripts/.setup-stripe-portal.mjs).
+    // Quando setada, as sessões do portal usam-na (habilita "switch plans").
+    STRIPE_PORTAL_CONFIGURATION_ID: z.string().optional(),
   })
   .superRefine((data, ctx) => {
     // Google OAuth: partial config is a misconfiguration

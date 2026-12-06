@@ -36,6 +36,9 @@ export async function POST(req: NextRequest) {
     const portalSession = await stripe!.billingPortal.sessions.create({
       customer: org.stripeCustomerId,
       return_url: `${appUrl}/configuracoes?tab=plano`,
+      ...(process.env.STRIPE_PORTAL_CONFIGURATION_ID
+        ? { configuration: process.env.STRIPE_PORTAL_CONFIGURATION_ID }
+        : {}),
     });
     portalUrl = portalSession.url;
   } catch (err) {
