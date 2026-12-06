@@ -71,11 +71,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const primeiroAcesso = sessionUser.primeiroAcesso ?? false;
 
   // Aviso de fim do período de teste — só o administrador vê o CTA de gestão.
+  // CTA de cobrança é ação de gestão: só o admin recebe o link; e o aviso de
+  // cartão expirando é exclusivo do admin (quem pode trocar o cartão).
+  const isAdmin = user.role === "administrador";
   const avisoCobranca = sessionUser.organizacaoId
-    ? await getAvisoCobranca(sessionUser.organizacaoId, "app")
+    ? await getAvisoCobranca(sessionUser.organizacaoId, "app", isAdmin)
     : null;
-  // CTA de cobrança é ação de gestão: só o admin recebe o link.
-  const avisoManageHref = user.role === "administrador" ? "/configuracoes?tab=plano" : undefined;
+  const avisoManageHref = isAdmin ? "/configuracoes?tab=plano" : undefined;
 
   const themeCss = getThemeInlineCss(orgBranding.temaCor);
 

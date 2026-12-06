@@ -3,8 +3,14 @@ import { calcularDiasRestantes, TRIAL_AVISO_DIAS, TRIAL_PLANO_BASICO_PRECO } fro
 
 /** A partir de quantos dias restantes avisamos sobre a renovação anual. */
 export const RENOVACAO_AVISO_DIAS = 10;
+/** A partir de quantos dias restantes avisamos sobre o cartão expirando. */
+export const CARTAO_AVISO_DIAS = 10;
 
-export type TipoAvisoCobranca = "pagamento_falhou" | "trial" | "renovacao_anual";
+export type TipoAvisoCobranca =
+  | "pagamento_falhou"
+  | "trial"
+  | "cartao_expirando"
+  | "renovacao_anual";
 
 export interface AvisoCobranca {
   tipo: TipoAvisoCobranca;
@@ -26,11 +32,13 @@ export interface AvisoCobranca {
  * pagamento falhou > fim de teste > renovação anual.
  *
  * `canal` controla o alcance: no portal (formando/vocacionado) só o fim de teste
- * é relevante — avisos de pagamento/renovação são assunto da gestão.
+ * é relevante — avisos de pagamento/renovação são assunto da gestão. `isAdmin`
+ * libera o aviso de cartão expirando (só quem pode trocar o cartão o vê).
  */
 export async function getAvisoCobranca(
   orgId: string,
-  canal: "app" | "portal"
+  canal: "app" | "portal",
+  isAdmin = false
 ): Promise<AvisoCobranca | null> {
   const org = await prisma.organizacao.findUnique({
     where: { id: orgId },
@@ -41,6 +49,7 @@ export async function getAvisoCobranca(
       pagamentoFalhouEm: true,
       assinaturaRenovaEm: true,
       assinaturaIntervalo: true,
+      cartaoExpiraEm: true,
     },
   });
   if (!org) return null;
@@ -84,7 +93,30 @@ export async function getAvisoCobranca(
     }
   }
 
-  // 3) Renovação anual chegando — só no app, só plano anual ativo.
+  // 3) Cartão expirando — só no app, só admin (quem pode trocar o cartão), conta ativa.
+  if (
+    canal === "app" &&
+    isAdmin &&
+    org.status === "ATIVO" &&
+    org.cartaoExpiraEm &&
+    org.cartaoExpiraEm.getTime() > agora
+  ) {
+    const dias = calcularDiasRestantes(org.cartaoExpiraEm);
+    if (dias <= CARTAO_AVISO_DIAS) {
+      return {
+        tipo: "cartao_expirando",
+        titulo: "Seu cartão está prestes a vencer",
+        mensagemBanner:
+          "O cartão cadastrado vence em breve. Atualize sua forma de pagamento para não interromper a assinatura.",
+        mensagemModal:
+          "O cartão cadastrado para a sua assinatura vence em breve. Atualize sua forma de pagamento para evitar a interrupção do acesso na próxima cobrança.",
+        urgente: false,
+        ctaLabel: "Atualizar cartão",
+      };
+    }
+  }
+
+  // 4) Renovação anual chegando — só no app, só plano anual ativo.
   if (
     canal === "app" &&
     org.status === "ATIVO" &&

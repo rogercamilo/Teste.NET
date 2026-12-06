@@ -283,6 +283,11 @@ model Organizacao {
   assinaturaRenovaEm            DateTime?
   // Intervalo do preço da assinatura: "month" | "year". Define se vale o aviso anual.
   assinaturaIntervalo           String?
+  // Validade do cartão cadastrado (último dia do mês de expiração). Guardamos só
+  // a data derivada — nunca o PAN/CVV (checkout é hospedado, fora do escopo PCI).
+  // Alimenta o aviso "cartão expirando" (10 dias antes, só admin). Capturado na
+  // compra e atualizado pelos eventos payment_method.attached/automatically_updated.
+  cartaoExpiraEm                DateTime?
   canceladoEm                   DateTime?
   cortesia                      Boolean           @default(false)
   cortesiaExpiresAt             DateTime?

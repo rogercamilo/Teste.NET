@@ -95,6 +95,13 @@ function extrairPeriodo(sub: Stripe.Subscription): {
   };
 }
 
+// Último instante do mês de expiração do cartão. Guardamos só esta data derivada —
+// nunca o PAN/CVV (minimização LGPD; checkout hospedado, fora do escopo PCI).
+// expMonth é 1-12: new Date(ano, expMonth, 0) = dia 0 do mês seguinte = último dia.
+function cartaoParaData(expMonth: number, expYear: number): Date {
+  return new Date(expYear, expMonth, 0, 23, 59, 59, 999);
+}
+
 // Reconcilia o estado da org a partir da assinatura do Stripe (created/updated).
 // Mapeia: active→ATIVO, trialing→TRIAL (guarda trial_end), demais→SUSPENSO. No fim
 // do teste o Stripe cobra e envia status "active", convertendo em Básico pago.
@@ -153,16 +160,25 @@ async function handleEvent(event: Stripe.Event) {
       // subscription (trial_end). Compra normal nasce ATIVO.
       const emTrial = session.metadata?.trial === "true";
 
-      // Período/intervalo: lidos da assinatura recém-criada (o evento de
-      // subscription pode não estar configurado), para já alimentar o aviso anual.
+      // Período/intervalo + validade do cartão: lidos da assinatura recém-criada
+      // (o evento de subscription pode não estar configurado), para já alimentar
+      // os avisos anual e de cartão expirando. Expandimos o default_payment_method
+      // na mesma chamada — sem custo extra.
       let periodo: { assinaturaRenovaEm: Date | null; assinaturaIntervalo: string | null } = {
         assinaturaRenovaEm: null,
         assinaturaIntervalo: null,
       };
+      let cartaoExpiraEm: Date | null = null;
       if (session.subscription && stripe) {
         try {
-          const sub = await stripe.subscriptions.retrieve(session.subscription as string);
+          const sub = await stripe.subscriptions.retrieve(session.subscription as string, {
+            expand: ["default_payment_method"],
+          });
           periodo = extrairPeriodo(sub);
+          const pm = sub.default_payment_method;
+          if (pm && typeof pm !== "string" && pm.card) {
+            cartaoExpiraEm = cartaoParaData(pm.card.exp_month, pm.card.exp_year);
+          }
         } catch (err) {
           logError("stripe webhook retrieve subscription", err);
         }
@@ -176,6 +192,9 @@ async function handleEvent(event: Stripe.Event) {
           stripeSubscriptionId: session.subscription as string,
           usuariosContratados,
           ...periodo,
+          // Só grava quando o cartão veio na assinatura; senão o evento
+          // payment_method.attached preenche (o PM pode estar só no customer).
+          ...(cartaoExpiraEm ? { cartaoExpiraEm } : {}),
           pagamentoFalhouEm: null,
         },
       });
@@ -186,6 +205,24 @@ async function handleEvent(event: Stripe.Event) {
     case "customer.subscription.created":
     case "customer.subscription.updated": {
       await handleSubscriptionChange(event.data.object as Stripe.Subscription);
+      break;
+    }
+
+    // Cartão cadastrado/atualizado (troca no portal ou auto-update do Stripe):
+    // atualiza a validade para o aviso "cartão expirando" nunca ficar stale.
+    case "payment_method.attached":
+    case "payment_method.automatically_updated": {
+      const pm = event.data.object as Stripe.PaymentMethod;
+      if (!pm.customer || !pm.card) break;
+      const org = await prisma.organizacao.findFirst({
+        where: { stripeCustomerId: pm.customer as string },
+        select: { id: true },
+      });
+      if (!org) break;
+      await prisma.organizacao.update({
+        where: { id: org.id },
+        data: { cartaoExpiraEm: cartaoParaData(pm.card.exp_month, pm.card.exp_year) },
+      });
       break;
     }
 
@@ -206,6 +243,7 @@ async function handleEvent(event: Stripe.Event) {
           usuariosContratados: null,
           assinaturaRenovaEm: null,
           assinaturaIntervalo: null,
+          cartaoExpiraEm: null,
           pagamentoFalhouEm: null,
         },
       });
