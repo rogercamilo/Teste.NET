@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
 
   const org = await prisma.organizacao.findUnique({
     where: { id: user.organizacaoId },
-    select: { id: true, nome: true, stripeCustomerId: true, status: true, trialExpiresAt: true },
+    select: { id: true, nome: true, stripeCustomerId: true, stripeSubscriptionId: true, status: true, trialExpiresAt: true },
   });
   if (!org) return NextResponse.json({ error: "Organização não encontrada" }, { status: 404 });
 
@@ -75,6 +75,22 @@ export async function POST(req: NextRequest) {
         where: { id: org.id },
         data: { stripeCustomerId: customerId },
       });
+    }
+
+    // Org já assinante: evita segunda assinatura paralela — troca via Billing Portal.
+    if (org.stripeSubscriptionId) {
+      const portalSession = await stripe!.billingPortal.sessions.create({
+        customer: customerId,
+        return_url: `${appUrl}/configuracoes?tab=plano`,
+      });
+      logAction(
+        "stripe_portal_acessado",
+        user.id ?? "unknown",
+        getClientIp(req),
+        { motivo: "troca_de_plano", planoDesejado: "PERSONALIZADO", periodicidade, usuarios },
+        user.organizacaoId
+      );
+      return NextResponse.json({ url: portalSession.url });
     }
 
     const twoDaysFromNow = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
@@ -103,7 +119,7 @@ export async function POST(req: NextRequest) {
         },
       ],
       allow_promotion_codes: true,
-      metadata: { organizacaoId: org.id, plano: "PERSONALIZADO" },
+      metadata: { organizacaoId: org.id, plano: "PERSONALIZADO", usuarios: String(usuarios) },
       subscription_data: {
         metadata: { organizacaoId: org.id, plano: "PERSONALIZADO", usuarios: String(usuarios) },
         ...(trialEnd ? { trial_end: trialEnd } : {}),

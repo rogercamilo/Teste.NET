@@ -39,13 +39,13 @@ export interface LimitCheckResult {
 // ── Helper interno ────────────────────────────────────────────────────────────
 
 type OrgAccess =
-  | { ok: true; planoAssinatura: PlanoAssinatura }
+  | { ok: true; planoAssinatura: PlanoAssinatura; usuariosContratados: number | null }
   | { ok: false; reason: string };
 
 async function fetchOrgForLimits(orgId: string): Promise<OrgAccess> {
   const org = await prisma.organizacao.findUnique({
     where: { id: orgId },
-    select: { planoAssinatura: true, status: true, trialExpiresAt: true, cortesia: true, cortesiaExpiresAt: true },
+    select: { planoAssinatura: true, status: true, trialExpiresAt: true, cortesia: true, cortesiaExpiresAt: true, usuariosContratados: true },
   });
   if (!org) return { ok: false, reason: "Organização não encontrada" };
   if (org.status === "SUSPENSO" || org.status === "CANCELADO") {
@@ -57,7 +57,17 @@ async function fetchOrgForLimits(orgId: string): Promise<OrgAccess> {
   if (!cortesiaVigente && org.status === "TRIAL" && org.trialExpiresAt && org.trialExpiresAt < new Date()) {
     return { ok: false, reason: "Período de avaliação expirado" };
   }
-  return { ok: true, planoAssinatura: org.planoAssinatura };
+  return { ok: true, planoAssinatura: org.planoAssinatura, usuariosContratados: org.usuariosContratados };
+}
+
+/**
+ * Teto efetivo de usuários. No PERSONALIZADO self-service a capacidade é a
+ * contratada no checkout (usuariosContratados); quando null (PERSONALIZADO gerido
+ * pelo time), permanece ilimitado. Demais planos usam a tabela estática.
+ */
+function limiteUsuarios(plano: PlanoAssinatura, usuariosContratados: number | null): number {
+  if (plano === "PERSONALIZADO") return usuariosContratados ?? Infinity;
+  return getLimits(plano).usuarios;
 }
 
 // ── Verificação de limite de usuários ────────────────────────────────────────
@@ -67,16 +77,16 @@ export async function canAddUser(orgId: string): Promise<LimitCheckResult> {
   const org = await fetchOrgForLimits(orgId);
   if (!org.ok) return { allowed: false, reason: org.reason };
 
-  const limits = getLimits(org.planoAssinatura);
+  const limiteUsuariosEfetivo = limiteUsuarios(org.planoAssinatura, org.usuariosContratados);
 
-  if (limits.usuarios === 0) {
+  if (limiteUsuariosEfetivo === 0) {
     return {
       allowed: false,
       reason: "Sem assinatura ativa. Assine um plano para continuar.",
     };
   }
 
-  if (limits.usuarios === Infinity) return { allowed: true };
+  if (limiteUsuariosEfetivo === Infinity) return { allowed: true };
 
   const [formandosCount, usuariosCount] = await Promise.all([
     prisma.formando.count({ where: { organizacaoId: orgId, deletedAt: null } }),
@@ -84,18 +94,18 @@ export async function canAddUser(orgId: string): Promise<LimitCheckResult> {
   ]);
 
   const current = formandosCount + usuariosCount;
-  const percentUsed = Math.round((current / limits.usuarios) * 100);
+  const percentUsed = Math.round((current / limiteUsuariosEfetivo) * 100);
 
-  if (current >= limits.usuarios) {
+  if (current >= limiteUsuariosEfetivo) {
     return {
       allowed: false,
-      reason: `Limite de ${limits.usuarios} usuários ativos atingido no plano atual`,
+      reason: `Limite de ${limiteUsuariosEfetivo} usuários ativos atingido no plano atual`,
       current,
-      limit: limits.usuarios,
+      limit: limiteUsuariosEfetivo,
       percentUsed,
     };
   }
-  return { allowed: true, current, limit: limits.usuarios, percentUsed };
+  return { allowed: true, current, limit: limiteUsuariosEfetivo, percentUsed };
 }
 
 /** @deprecated Use canAddUser. Grupos de formação são ilimitados em todos os planos. */
@@ -181,11 +191,12 @@ export async function canUpload(orgId: string, sizeBytes: number): Promise<Limit
 export async function getUsage(orgId: string) {
   const org = await prisma.organizacao.findUnique({
     where: { id: orgId },
-    select: { planoAssinatura: true },
+    select: { planoAssinatura: true, usuariosContratados: true },
   });
   if (!org) throw new Error("Organização não encontrada");
 
   const limits = getLimits(org.planoAssinatura);
+  const limiteUsuariosEfetivo = limiteUsuarios(org.planoAssinatura, org.usuariosContratados);
 
   const [formandosCount, usuariosCount, storageResult, especificasCount] = await Promise.all([
     prisma.formando.count({ where: { organizacaoId: orgId, deletedAt: null } }),
@@ -196,7 +207,7 @@ export async function getUsage(orgId: string) {
 
   const totalUsuarios = formandosCount + usuariosCount;
   const storageBytes = storageResult._sum.tamanho ?? 0;
-  const usuariosLimit = limits.usuarios === Infinity || limits.usuarios === 0 ? null : limits.usuarios;
+  const usuariosLimit = limiteUsuariosEfetivo === Infinity || limiteUsuariosEfetivo === 0 ? null : limiteUsuariosEfetivo;
   const storageLimit = limits.storageBytes === Infinity || limits.storageBytes === 0 ? null : limits.storageBytes;
   const especificasLimit =
     limits.formacoesEspecificas === Infinity || limits.formacoesEspecificas === 0 ? null : limits.formacoesEspecificas;

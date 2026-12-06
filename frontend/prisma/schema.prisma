@@ -269,6 +269,10 @@ model Organizacao {
   status                        StatusOrganizacao @default(TRIAL)
   stripeCustomerId              String?
   stripeSubscriptionId          String?
+  // Capacidade de usuários contratada no plano PERSONALIZADO self-service (gravada
+  // do metadata do checkout). null = PERSONALIZADO gerido pelo time (ilimitado) ou
+  // plano padrão (teto vem de lib/plan-limits). Só é imposta quando preenchida.
+  usuariosContratados           Int?
   trialExpiresAt                DateTime?
   canceladoEm                   DateTime?
   cortesia                      Boolean           @default(false)

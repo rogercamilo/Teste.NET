@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
 
   const org = await prisma.organizacao.findUnique({
     where: { id: user.organizacaoId },
-    select: { id: true, nome: true, stripeCustomerId: true, status: true, trialExpiresAt: true },
+    select: { id: true, nome: true, stripeCustomerId: true, stripeSubscriptionId: true, status: true, trialExpiresAt: true },
   });
   if (!org) return NextResponse.json({ error: "Organização não encontrada" }, { status: 404 });
 
@@ -60,6 +60,24 @@ export async function POST(req: NextRequest) {
         where: { id: org.id },
         data: { stripeCustomerId: customerId },
       });
+    }
+
+    // Org já assinante: um novo Checkout em mode:"subscription" criaria uma SEGUNDA
+    // assinatura cobrando em paralelo (a antiga ficaria órfã mas ativa). Troca de
+    // plano deve passar pelo Billing Portal, que faz o swap com proration.
+    if (org.stripeSubscriptionId) {
+      const portalSession = await stripe!.billingPortal.sessions.create({
+        customer: customerId,
+        return_url: `${appUrl}/configuracoes?tab=plano`,
+      });
+      logAction(
+        "stripe_portal_acessado",
+        user.id ?? "unknown",
+        getClientIp(req),
+        { motivo: "troca_de_plano", planoDesejado: plano, periodicidade },
+        user.organizacaoId
+      );
+      return NextResponse.json({ url: portalSession.url });
     }
 
     // Trial só é honrado quando vem de Configurações — no onboarding o usuário está optando por pagar agora

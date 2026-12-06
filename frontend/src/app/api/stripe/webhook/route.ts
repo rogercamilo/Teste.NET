@@ -73,6 +73,15 @@ function resolvePlan(priceId: string): PaidPlan | null {
   return map[priceId] ?? null;
 }
 
+// Capacidade contratada só é imposta no PERSONALIZADO self-service. Para os demais
+// planos (ou PERSONALIZADO gerido pelo time, sem `usuarios` no metadata) retorna
+// null, deixando o teto por conta de lib/plan-limits.
+function parseUsuariosContratados(plano: PaidPlan, raw: string | undefined): number | null {
+  if (plano !== "PERSONALIZADO" || !raw) return null;
+  const n = parseInt(raw, 10);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
 async function handleEvent(event: Stripe.Event) {
   switch (event.type) {
     case "checkout.session.completed": {
@@ -82,12 +91,17 @@ async function handleEvent(event: Stripe.Event) {
 
       if (!organizacaoId || !plano) break;
 
+      // Capacidade contratada só vale para PERSONALIZADO self-service; nos demais
+      // planos o teto vem de lib/plan-limits, então zeramos para não ficar stale.
+      const usuariosContratados = parseUsuariosContratados(plano, session.metadata?.usuarios);
+
       await prisma.organizacao.update({
         where: { id: organizacaoId },
         data: {
           planoAssinatura: plano,
           status: "ATIVO",
           stripeSubscriptionId: session.subscription as string,
+          usuariosContratados,
         },
       });
       logAction("stripe_checkout_concluido", "system", undefined, { plano }, organizacaoId);
@@ -111,11 +125,14 @@ async function handleEvent(event: Stripe.Event) {
 
       // "trialing" é um estado válido/ativo (checkout envia trial_end), não suspensão.
       const ativo = sub.status === "active" || sub.status === "trialing";
+      const usuariosContratados = plano
+        ? parseUsuariosContratados(plano, sub.metadata?.usuarios)
+        : undefined;
       await prisma.organizacao.update({
         where: { id: org.id },
         data: {
           status: ativo ? "ATIVO" : "SUSPENSO",
-          ...(plano ? { planoAssinatura: plano } : {}),
+          ...(plano ? { planoAssinatura: plano, usuariosContratados } : {}),
         },
       });
       break;
@@ -135,6 +152,7 @@ async function handleEvent(event: Stripe.Event) {
           status: "SUSPENSO",
           planoAssinatura: "GRATUITO",
           stripeSubscriptionId: null,
+          usuariosContratados: null,
         },
       });
       logAction("stripe_assinatura_cancelada", "system", undefined, {}, org.id);
