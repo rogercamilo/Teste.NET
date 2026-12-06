@@ -1,9 +1,15 @@
 import React from "react";
-import { Document, Page, Text, View, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
+import { Document, Page, Text, View, Image, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
+import { FORMATTIO_LOGO_DATA_URL } from "./formattio-logo";
 
 const CLAY = "#B25433";
 const INK = "#111827";
 const MUTED = "#6b7280";
+
+// Emissor (plataforma). Dados legais da entidade operadora da Formattio.
+const RAZAO_SOCIAL = "Kairós Soluções em Tecnologia";
+const CNPJ = "51.779.466/0001-78";
+const CIDADE_UF = "Fortaleza/CE";
 
 export interface ReciboDados {
   /** Número do recibo (number da fatura Stripe, ou id como fallback). */
@@ -29,6 +35,8 @@ const s = StyleSheet.create({
     color: INK,
   },
   header: { marginBottom: 24 },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  logo: { width: 42, height: 42, objectFit: "contain" },
   wordmark: { fontSize: 22, fontFamily: "Helvetica-Bold", color: CLAY, letterSpacing: 0.5 },
   subtitle: { fontSize: 10, color: MUTED, marginTop: 2 },
   divider: { borderBottomWidth: 2, borderBottomColor: CLAY, marginTop: 12 },
@@ -99,8 +107,13 @@ function ReciboDoc({ d }: { d: ReciboDados }) {
     <Document title={`Recibo ${d.numero} — Formattio`} author="Formattio">
       <Page size="A4" style={s.page}>
         <View style={s.header}>
-          <Text style={s.wordmark}>Formattio</Text>
-          <Text style={s.subtitle}>Gestão da jornada formativa</Text>
+          <View style={s.brandRow}>
+            <Image src={FORMATTIO_LOGO_DATA_URL} style={s.logo} />
+            <View>
+              <Text style={s.wordmark}>Formattio</Text>
+              <Text style={s.subtitle}>Gestão da jornada formativa</Text>
+            </View>
+          </View>
           <View style={s.divider} />
         </View>
 
@@ -133,7 +146,9 @@ function ReciboDoc({ d }: { d: ReciboDados }) {
         </View>
 
         <View style={s.footer} fixed>
-          <Text style={s.footerText}>Formattio</Text>
+          <Text style={s.footerText}>
+            {RAZAO_SOCIAL} · CNPJ {CNPJ} · {CIDADE_UF}
+          </Text>
           <Text style={s.footerText}>Gerado em {d.geradoEm}</Text>
         </View>
       </Page>
