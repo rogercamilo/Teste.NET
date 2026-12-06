@@ -12,9 +12,9 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import PrimeiroAcessoModal from "@/components/PrimeiroAcessoModal";
 import CookiePreferencesLink from "@/components/CookiePreferencesLink";
 import QuotaWarningBanner from "@/components/QuotaWarningBanner";
-import TrialBanner from "@/components/TrialBanner";
-import TrialModal from "@/components/TrialModal";
-import { getTrialInfo } from "@/lib/trial";
+import AvisoCobrancaBanner from "@/components/cobranca/AvisoCobrancaBanner";
+import AvisoCobrancaModal from "@/components/cobranca/AvisoCobrancaModal";
+import { getAvisoCobranca } from "@/lib/aviso-cobranca";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // Contexto único e deduplicado por request: sessão + branding do tenant +
@@ -71,7 +71,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const primeiroAcesso = sessionUser.primeiroAcesso ?? false;
 
   // Aviso de fim do período de teste — só o administrador vê o CTA de gestão.
-  const trial = sessionUser.organizacaoId ? await getTrialInfo(sessionUser.organizacaoId) : null;
+  const avisoCobranca = sessionUser.organizacaoId
+    ? await getAvisoCobranca(sessionUser.organizacaoId, "app")
+    : null;
+  // CTA de cobrança é ação de gestão: só o admin recebe o link.
+  const avisoManageHref = user.role === "administrador" ? "/configuracoes?tab=plano" : undefined;
 
   const themeCss = getThemeInlineCss(orgBranding.temaCor);
 
@@ -89,18 +93,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             container. */}
         <SidebarInset className="min-w-0">
           <AppTopbar role={user.role} grupoFormacaoId={user.grupoFormacaoId} />
-          {trial?.exibirAviso && (
+          {avisoCobranca && (
             <>
-              <TrialBanner
-                diasRestantes={trial.diasRestantes}
-                temAssinaturaTeste={trial.temAssinaturaTeste}
-                manageHref={user.role === "administrador" ? "/configuracoes?tab=plano" : undefined}
-              />
-              <TrialModal
-                diasRestantes={trial.diasRestantes}
-                temAssinaturaTeste={trial.temAssinaturaTeste}
-                manageHref={user.role === "administrador" ? "/configuracoes?tab=plano" : undefined}
-              />
+              <AvisoCobrancaBanner aviso={avisoCobranca} manageHref={avisoManageHref} />
+              <AvisoCobrancaModal aviso={avisoCobranca} manageHref={avisoManageHref} />
             </>
           )}
           <QuotaWarningBanner role={user.role} />

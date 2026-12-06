@@ -82,6 +82,19 @@ function parseUsuariosContratados(plano: PaidPlan, raw: string | undefined): num
   return Number.isInteger(n) && n > 0 ? n : null;
 }
 
+// Extrai período/intervalo da assinatura. Na API 2026 (dahlia) o
+// current_period_end saiu do objeto Subscription e vive no ITEM.
+function extrairPeriodo(sub: Stripe.Subscription): {
+  assinaturaRenovaEm: Date | null;
+  assinaturaIntervalo: string | null;
+} {
+  const item = sub.items.data[0];
+  return {
+    assinaturaRenovaEm: item?.current_period_end ? new Date(item.current_period_end * 1000) : null,
+    assinaturaIntervalo: item?.price.recurring?.interval ?? null,
+  };
+}
+
 // Reconcilia o estado da org a partir da assinatura do Stripe (created/updated).
 // Mapeia: active→ATIVO, trialing→TRIAL (guarda trial_end), demais→SUSPENSO. No fim
 // do teste o Stripe cobra e envia status "active", convertendo em Básico pago.
@@ -107,6 +120,8 @@ async function handleSubscriptionChange(sub: Stripe.Subscription) {
     where: { id: org.id },
     data: {
       status: novoStatus,
+      // Renovação/intervalo acompanham cada mudança (alimentam o aviso anual).
+      ...extrairPeriodo(sub),
       ...(plano
         ? { planoAssinatura: plano, usuariosContratados: parseUsuariosContratados(plano, sub.metadata?.usuarios) }
         : {}),
@@ -116,6 +131,8 @@ async function handleSubscriptionChange(sub: Stripe.Subscription) {
         : ativo
         ? { trialExpiresAt: null }
         : {}),
+      // Assinatura ativa = pagamento em dia; limpa qualquer dunning pendente.
+      ...(ativo ? { pagamentoFalhouEm: null } : {}),
     },
   });
 }
@@ -136,6 +153,21 @@ async function handleEvent(event: Stripe.Event) {
       // subscription (trial_end). Compra normal nasce ATIVO.
       const emTrial = session.metadata?.trial === "true";
 
+      // Período/intervalo: lidos da assinatura recém-criada (o evento de
+      // subscription pode não estar configurado), para já alimentar o aviso anual.
+      let periodo: { assinaturaRenovaEm: Date | null; assinaturaIntervalo: string | null } = {
+        assinaturaRenovaEm: null,
+        assinaturaIntervalo: null,
+      };
+      if (session.subscription && stripe) {
+        try {
+          const sub = await stripe.subscriptions.retrieve(session.subscription as string);
+          periodo = extrairPeriodo(sub);
+        } catch (err) {
+          logError("stripe webhook retrieve subscription", err);
+        }
+      }
+
       await prisma.organizacao.update({
         where: { id: organizacaoId },
         data: {
@@ -143,6 +175,8 @@ async function handleEvent(event: Stripe.Event) {
           status: emTrial ? "TRIAL" : "ATIVO",
           stripeSubscriptionId: session.subscription as string,
           usuariosContratados,
+          ...periodo,
+          pagamentoFalhouEm: null,
         },
       });
       logAction("stripe_checkout_concluido", "system", undefined, { plano, trial: emTrial }, organizacaoId);
@@ -170,6 +204,9 @@ async function handleEvent(event: Stripe.Event) {
           planoAssinatura: "GRATUITO",
           stripeSubscriptionId: null,
           usuariosContratados: null,
+          assinaturaRenovaEm: null,
+          assinaturaIntervalo: null,
+          pagamentoFalhouEm: null,
         },
       });
       logAction("stripe_assinatura_cancelada", "system", undefined, {}, org.id);
@@ -183,6 +220,11 @@ async function handleEvent(event: Stripe.Event) {
         select: { id: true },
       });
       if (!org) break;
+      // Marca o dunning para o aviso na tela (banner + modal) pedir atualização do cartão.
+      await prisma.organizacao.update({
+        where: { id: org.id },
+        data: { pagamentoFalhouEm: new Date() },
+      });
       logAction("stripe_pagamento_falhou", "system", undefined, { invoiceId: invoice.id }, org.id);
       break;
     }
@@ -195,9 +237,10 @@ async function handleEvent(event: Stripe.Event) {
       });
       if (!org) break;
       // Reativa conta suspensa por inadimplência ao receber pagamento bem-sucedido
+      // e limpa o dunning (aviso de falha de pagamento some da tela).
       await prisma.organizacao.update({
         where: { id: org.id },
-        data: { status: "ATIVO" },
+        data: { status: "ATIVO", pagamentoFalhouEm: null },
       });
       logAction("stripe_pagamento_recebido", "system", undefined, { invoiceId: invoice.id, amountPaid: invoice.amount_paid }, org.id);
       break;

@@ -13,17 +13,13 @@ import {
 } from "@/components/ui/dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { TRIAL_PLANO_BASICO_PRECO } from "@/lib/trial";
+import type { AvisoCobranca } from "@/lib/aviso-cobranca";
 
-interface TrialModalProps {
-  diasRestantes: number;
-  /** true = assinatura de teste (vira Básico pago automaticamente). false = teste legado sem cartão. */
-  temAssinaturaTeste: boolean;
-  /** Link de gestão do plano; presente só para quem pode gerir (admin). */
+interface AvisoCobrancaModalProps {
+  aviso: AvisoCobranca;
+  /** Link de ação; presente só para quem pode agir (admin). */
   manageHref?: string;
 }
-
-const STORAGE_KEY = "formattio:trial-modal-visto";
 
 /** Data local no formato YYYY-MM-DD, usada como marca de "já visto hoje". */
 function hojeISO(): string {
@@ -32,44 +28,41 @@ function hojeISO(): string {
 }
 
 /**
- * Modal sutil de fim de período de teste. Complementa o TrialBanner (que fica
- * sempre visível): o modal garante a PERCEPÇÃO do aviso exigindo um "Entendi".
- * Cadência: 1x/dia (localStorage por data); no último dia (<=1) reaparece a cada
- * sessão (sessionStorage). Montado só no app/gestão — nunca no portal.
+ * Modal sutil de aviso de cobrança. Complementa o banner (sempre visível): o modal
+ * garante a PERCEPÇÃO do aviso exigindo um "Entendi". Cadência: 1x/dia por TIPO de
+ * aviso (localStorage por data); urgente (último dia / dunning) reaparece por sessão
+ * (sessionStorage). Montado só no app/gestão — nunca no portal.
  */
-export default function TrialModal({ diasRestantes, temAssinaturaTeste, manageHref }: TrialModalProps) {
+export default function AvisoCobrancaModal({ aviso, manageHref }: AvisoCobrancaModalProps) {
   const [open, setOpen] = useState(false);
-  const urgente = diasRestantes <= 1;
+  const urgente = aviso.urgente;
+  // Chave por tipo: dispensar o aviso de teste não suprime o de pagamento falhou.
+  const storageKey = `formattio:aviso-cobranca:${aviso.tipo}`;
 
   // Decide a exibição no cliente (evita mismatch de hidratação com storage).
   useEffect(() => {
     try {
       if (urgente) {
-        if (sessionStorage.getItem(STORAGE_KEY) === "1") return;
-      } else if (localStorage.getItem(STORAGE_KEY) === hojeISO()) {
+        if (sessionStorage.getItem(storageKey) === "1") return;
+      } else if (localStorage.getItem(storageKey) === hojeISO()) {
         return;
       }
     } catch {
       // Sem storage disponível: mostra uma vez, sem persistir.
     }
     setOpen(true);
-  }, [urgente]);
+  }, [urgente, storageKey]);
 
   function handleOpenChange(next: boolean) {
     setOpen(next);
     if (next) return;
     try {
-      if (urgente) sessionStorage.setItem(STORAGE_KEY, "1");
-      else localStorage.setItem(STORAGE_KEY, hojeISO());
+      if (urgente) sessionStorage.setItem(storageKey, "1");
+      else localStorage.setItem(storageKey, hojeISO());
     } catch {
       // storage indisponível — tudo bem, reaparece na próxima navegação.
     }
   }
-
-  const diaLabel = `${diasRestantes} dia${diasRestantes !== 1 ? "s" : ""}`;
-  const mensagem = temAssinaturaTeste
-    ? `Seu período de teste termina em ${diaLabel}. Depois, o plano Básico (R$ ${TRIAL_PLANO_BASICO_PRECO}/mês) será cobrado automaticamente no cartão cadastrado.`
-    : `Seu período de teste termina em ${diaLabel}. Assine um plano para manter o acesso da sua comunidade.`;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -89,20 +82,20 @@ export default function TrialModal({ diasRestantes, temAssinaturaTeste, manageHr
               <Clock className="size-5" aria-hidden />
             )}
           </div>
-          <DialogTitle>Seu período de teste está terminando</DialogTitle>
-          <DialogDescription>{mensagem}</DialogDescription>
+          <DialogTitle>{aviso.titulo}</DialogTitle>
+          <DialogDescription>{aviso.mensagemModal}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => handleOpenChange(false)}>
             Entendi
           </Button>
-          {manageHref && (
+          {aviso.ctaLabel && manageHref && (
             <Link
               href={manageHref}
               className={cn(buttonVariants({ variant: "default" }))}
               onClick={() => handleOpenChange(false)}
             >
-              Gerenciar assinatura
+              {aviso.ctaLabel}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           )}

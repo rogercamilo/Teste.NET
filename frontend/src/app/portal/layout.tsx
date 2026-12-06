@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { getPortalSession } from "@/lib/portal-auth";
 import { getPublicBranding } from "@/lib/public-branding";
 import { getThemeInlineCss } from "@/lib/themes";
-import { getTrialInfo } from "@/lib/trial";
-import TrialBanner from "@/components/TrialBanner";
+import { getAvisoCobranca } from "@/lib/aviso-cobranca";
+import AvisoCobrancaBanner from "@/components/cobranca/AvisoCobrancaBanner";
 
 // Manifest por porta: no iPhone, "Adicionar à Tela de Início" salva o `start_url`
 // do manifest da página atual. O manifest global (`/site.webmanifest`) aponta
@@ -26,14 +26,13 @@ export default async function PortalLayout({ children }: { children: React.React
   const session = await getPortalSession();
   const branding = await getPublicBranding(session?.organizacaoId);
   const themeCss = getThemeInlineCss(branding.temaCor);
-  // Formando/vocacionado não gerencia plano — aviso apenas informativo (sem CTA).
-  const trial = session?.organizacaoId ? await getTrialInfo(session.organizacaoId) : null;
+  // Formando/vocacionado não gerencia plano — canal "portal" só traz o aviso de
+  // fim de teste, e o banner fica sem CTA (sem link de gestão).
+  const aviso = session?.organizacaoId ? await getAvisoCobranca(session.organizacaoId, "portal") : null;
   return (
     <>
       {themeCss && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
-      {trial?.exibirAviso && (
-        <TrialBanner diasRestantes={trial.diasRestantes} temAssinaturaTeste={trial.temAssinaturaTeste} />
-      )}
+      {aviso && <AvisoCobrancaBanner aviso={aviso} />}
       {children}
     </>
   );
