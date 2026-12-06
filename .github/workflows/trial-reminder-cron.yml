@@ -1,0 +1,31 @@
+name: Trial reminders
+
+# Avisa por e-mail as orgs em teste (10 dias com cartão) que estão a <=5 dias do fim.
+# A lógica (janela, cooldown ~1x/dia por org via auditLog, cortesia excluída) fica no
+# endpoint. Precisa do secret CRON_SECRET no repositório (mesmo valor da variável no Railway).
+on:
+  schedule:
+    - cron: "0 9 * * *" # diariamente, 09:00 UTC (~06:00 BRT)
+  workflow_dispatch: {}
+
+# Só faz um curl externo — não precisa de acesso ao repositório.
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping endpoint de lembretes de teste
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          # Diagnóstico sem vazar o segredo: imprime só o comprimento (0 = secret ausente/nome errado).
+          echo "CRON_SECRET recebido pelo workflow: ${#CRON_SECRET} caracteres"
+          # --max-time folgado: o endpoint envia e-mails sequencialmente por org;
+          # evita falso-vermelho em muitas orgs (o cooldown por auditLog cobre reexecução).
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 180 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "https://www.formattio.com.br/api/cron/trial-reminder")
+          echo "Resposta do endpoint: HTTP $code"
+          test "$code" = "200"
