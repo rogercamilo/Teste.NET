@@ -82,6 +82,44 @@ function parseUsuariosContratados(plano: PaidPlan, raw: string | undefined): num
   return Number.isInteger(n) && n > 0 ? n : null;
 }
 
+// Reconcilia o estado da org a partir da assinatura do Stripe (created/updated).
+// Mapeia: active→ATIVO, trialing→TRIAL (guarda trial_end), demais→SUSPENSO. No fim
+// do teste o Stripe cobra e envia status "active", convertendo em Básico pago.
+async function handleSubscriptionChange(sub: Stripe.Subscription) {
+  const org = await prisma.organizacao.findFirst({
+    where: { stripeCustomerId: sub.customer as string },
+    select: { id: true },
+  });
+  if (!org) return;
+
+  const priceId = sub.items.data[0]?.price.id;
+  // Planos com price_data dinâmico (PERSONALIZADO) não têm priceId no mapa —
+  // usamos o metadata da subscription como fallback.
+  const plano =
+    (priceId ? resolvePlan(priceId) : null) ??
+    ((sub.metadata?.plano as PaidPlan | undefined) || null);
+
+  const ativo = sub.status === "active";
+  const trialing = sub.status === "trialing";
+  const novoStatus = ativo ? ("ATIVO" as const) : trialing ? ("TRIAL" as const) : ("SUSPENSO" as const);
+
+  await prisma.organizacao.update({
+    where: { id: org.id },
+    data: {
+      status: novoStatus,
+      ...(plano
+        ? { planoAssinatura: plano, usuariosContratados: parseUsuariosContratados(plano, sub.metadata?.usuarios) }
+        : {}),
+      // trialExpiresAt acompanha o ciclo: definido no teste, limpo quando vira pago.
+      ...(trialing && sub.trial_end
+        ? { trialExpiresAt: new Date(sub.trial_end * 1000) }
+        : ativo
+        ? { trialExpiresAt: null }
+        : {}),
+    },
+  });
+}
+
 async function handleEvent(event: Stripe.Event) {
   switch (event.type) {
     case "checkout.session.completed": {
@@ -94,47 +132,26 @@ async function handleEvent(event: Stripe.Event) {
       // Capacidade contratada só vale para PERSONALIZADO self-service; nos demais
       // planos o teto vem de lib/plan-limits, então zeramos para não ficar stale.
       const usuariosContratados = parseUsuariosContratados(plano, session.metadata?.usuarios);
+      // Teste (metadata.trial) nasce como TRIAL; trialExpiresAt chega no evento de
+      // subscription (trial_end). Compra normal nasce ATIVO.
+      const emTrial = session.metadata?.trial === "true";
 
       await prisma.organizacao.update({
         where: { id: organizacaoId },
         data: {
           planoAssinatura: plano,
-          status: "ATIVO",
+          status: emTrial ? "TRIAL" : "ATIVO",
           stripeSubscriptionId: session.subscription as string,
           usuariosContratados,
         },
       });
-      logAction("stripe_checkout_concluido", "system", undefined, { plano }, organizacaoId);
+      logAction("stripe_checkout_concluido", "system", undefined, { plano, trial: emTrial }, organizacaoId);
       break;
     }
 
+    case "customer.subscription.created":
     case "customer.subscription.updated": {
-      const sub = event.data.object as Stripe.Subscription;
-      const org = await prisma.organizacao.findFirst({
-        where: { stripeCustomerId: sub.customer as string },
-        select: { id: true },
-      });
-      if (!org) break;
-
-      const priceId = sub.items.data[0]?.price.id;
-      // Planos com price_data dinâmico (PERSONALIZADO) não têm priceId no mapa —
-      // usamos o metadata da subscription como fallback.
-      const plano =
-        (priceId ? resolvePlan(priceId) : null) ??
-        ((sub.metadata?.plano as PaidPlan | undefined) || null);
-
-      // "trialing" é um estado válido/ativo (checkout envia trial_end), não suspensão.
-      const ativo = sub.status === "active" || sub.status === "trialing";
-      const usuariosContratados = plano
-        ? parseUsuariosContratados(plano, sub.metadata?.usuarios)
-        : undefined;
-      await prisma.organizacao.update({
-        where: { id: org.id },
-        data: {
-          status: ativo ? "ATIVO" : "SUSPENSO",
-          ...(plano ? { planoAssinatura: plano, usuariosContratados } : {}),
-        },
-      });
+      await handleSubscriptionChange(event.data.object as Stripe.Subscription);
       break;
     }
 

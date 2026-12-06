@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { stripe, STRIPE_PRICES, isStripeEnabled, type StripePaidPlan, type StripePeriodicidade } from "@/lib/stripe";
 import { logAction, logError, getClientIp } from "@/lib/audit-log";
 import { SessionUser as SU } from "@/lib/auth-helpers";
+import { TRIAL_DIAS } from "@/lib/trial";
 
 const VALID_PLANS: StripePaidPlan[] = ["BASICO", "INTERMEDIARIO", "AVANCADO"];
 const VALID_PERIODICIDADES: StripePeriodicidade[] = ["mensal", "anual"];
@@ -26,17 +27,23 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Corpo da requisição inválido" }, { status: 400 });
   }
   const { plano, periodicidade = "mensal", context } = parsed;
-  if (!plano || !VALID_PLANS.includes(plano as StripePaidPlan)) {
+
+  // Período de teste: sempre Básico Mensal com 10 dias grátis e cartão coletado.
+  const isTrial = context === "trial";
+  const planoEfetivo = isTrial ? "BASICO" : plano;
+  const periodicidadeEfetiva: StripePeriodicidade = isTrial ? "mensal" : (periodicidade as StripePeriodicidade);
+
+  if (!planoEfetivo || !VALID_PLANS.includes(planoEfetivo as StripePaidPlan)) {
     return NextResponse.json({ error: "Plano inválido" }, { status: 400 });
   }
-  if (!VALID_PERIODICIDADES.includes(periodicidade as StripePeriodicidade)) {
+  if (!VALID_PERIODICIDADES.includes(periodicidadeEfetiva)) {
     return NextResponse.json({ error: "Periodicidade inválida" }, { status: 400 });
   }
 
-  const priceKey = periodicidade === "anual" ? (`${plano}_ANUAL` as keyof typeof STRIPE_PRICES) : (plano as StripePaidPlan);
+  const priceKey = periodicidadeEfetiva === "anual" ? (`${planoEfetivo}_ANUAL` as keyof typeof STRIPE_PRICES) : (planoEfetivo as StripePaidPlan);
   const priceId = STRIPE_PRICES[priceKey];
   if (!priceId) {
-    return NextResponse.json({ error: `Preço para ${plano} (${periodicidade}) não configurado` }, { status: 503 });
+    return NextResponse.json({ error: `Preço para ${planoEfetivo} (${periodicidadeEfetiva}) não configurado` }, { status: 503 });
   }
 
   const org = await prisma.organizacao.findUnique({
@@ -83,25 +90,30 @@ export async function POST(req: NextRequest) {
     // Trial só é honrado quando vem de Configurações — no onboarding o usuário está optando por pagar agora
     const twoDaysFromNow = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
     const trialEnd =
-      context !== "onboarding" &&
+      !isTrial && context !== "onboarding" &&
       org.status === "TRIAL" && org.trialExpiresAt && org.trialExpiresAt > twoDaysFromNow
         ? Math.floor(org.trialExpiresAt.getTime() / 1000)
         : undefined;
+
+    // O teste e o onboarding voltam para o wizard; os demais, para Configurações.
+    const fromOnboarding = isTrial || context === "onboarding";
 
     const checkoutSession = await stripe!.checkout.sessions.create({
       customer: customerId,
       mode: "subscription",
       line_items: [{ price: priceId, quantity: 1 }],
       allow_promotion_codes: true,
-      metadata: { organizacaoId: org.id, plano },
+      // Garante a coleta de cartão no teste (padrão do Stripe p/ trials, explícito aqui).
+      ...(isTrial ? { payment_method_collection: "always" as const } : {}),
+      metadata: { organizacaoId: org.id, plano: planoEfetivo, ...(isTrial ? { trial: "true" } : {}) },
       subscription_data: {
-        metadata: { organizacaoId: org.id },
-        ...(trialEnd ? { trial_end: trialEnd } : {}),
+        metadata: { organizacaoId: org.id, ...(isTrial ? { trial: "true" } : {}) },
+        ...(isTrial ? { trial_period_days: TRIAL_DIAS } : trialEnd ? { trial_end: trialEnd } : {}),
       },
-      success_url: context === "onboarding"
+      success_url: fromOnboarding
         ? `${appUrl}/onboarding?checkout=success`
         : `${appUrl}/configuracoes?tab=plano&checkout=success`,
-      cancel_url: context === "onboarding"
+      cancel_url: fromOnboarding
         ? `${appUrl}/onboarding?checkout=cancelled`
         : `${appUrl}/configuracoes?tab=plano&checkout=cancelled`,
     });
@@ -110,7 +122,7 @@ export async function POST(req: NextRequest) {
       "stripe_checkout_iniciado",
       user.id ?? "unknown",
       getClientIp(req),
-      { plano, periodicidade, checkoutSessionId: checkoutSession.id },
+      { plano: planoEfetivo, periodicidade: periodicidadeEfetiva, trial: isTrial, checkoutSessionId: checkoutSession.id },
       user.organizacaoId
     );
 

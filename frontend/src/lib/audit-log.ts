@@ -173,6 +173,7 @@ export type AuditAction =
   | "lgpd_incident_notification_sent"
   | "plan_limit_email_enviado"
   | "trial_reminder_sent"
+  | "trial_reminder_email"
   | "agendamento_reminders_sent"
   | "formandos_risco_alertados"
   | "compromisso_created"

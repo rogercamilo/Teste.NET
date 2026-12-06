@@ -12,6 +12,8 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import PrimeiroAcessoModal from "@/components/PrimeiroAcessoModal";
 import CookiePreferencesLink from "@/components/CookiePreferencesLink";
 import QuotaWarningBanner from "@/components/QuotaWarningBanner";
+import TrialBanner from "@/components/TrialBanner";
+import { getTrialInfo } from "@/lib/trial";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // Contexto único e deduplicado por request: sessão + branding do tenant +
@@ -67,6 +69,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const primeiroAcesso = sessionUser.primeiroAcesso ?? false;
 
+  // Aviso de fim do período de teste — só o administrador vê o CTA de gestão.
+  const trial = sessionUser.organizacaoId ? await getTrialInfo(sessionUser.organizacaoId) : null;
+
   const themeCss = getThemeInlineCss(orgBranding.temaCor);
 
   return (
@@ -83,6 +88,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             container. */}
         <SidebarInset className="min-w-0">
           <AppTopbar role={user.role} grupoFormacaoId={user.grupoFormacaoId} />
+          {trial?.exibirAviso && (
+            <TrialBanner
+              diasRestantes={trial.diasRestantes}
+              temAssinaturaTeste={trial.temAssinaturaTeste}
+              manageHref={user.role === "administrador" ? "/configuracoes?tab=plano" : undefined}
+            />
+          )}
           <QuotaWarningBanner role={user.role} />
           <main className="flex-1 overflow-auto p-4 md:p-6">
             <PageTransition>{children}</PageTransition>

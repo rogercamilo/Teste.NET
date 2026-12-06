@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getPortalSession } from "@/lib/portal-auth";
 import { getPublicBranding } from "@/lib/public-branding";
 import { getThemeInlineCss } from "@/lib/themes";
+import { getTrialInfo } from "@/lib/trial";
+import TrialBanner from "@/components/TrialBanner";
 
 // Manifest por porta: no iPhone, "Adicionar à Tela de Início" salva o `start_url`
 // do manifest da página atual. O manifest global (`/site.webmanifest`) aponta
@@ -24,9 +26,14 @@ export default async function PortalLayout({ children }: { children: React.React
   const session = await getPortalSession();
   const branding = await getPublicBranding(session?.organizacaoId);
   const themeCss = getThemeInlineCss(branding.temaCor);
+  // Formando/vocacionado não gerencia plano — aviso apenas informativo (sem CTA).
+  const trial = session?.organizacaoId ? await getTrialInfo(session.organizacaoId) : null;
   return (
     <>
       {themeCss && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
+      {trial?.exibirAviso && (
+        <TrialBanner diasRestantes={trial.diasRestantes} temAssinaturaTeste={trial.temAssinaturaTeste} />
+      )}
       {children}
     </>
   );

@@ -34,8 +34,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const trialExpiresAt = new Date();
-    trialExpiresAt.setDate(trialExpiresAt.getDate() + 14);
+    // O período de teste agora começa só no checkout com cartão (Básico Mensal +
+    // 10 dias grátis), definido pelo Stripe via webhook. Portanto a org nasce sem
+    // janela de teste: trialExpiresAt fica null até o usuário escolher um caminho
+    // no onboarding (contratar agora ou iniciar o teste com cartão).
 
     // Hash computado antes da transação para não bloquear a conexão com operação CPU-intensiva
     const passwordHash = await hashPassword(senha);
@@ -52,7 +54,6 @@ export async function POST(request: Request) {
           nome: orgNome.trim(),
           status: "TRIAL",
           planoAssinatura: "GRATUITO",
-          trialExpiresAt,
           privacyVersion: PRIVACY_VERSION,
         },
       });

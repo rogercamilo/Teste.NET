@@ -202,6 +202,27 @@ export default function OnboardingWizard({ org, initialStep = 1 }: { org: OrgDat
     }
   }
 
+  async function handleTrialCheckout() {
+    setError(null);
+    setLoading(true);
+    sessionStorage.setItem("onboarding_plano", "BASICO");
+    try {
+      const res = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plano: "BASICO", periodicidade: "mensal", context: "trial" }),
+      });
+      const data = await res.json() as { url?: string; error?: string };
+      if (!res.ok) throw new Error(data.error ?? "Erro ao iniciar o período de teste");
+      window.location.href = data.url!;
+    } catch (err) {
+      sessionStorage.removeItem("onboarding_plano");
+      setError(err instanceof Error ? err.message : "Erro ao iniciar o período de teste");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function saveStep4() {
     const res = await fetch("/api/organizacao", {
       method: "PUT",
@@ -656,13 +677,17 @@ export default function OnboardingWizard({ org, initialStep = 1 }: { org: OrgDat
                     </>
                   )}
                 </Button>
-                <div className="flex items-center justify-between">
+                <Button variant="outline" onClick={handleTrialCheckout} disabled={loading} className="w-full gap-2">
+                  Testar grátis por 10 dias
+                </Button>
+                <p className="text-[11px] text-muted-foreground text-center leading-snug px-2">
+                  No período de teste você usa a plataforma com os limites do plano Básico.
+                  É necessário cadastrar um cartão; após 10 dias, a assinatura do Básico
+                  (R$ 97/mês) é cobrada automaticamente. Cancele quando quiser antes do fim do teste.
+                </p>
+                <div className="flex items-center justify-start">
                   <Button variant="ghost" onClick={() => { setError(null); setStep(2); }} disabled={loading}>
                     Voltar
-                  </Button>
-                  <Button variant="ghost" onClick={handleNext} disabled={loading} className="gap-1 text-muted-foreground hover:text-foreground">
-                    Quero o período de experiência
-                    <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
