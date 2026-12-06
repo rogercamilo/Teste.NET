@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { sendTrialExpiringEmail } from "@/lib/email";
 import { logAction } from "@/lib/audit-log";
-import { TRIAL_AVISO_DIAS } from "@/lib/trial";
+import { TRIAL_EMAIL_AVISO_DIAS } from "@/lib/trial";
 
 // Reenvio no máximo ~1x/dia por org, mesmo que o cron rode com frequência maior.
 const COOLDOWN_MS = 20 * 60 * 60 * 1000;
@@ -14,13 +14,13 @@ export interface TrialReminderResult {
 
 /**
  * Envia o e-mail de "seu teste expira em X dias" aos administradores/formadores
- * gerais das orgs em teste que terminam dentro de TRIAL_AVISO_DIAS. Idempotente
+ * gerais das orgs em teste que terminam dentro de TRIAL_EMAIL_AVISO_DIAS. Idempotente
  * no dia via cooldown por org (auditLog `trial_reminder_email`). Usado pelo cron
  * diário e pelo disparo manual do super-admin.
  */
 export async function enviarLembretesTrial(): Promise<TrialReminderResult> {
   const agora = new Date();
-  const limite = new Date(agora.getTime() + TRIAL_AVISO_DIAS * 86_400_000);
+  const limite = new Date(agora.getTime() + TRIAL_EMAIL_AVISO_DIAS * 86_400_000);
   const cooldownDate = new Date(agora.getTime() - COOLDOWN_MS);
 
   const orgsExpirando = await prisma.organizacao.findMany({

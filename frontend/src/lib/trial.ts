@@ -2,8 +2,14 @@ import { prisma } from "@/lib/prisma";
 
 /** Duração do período de teste, em dias. */
 export const TRIAL_DIAS = 10;
-/** A partir de quantos dias restantes o aviso de fim de teste é exibido. */
+/** A partir de quantos dias restantes o aviso NA TELA (banner + modal) é exibido. */
 export const TRIAL_AVISO_DIAS = 5;
+/**
+ * A partir de quantos dias restantes o aviso POR E-MAIL é disparado. Menor que a
+ * janela da tela (5) de propósito: o cliente vê o aviso na tela com antecedência
+ * e só nos últimos dias passa a receber e-mail — reduzindo o incômodo por e-mail.
+ */
+export const TRIAL_EMAIL_AVISO_DIAS = 3;
 /** Preço mensal do Básico exibido no aviso de cobrança automática (R$). */
 export const TRIAL_PLANO_BASICO_PRECO = 97;
 
