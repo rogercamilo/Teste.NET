@@ -675,6 +675,51 @@ export async function sendTrialExpiringEmail({
   );
 }
 
+// Nudge de ativação: a organização se cadastrou mas ainda não iniciou o teste
+// (sem cartão/assinatura). Convida a ativar o período gratuito de 10 dias.
+export async function sendAtivacaoNudgeEmail({
+  organizacaoId,
+  email,
+  nome,
+  orgNome,
+}: {
+  organizacaoId: string;
+  email: string;
+  nome: string;
+  orgNome: string;
+}): Promise<{ sent: boolean; error?: string }> {
+  const safeOrg = escapeHtml(orgNome);
+  const ativarUrl = `${APP_URL}/login`;
+
+  const conteudo = [
+    banner("info", "Falta pouco para ativar sua conta"),
+    paragraph(`Olá, <strong>${escapeHtml(nome)}</strong>!`),
+    paragraph(
+      `Você criou a conta da organização <strong>${safeOrg}</strong> na Formattio, mas ainda não ativou o seu período de teste.`
+    ),
+    paragraph(
+      "Ative agora e ganhe <strong>10 dias gratuitos</strong> para organizar toda a jornada formativa da sua comunidade. É rápido e você pode cancelar quando quiser."
+    ),
+    button("Ativar meu teste gratuito", ativarUrl),
+    linkFallback(ativarUrl),
+  ].join("");
+  const html = renderEmail({
+    titulo: "Falta pouco para ativar sua conta na Formattio",
+    preheader: "Ative seu período gratuito de 10 dias e comece a usar.",
+    eyebrow: "Comece agora",
+    conteudo,
+    logoUrl: LOGO_URL,
+    notaRodape: `Você recebeu este e-mail por ser administrador(a) da organização ${safeOrg}.`,
+  });
+  return send(
+    organizacaoId,
+    email,
+    "Falta pouco para ativar sua conta — Formattio",
+    html,
+    { stream: "marketing", brandAsOrg: false, replyTo: "contato@formattio.com.br" }
+  );
+}
+
 export async function sendLimitAlertEmail({
   organizacaoId,
   email,

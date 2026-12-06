@@ -174,6 +174,8 @@ export type AuditAction =
   | "plan_limit_email_enviado"
   | "trial_reminder_sent"
   | "trial_reminder_email"
+  | "ativacao_nudge_sent"
+  | "ativacao_nudge_email"
   | "agendamento_reminders_sent"
   | "formandos_risco_alertados"
   | "compromisso_created"

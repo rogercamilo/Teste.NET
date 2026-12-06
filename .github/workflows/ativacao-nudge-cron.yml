@@ -1,0 +1,30 @@
+name: Ativacao nudge
+
+# Convida por e-mail as organizacoes que se cadastraram mas nao iniciaram o teste
+# (sem assinatura/cartao). A logica (janela de maturacao, envio unico por org via
+# auditLog) fica no endpoint. Precisa do secret CRON_SECRET no repositorio (mesmo
+# valor da variavel no Railway).
+on:
+  schedule:
+    - cron: "0 10 * * *" # diariamente, 10:00 UTC (~07:00 BRT)
+  workflow_dispatch: {}
+
+# Só faz um curl externo — não precisa de acesso ao repositório.
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping endpoint de nudge de ativacao
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          # Diagnóstico sem vazar o segredo: imprime só o comprimento (0 = secret ausente/nome errado).
+          echo "CRON_SECRET recebido pelo workflow: ${#CRON_SECRET} caracteres"
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 180 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "https://www.formattio.com.br/api/cron/ativacao-nudge")
+          echo "Resposta do endpoint: HTTP $code"
+          test "$code" = "200"
