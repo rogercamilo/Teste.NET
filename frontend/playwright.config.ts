@@ -1,4 +1,8 @@
-import { defineConfig } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
+
+// Regex da auditoria mobile — roda SÓ nos projetos mobile; os projetos
+// funcionais (desktop) a ignoram, e vice-versa.
+const MOBILE_AUDIT = /mobile-audit\.spec\.ts/;
 
 // E2E roda contra o servidor de desenvolvimento (npm run dev). Em produção o
 // NextAuth usa cookies "secure", que não trafegam sobre http://localhost — por
@@ -34,6 +38,23 @@ export default defineConfig({
       // browserName explícito garante o chromium empacotado pelo Playwright
       // (não depende do Google Chrome instalado na máquina).
       use: { browserName: "chromium", viewport: { width: 1280, height: 900 } },
+      // Os projetos funcionais (desktop) não rodam a auditoria mobile.
+      testIgnore: MOBILE_AUDIT,
+    },
+    // Auditoria mobile — emulação de dispositivo (viewport/touch/UA) sobre o
+    // chromium. NÃO usa WebKit de propósito: o engine Safari real exigiria
+    // `playwright install webkit` no CI (mais libs de sistema + flake de apt no
+    // gate de deploy). Para layout/overflow/alvo-de-toque/axe, a emulação mobile
+    // no chromium cobre o essencial; cobertura WebKit fica como passo futuro.
+    {
+      name: "mobile-iphone",
+      use: { ...devices["iPhone 13"], browserName: "chromium", defaultBrowserType: "chromium" },
+      testMatch: MOBILE_AUDIT,
+    },
+    {
+      name: "mobile-android",
+      use: { ...devices["Pixel 7"], browserName: "chromium", defaultBrowserType: "chromium" },
+      testMatch: MOBILE_AUDIT,
     },
   ],
   webServer: {
