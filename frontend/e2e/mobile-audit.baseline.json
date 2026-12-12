@@ -84,7 +84,7 @@
     "tap": [
       "span:\"Grupo de Formaçãos\"",
       "a:\"Nova Grupo de Formação\"",
-      "input:\"(sem nome)\"",
+      "input:\"Buscar grupo de formação\"",
       "a:\"Criar grupo de formação\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
@@ -99,14 +99,13 @@
     "tap": [
       "span:\"Formandos\"",
       "button:\"Novo Formando\"",
-      "input:\"(sem nome)\"",
+      "input:\"Buscar por nome ou e-mail\"",
       "button:\"Filtrar por etapa formativa\"",
       "button:\"Filtrar por acesso ao portal\"",
       "button:\"Visualizar em cartões\"",
       "button:\"Visualizar em lista\"",
       "button:\"MA\"",
       "a:\"Mobile Audit Formando 01\"",
-      "button:\"Ações\"",
       "a:\"Mobile Audit Formando 02\"",
       "a:\"Mobile Audit Formando 03\"",
       "a:\"Mobile Audit Formando 04\"",
@@ -124,7 +123,7 @@
     "tap": [
       "span:\"Auditoria Documental\"",
       "button:\"Atualizar\"",
-      "input:\"(sem nome)\"",
+      "input:\"Buscar por nome ou formando\"",
       "button:\"Filtrar por tipo de documento\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
@@ -138,7 +137,7 @@
     "tap": [
       "span:\"Jornada Vocacional\"",
       "button:\"Atualizar\"",
-      "input:\"(sem nome)\"",
+      "input:\"Buscar por formando ou tipo de processo\"",
       "button:\"Filtrar por tipo de processo\"",
       "button:\"Filtrar por status\"",
       "a:\"Ir para formandos\"",
@@ -224,7 +223,7 @@
     "tap": [
       "span:\"Planos Formativos\"",
       "button:\"Novo Plano\"",
-      "input:\"(sem nome)\"",
+      "input:\"Buscar plano\"",
       "button:\"Criar plano\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
@@ -251,7 +250,7 @@
     "tap": [
       "span:\"Formações\"",
       "button:\"Nova Formação\"",
-      "input:\"(sem nome)\"",
+      "input:\"Buscar por tema\"",
       "button:\"Filtrar por etapa formativa\"",
       "button:\"Filtrar por grade formativa\"",
       "button:\"Cartões\"",
@@ -341,7 +340,7 @@
     "tap": [
       "span:\"Grupo de Formaçãos\"",
       "a:\"Nova Grupo de Formação\"",
-      "input:\"(sem nome)\"",
+      "input:\"Buscar grupo de formação\"",
       "a:\"Criar grupo de formação\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
@@ -356,14 +355,13 @@
     "tap": [
       "span:\"Formandos\"",
       "button:\"Novo Formando\"",
-      "input:\"(sem nome)\"",
+      "input:\"Buscar por nome ou e-mail\"",
       "button:\"Filtrar por etapa formativa\"",
       "button:\"Filtrar por acesso ao portal\"",
       "button:\"Visualizar em cartões\"",
       "button:\"Visualizar em lista\"",
       "button:\"MA\"",
       "a:\"Mobile Audit Formando 01\"",
-      "button:\"Ações\"",
       "a:\"Mobile Audit Formando 02\"",
       "a:\"Mobile Audit Formando 03\"",
       "a:\"Mobile Audit Formando 04\"",
@@ -381,7 +379,7 @@
     "tap": [
       "span:\"Auditoria Documental\"",
       "button:\"Atualizar\"",
-      "input:\"(sem nome)\"",
+      "input:\"Buscar por nome ou formando\"",
       "button:\"Filtrar por tipo de documento\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
@@ -395,7 +393,7 @@
     "tap": [
       "span:\"Jornada Vocacional\"",
       "button:\"Atualizar\"",
-      "input:\"(sem nome)\"",
+      "input:\"Buscar por formando ou tipo de processo\"",
       "button:\"Filtrar por tipo de processo\"",
       "button:\"Filtrar por status\"",
       "a:\"Ir para formandos\"",
@@ -481,7 +479,7 @@
     "tap": [
       "span:\"Planos Formativos\"",
       "button:\"Novo Plano\"",
-      "input:\"(sem nome)\"",
+      "input:\"Buscar plano\"",
       "button:\"Criar plano\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
@@ -508,7 +506,7 @@
     "tap": [
       "span:\"Formações\"",
       "button:\"Nova Formação\"",
-      "input:\"(sem nome)\"",
+      "input:\"Buscar por tema\"",
       "button:\"Filtrar por etapa formativa\"",
       "button:\"Filtrar por grade formativa\"",
       "button:\"Cartões\"",

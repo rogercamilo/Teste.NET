@@ -116,6 +116,10 @@ async function smallTapTargets(page: Page): Promise<string[]> {
       if (r.width === 0 || r.height === 0) continue; // invisível
       const style = getComputedStyle(el);
       if (style.visibility === "hidden" || style.display === "none") continue;
+      // Padrão "visually hidden" (sr-only / inputs internos do base-ui Select):
+      // clipados por clip-path ou totalmente transparentes — não são alvos reais.
+      const clip = style.clipPath || (style as unknown as { webkitClipPath?: string }).webkitClipPath;
+      if ((clip && clip !== "none") || style.opacity === "0") continue;
       if (r.width >= MIN && r.height >= MIN) continue;
       const nome =
         el.getAttribute("aria-label") ||

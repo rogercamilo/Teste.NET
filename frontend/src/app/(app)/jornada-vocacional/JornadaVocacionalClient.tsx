@@ -121,6 +121,7 @@ export default function JornadaVocacionalClient({ initialProcessos, userRole, te
         <div className="relative flex-1 min-w-52">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
+            aria-label={`Buscar por ${termoFormando.toLowerCase()} ou tipo de processo`}
             placeholder={`Buscar por ${termoFormando.toLowerCase()} ou tipo de processo...`}
             className="pl-9"
             value={search}
