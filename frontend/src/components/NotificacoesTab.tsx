@@ -441,22 +441,46 @@ export default function NotificacoesTab({ isGestao = false, userRole, userGrupoF
   // FC com grupo pode enviar push para o próprio grupo
   const canSendPush = isGestao || (isFC && !!userGrupoFormacaoId);
 
-  return (
-    <div className="space-y-4">
-      <MeuDispositivoCard />
-      {isGestao && (
-        <>
+  // Gestão: layout em duas colunas aproveitando a largura.
+  // Topo: panorama + este dispositivo (ambos compactos);
+  // base: enviar (formulário) + como ativar (passos), ambos altos.
+  if (isGestao) {
+    return (
+      <div className="space-y-6">
+        <div className="grid gap-6 sm:grid-cols-2 sm:items-start">
           <VisaoGeralCard count={count} loading={loading} />
+          <MeuDispositivoCard />
+        </div>
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+          <EnviarNotificacaoCard
+            onSent={refresh}
+            isGestao={isGestao}
+            userGrupoFormacaoId={userGrupoFormacaoId}
+          />
           <InstrucoesCard />
-        </>
-      )}
-      {canSendPush && (
+        </div>
+      </div>
+    );
+  }
+
+  // FC com grupo: este dispositivo + envio para o próprio grupo, lado a lado.
+  if (canSendPush) {
+    return (
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <EnviarNotificacaoCard
           onSent={refresh}
           isGestao={isGestao}
           userGrupoFormacaoId={userGrupoFormacaoId}
         />
-      )}
+        <MeuDispositivoCard />
+      </div>
+    );
+  }
+
+  // Demais perfis: apenas a ativação neste dispositivo.
+  return (
+    <div className="max-w-xl">
+      <MeuDispositivoCard />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useComunidade, useTermos, useEtapaLabels } from "@/lib/data-store";
@@ -26,7 +27,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ImageCropDialog } from "@/components/ui/image-crop-dialog";
-import { resolveImageSrc } from "@/lib/utils";
+import { cn, resolveImageSrc } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
@@ -279,7 +280,51 @@ export default function ConfiguracoesClient({
 
         {isAdmin && (
           <TabsContent value="plano" className="mt-4">
-            <div className="max-w-3xl space-y-6">
+            <div className="space-y-6">
+              {/* Hero — resumo do plano e da cobrança */}
+              <TabHero
+                icon={<TrendingUp />}
+                title="Plano e cobrança"
+                subtitle="Acompanhe seu plano, o uso de recursos e as faturas."
+                tiles={[
+                  { label: "Plano atual", value: initialBilling ? PLANO_LABELS[initialBilling.plano] : "—" },
+                  {
+                    label: "Status",
+                    value: !initialBilling ? (
+                      "—"
+                    ) : initialBilling.status === "ATIVO" ? (
+                      <span className="inline-flex items-center gap-1.5 text-emerald-700">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Ativo
+                      </span>
+                    ) : initialBilling.status === "TRIAL" ? (
+                      <span className="inline-flex items-center gap-1.5 text-amber-700">
+                        <Info className="h-3.5 w-3.5" />
+                        Em teste
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 text-red-700">
+                        <AlertTriangle className="h-3.5 w-3.5" />
+                        {STATUS_ASSINATURA_LABELS[initialBilling.status]}
+                      </span>
+                    ),
+                  },
+                  initialBilling?.amountCents != null
+                    ? {
+                        label: "Valor",
+                        value: (initialBilling.amountCents / 100).toLocaleString("pt-BR", {
+                          style: "currency",
+                          currency: initialBilling.currency ?? "BRL",
+                        }),
+                      }
+                    : initialBilling?.renewsAt
+                      ? { label: "Renova em", value: format(parseISO(initialBilling.renewsAt), "dd 'de' MMM yyyy", { locale: ptBR }) }
+                      : initialBilling?.trialExpiresAt
+                        ? { label: "Teste até", value: format(parseISO(initialBilling.trialExpiresAt), "dd 'de' MMM yyyy", { locale: ptBR }) }
+                        : { label: "Assinatura", value: initialBilling?.hasSubscription ? "Ativa" : "—" },
+                ]}
+              />
+
               {/* Uso atual */}
               <Card className="border-0 shadow-sm">
                 <CardHeader className="pb-3">
@@ -312,18 +357,104 @@ export default function ConfiguracoesClient({
         )}
 
         <TabsContent value="notificacoes" className="mt-4">
-          <NotificacoesTab isGestao={isGestao} userRole={userRole} userGrupoFormacaoId={userGrupoFormacaoId} />
+          <div className="space-y-6">
+            <TabHero
+              icon={<Bell />}
+              title="Notificações"
+              subtitle="Alertas instantâneos (push) nos dispositivos — sem instalar aplicativo. Ative neste aparelho e envie avisos à comunidade."
+            />
+            <NotificacoesTab isGestao={isGestao} userRole={userRole} userGrupoFormacaoId={userGrupoFormacaoId} />
+          </div>
         </TabsContent>
 
         {isGestao && (
           <TabsContent value="privacidade" className="mt-4">
-            <PrivacidadeTab userEmail={userEmail} isSuperAdmin={userRole === "super_admin"} />
+            <div className="space-y-6">
+              <TabHero
+                icon={<ShieldCheck />}
+                title="Privacidade e Dados"
+                subtitle="Exportação de dados, conformidade com a LGPD e exclusão de conta."
+              />
+              <PrivacidadeTab userEmail={userEmail} isSuperAdmin={userRole === "super_admin"} />
+            </div>
           </TabsContent>
         )}
       </Tabs>
     </div>
   );
 }
+
+/* ─── Hero de aba (padrão visual estabelecido na aba Perfil) ──────── */
+
+type HeroTile = { label: string; value: React.ReactNode };
+
+/**
+ * Cabeçalho-resumo no topo de cada aba de Configurações. Reproduz o hero da aba
+ * Perfil: caixa de ícone (ou logo) + título/subtítulo + tira de "tiles" de
+ * métrica à direita. Mantém o ritmo e a elevação consistentes entre as abas.
+ */
+function TabHero({
+  icon,
+  title,
+  subtitle,
+  badge,
+  tiles,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  subtitle?: string;
+  badge?: React.ReactNode;
+  tiles?: HeroTile[];
+}) {
+  const cols =
+    tiles && tiles.length >= 4
+      ? "sm:grid-cols-4"
+      : tiles && tiles.length === 3
+        ? "sm:grid-cols-3"
+        : "sm:grid-cols-2";
+  return (
+    <Card className="border-0 shadow-sm">
+      <CardContent className="p-6 sm:p-8">
+        <div className="flex items-center gap-5 min-w-0">
+          <div className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary/10 text-primary [&>svg]:h-8 [&>svg]:w-8">
+            {icon}
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-heading text-foreground line-clamp-2">{title}</h2>
+            {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+            {badge && <div className="mt-2">{badge}</div>}
+          </div>
+        </div>
+
+        {tiles && tiles.length > 0 && (
+          <div className={cn("mt-6 grid grid-cols-2 gap-3", cols)}>
+            {tiles.map((t) => (
+              <div key={t.label} className="rounded-lg border border-border/60 bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">{t.label}</p>
+                <div className="mt-1 text-sm font-medium text-foreground truncate">{t.value}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+const PLANO_LABELS: Record<BillingInfo["plano"], string> = {
+  GRATUITO: "Gratuito",
+  BASICO: "Básico",
+  INTERMEDIARIO: "Intermediário",
+  AVANCADO: "Avançado",
+  PERSONALIZADO: "Personalizado",
+};
+
+const STATUS_ASSINATURA_LABELS: Record<BillingInfo["status"], string> = {
+  TRIAL: "Em teste",
+  ATIVO: "Ativo",
+  SUSPENSO: "Suspenso",
+  CANCELADO: "Cancelado",
+};
 
 /* ─── TAB: PERFIL ───────────────────────────────────────────────── */
 
@@ -485,99 +616,88 @@ function PerfilTab({
   const perfilLabel = PERFIL_USUARIO_LABELS[userRole as PerfilUsuario] ?? formador;
 
   return (
-    <div className="max-w-lg space-y-4">
+    <div className="space-y-6">
+      {/* Hero — resumo do perfil + métricas da conta */}
       <Card className="border-0 shadow-sm">
-        <CardContent className="p-6">
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => setFotoDialogOpen(true)}
-              className="relative h-16 w-16 shrink-0 group/foto rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              title="Alterar foto"
-            >
-              <Avatar className="h-16 w-16">
-                {resolveImageSrc(usuario?.foto) && <AvatarImage src={resolveImageSrc(usuario?.foto)!} alt={userName} />}
-                <AvatarFallback className="bg-primary/10 text-primary text-xl font-bold">
-                  {getInitials(userName)}
-                </AvatarFallback>
-              </Avatar>
-              <span className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover/foto:opacity-100 transition-opacity">
-                <Camera className="h-5 w-5 text-white" />
-              </span>
-            </button>
-            <div className="flex-1 min-w-0">
-              <p className="text-lg font-semibold text-foreground truncate">{userName}</p>
-              <p className="text-sm text-muted-foreground truncate">{userEmail}</p>
-              <div className="flex items-center gap-2 mt-2">
-                <Badge className="bg-primary/10 text-primary border-primary/20 text-xs gap-1.5">
+        <CardContent className="p-6 sm:p-8">
+          <div className="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+            <div className="flex items-center gap-5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setFotoDialogOpen(true)}
+                className="relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 group/foto rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                title="Alterar foto"
+              >
+                <Avatar className="h-20 w-20 sm:h-24 sm:w-24">
+                  {resolveImageSrc(usuario?.foto) && <AvatarImage src={resolveImageSrc(usuario?.foto)!} alt={userName} />}
+                  <AvatarFallback className="bg-primary/10 text-primary text-2xl font-bold">
+                    {getInitials(userName)}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover/foto:opacity-100 transition-opacity">
+                  <Camera className="h-6 w-6 text-white" />
+                </span>
+              </button>
+              <div className="min-w-0">
+                <h2 className="text-heading text-foreground truncate">{userName}</h2>
+                <p className="text-sm text-muted-foreground truncate">{userEmail}</p>
+                <Badge className="mt-2 bg-primary/10 text-primary border-primary/20 text-xs gap-1.5">
                   <ShieldCheck className="h-3 w-3" />
                   {perfilLabel}
                 </Badge>
+              </div>
+            </div>
+
+            {/* Métricas da conta */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:min-w-[560px]">
+              <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">ID de usuário</p>
+                <p className="mt-1 text-sm font-mono font-medium text-foreground truncate">{userId}</p>
+              </div>
+              <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">Perfil de acesso</p>
+                <p className="mt-1 text-sm font-medium text-foreground truncate">{perfilLabel}</p>
+              </div>
+              <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">Status</p>
+                <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Ativo
+                </span>
+              </div>
+              <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">Membro desde</p>
+                <p className="mt-1 text-sm font-medium text-foreground truncate">
+                  {usuario?.criadoEm ? format(parseISO(usuario.criadoEm), "dd 'de' MMM yyyy", { locale: ptBR }) : "—"}
+                </p>
               </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <ImageCropDialog
-        open={fotoDialogOpen}
-        onOpenChange={setFotoDialogOpen}
-        title="Sua foto"
-        hasImage={!!usuario?.foto}
-        onSave={(key) => handleFotoChange(key)}
-        onRemove={() => handleFotoChange(null)}
-        uploadEndpoint="/api/imagens"
-      />
-
-      <Card className="border-0 shadow-sm">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold">Informações da conta</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 pb-4">
-          <div className="flex justify-between items-center py-2 border-b border-border/60">
-            <span className="text-sm text-muted-foreground">ID de usuário</span>
-            <span className="text-sm font-mono text-foreground">{userId}</span>
-          </div>
-          <div className="flex justify-between items-center py-2 border-b border-border/60">
-            <span className="text-sm text-muted-foreground">Perfil de acesso</span>
-            <span className="text-sm font-medium text-foreground">{perfilLabel}</span>
-          </div>
-          <div className="flex justify-between items-center py-2 border-b border-border/60">
-            <span className="text-sm text-muted-foreground">Status</span>
-            <Badge variant="outline" className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200">
-              Ativo
-            </Badge>
-          </div>
-          {usuario?.criadoEm && (
-            <div className="flex justify-between items-center py-2">
-              <span className="text-sm text-muted-foreground">Membro desde</span>
-              <span className="text-sm text-foreground">
-                {format(parseISO(usuario.criadoEm), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
-              </span>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      {/* Segurança — senha, e MFA logo abaixo */}
+      <div className="space-y-6">
 
       {/* Troca de senha */}
       <Card className="border-0 shadow-sm">
-        <CardHeader className="pb-3">
+        <CardHeader className="pb-4">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-muted-foreground" />
             Alterar senha
           </CardTitle>
         </CardHeader>
-        <CardContent className="pb-5">
-          <form onSubmit={handleChangePassword} className="grid gap-3">
+        <CardContent className="pb-6">
+          <form onSubmit={handleChangePassword} className="grid gap-5 lg:grid-cols-3 lg:items-start">
             <div className="grid gap-1.5">
-              <Label className="text-xs">Senha atual</Label>
+              <Label className="text-sm">Senha atual</Label>
               <div className="relative">
                 <Input
                   type={showCurrent ? "text" : "password"}
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Senha atual"
-                  className="h-9 text-sm pr-9"
+                  className="h-10 text-sm pr-10"
                 />
                 <button
                   type="button"
@@ -590,14 +710,14 @@ function PerfilTab({
               </div>
             </div>
             <div className="grid gap-1.5">
-              <Label className="text-xs">Nova senha</Label>
+              <Label className="text-sm">Nova senha</Label>
               <div className="relative">
                 <Input
                   type={showNew ? "text" : "password"}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Mínimo 6 caracteres"
-                  className="h-9 text-sm pr-9"
+                  className="h-10 text-sm pr-10"
                 />
                 <button
                   type="button"
@@ -610,14 +730,14 @@ function PerfilTab({
               </div>
             </div>
             <div className="grid gap-1.5">
-              <Label className="text-xs">Confirmar nova senha</Label>
+              <Label className="text-sm">Confirmar nova senha</Label>
               <div className="relative">
                 <Input
                   type={showConfirm ? "text" : "password"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Repita a nova senha"
-                  className="h-9 text-sm pr-9"
+                  className="h-10 text-sm pr-10"
                 />
                 <button
                   type="button"
@@ -631,11 +751,10 @@ function PerfilTab({
             </div>
             <Button
               type="submit"
-              size="sm"
               disabled={savingPassword}
-              className="gap-1.5 w-fit"
+              className="gap-1.5 w-fit lg:col-span-3"
             >
-              <KeyRound className="h-3.5 w-3.5" />
+              <KeyRound className="h-4 w-4" />
               {savingPassword ? "Salvando..." : "Alterar senha"}
             </Button>
           </form>
@@ -661,16 +780,47 @@ function PerfilTab({
               </Badge>
             )}
           </div>
-          <CardDescription className="text-xs">
-            Adicione uma camada extra de segurança com um código gerado pelo Google Authenticator, Authy ou app compatível.
+          <CardDescription className="text-sm leading-relaxed">
+            Além da senha, o acesso passa a exigir um código temporário gerado no seu celular
+            (Google Authenticator, Authy ou app compatível). Assim, mesmo que alguém descubra sua
+            senha, não entra na sua conta sem o seu telefone.
           </CardDescription>
         </CardHeader>
-        <CardContent className="pb-5">
+        <CardContent className="space-y-5 pb-6">
+          {/* Por que e para quem — explicação simples + vínculo legal */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
+              <p className="text-sm font-medium text-foreground">Por que ativar</p>
+              <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
+                O roubo de senha é a forma mais comum de invasão. O segundo fator bloqueia o acesso
+                indevido aos dados da sua comunidade (formandos, documentos e registros).
+              </p>
+            </div>
+            <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
+              <p className="text-sm font-medium text-foreground">Para quais perfis</p>
+              <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
+                Recomendado a todos. <strong className="text-foreground font-medium">Necessário</strong>{" "}
+                para perfis de gestão — <strong className="text-foreground font-medium">Administrador</strong> e{" "}
+                <strong className="text-foreground font-medium">Formador Geral</strong> — que acessam os
+                dados de toda a comunidade.
+              </p>
+            </div>
+          </div>
+
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            As credenciais de acesso são pessoais e intransferíveis, e você é responsável por mantê-las
+            seguras (Termos de Uso, cláusulas 5 e 12). A plataforma adota medidas de segurança, mas
+            nenhum sistema é 100% imune — o MFA é a proteção que depende de você.{" "}
+            <Link href="/termos#seguranca" target="_blank" rel="noopener noreferrer" className="text-primary font-medium hover:underline">
+              Leia mais nos Termos de Uso →
+            </Link>
+          </p>
+
           {mfaLoading ? (
-            <p className="text-xs text-muted-foreground">Carregando...</p>
+            <p className="text-sm text-muted-foreground">Carregando...</p>
           ) : mfaEnabled ? (
             <div className="flex items-center justify-between gap-4">
-              <p className="text-xs text-muted-foreground">MFA ativo — sua conta requer código a cada login.</p>
+              <p className="text-sm text-muted-foreground">MFA ativo — sua conta requer código a cada login.</p>
               <Button
                 variant="outline"
                 size="sm"
@@ -681,15 +831,27 @@ function PerfilTab({
               </Button>
             </div>
           ) : (
-            <div className="flex items-center justify-between gap-4">
-              <p className="text-xs text-muted-foreground">Proteja sua conta com um segundo fator de autenticação.</p>
-              <Button size="sm" onClick={handleMfaSetup} disabled={mfaSaving} className="shrink-0">
-                {mfaSaving ? "Aguarde..." : "Configurar"}
+            <div className="flex items-center justify-between gap-4 rounded-lg border border-border/60 bg-muted/20 p-4">
+              <p className="text-sm text-muted-foreground">Proteja sua conta agora com um segundo fator de autenticação.</p>
+              <Button onClick={handleMfaSetup} disabled={mfaSaving} className="shrink-0 gap-1.5">
+                <ShieldCheck className="h-4 w-4" />
+                {mfaSaving ? "Aguarde..." : "Configurar MFA"}
               </Button>
             </div>
           )}
         </CardContent>
       </Card>
+      </div>
+
+      <ImageCropDialog
+        open={fotoDialogOpen}
+        onOpenChange={setFotoDialogOpen}
+        title="Sua foto"
+        hasImage={!!usuario?.foto}
+        onSave={(key) => handleFotoChange(key)}
+        onRemove={() => handleFotoChange(null)}
+        uploadEndpoint="/api/imagens"
+      />
 
       {/* MFA Setup Dialog */}
       <Dialog open={mfaSetupOpen} onOpenChange={(v) => { setMfaSetupOpen(v); if (!v) { setMfaSetupStep("scan"); setMfaSetupTotp(""); } }}>
@@ -1087,26 +1249,27 @@ function UsuariosTab({ currentUserId, currentUserRole, initialGruposFormacao }: 
   const grupoFormacaoDoFormulario = allMoradas.find((m) => m.id === form.grupoFormacaoId);
 
   return (
-    <div className="space-y-4">
-      {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { label: "Total", value: usuarios.length, icon: Users, color: "text-foreground" },
-          { label: "Ativos", value: totalAtivos, icon: CheckCircle2, color: "text-emerald-600" },
-          { label: "Administradores", value: totalAdmins, icon: ShieldCheck, color: "text-primary" },
-          { label: "Formadores", value: totalFormadores, icon: UserCog, color: "text-violet-600" },
-        ].map((s) => (
-          <Card key={s.label} className="border-0 shadow-sm">
-            <CardContent className="p-4 flex items-center gap-3">
-              <s.icon className={`h-5 w-5 shrink-0 ${s.color}`} />
-              <div>
-                <p className="text-xl font-bold text-foreground leading-tight">{s.value}</p>
-                <p className="text-xs text-muted-foreground">{s.label}</p>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+    <div className="space-y-6">
+      {/* Hero — resumo dos usuários da organização */}
+      <TabHero
+        icon={<Users />}
+        title="Usuários"
+        subtitle="Gerencie quem acessa a plataforma e seus perfis de permissão."
+        tiles={[
+          { label: "Total", value: usuarios.length },
+          {
+            label: "Ativos",
+            value: (
+              <span className="inline-flex items-center gap-1.5 text-emerald-700">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {totalAtivos}
+              </span>
+            ),
+          },
+          { label: "Administradores", value: totalAdmins },
+          { label: "Formadores", value: totalFormadores },
+        ]}
+      />
 
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -1928,22 +2091,65 @@ function ComunidadeTab() {
   }
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="space-y-6">
+      {/* Hero — identidade da comunidade */}
+      <TabHero
+        icon={
+          resolveImageSrc(logo) ? (
+            <img src={resolveImageSrc(logo)!} alt={form.nome} className="h-full w-full object-cover" />
+          ) : (
+            <Building2 />
+          )
+        }
+        title={form.nome || "Comunidade"}
+        subtitle="Identidade visual e configurações da sua comunidade."
+        tiles={[
+          {
+            label: "Tipo",
+            value: comunidade.tipoOrganizacao
+              ? TIPO_ORGANIZACAO_LABELS[comunidade.tipoOrganizacao as TipoOrganizacao]
+              : "—",
+          },
+          {
+            label: "Tema",
+            value: THEME_PALETTES.find((p) => p.key === themeKey)?.label ?? "—",
+          },
+          { label: "Ministérios", value: form.ministerios?.length ?? 0 },
+        ]}
+      />
+
       {/* Dados da Comunidade */}
       <Card className="border-0 shadow-sm">
         <CardHeader className="pb-4">
           <CardTitle className="text-sm font-semibold">Dados da Comunidade</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 pb-6">
-          <div className="grid gap-1.5">
-            <Label>
-              Nome da comunidade <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              value={form.nome}
-              onChange={(e) => handleChange("nome", e.target.value)}
-              placeholder="Nome oficial da comunidade"
-            />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <Label>
+                Nome da comunidade <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                value={form.nome}
+                onChange={(e) => handleChange("nome", e.target.value)}
+                placeholder="Nome oficial da comunidade"
+              />
+            </div>
+
+            <div className="grid gap-1.5">
+              <Label>
+                Nome da plataforma{" "}
+                <span className="font-normal text-muted-foreground text-xs">(opcional)</span>
+              </Label>
+              <Input
+                value={form.nomePlataforma ?? ""}
+                onChange={(e) => handleChange("nomePlataforma", e.target.value)}
+                placeholder="Ex.: Portal Formativo da Diocese"
+              />
+              <p className="text-xs text-muted-foreground">
+                Como a sua instância aparece para os usuários. Se não preenchido, usa o nome da comunidade.
+              </p>
+            </div>
           </div>
 
           {comunidade.tipoOrganizacao && (
@@ -1960,41 +2166,28 @@ function ComunidadeTab() {
             </div>
           )}
 
-          <div className="grid gap-1.5">
-            <Label>
-              Nome da plataforma{" "}
-              <span className="font-normal text-muted-foreground text-xs">(opcional)</span>
-            </Label>
-            <Input
-              value={form.nomePlataforma ?? ""}
-              onChange={(e) => handleChange("nomePlataforma", e.target.value)}
-              placeholder="Ex.: Portal Formativo da Diocese, Plataforma de Formação"
-            />
-            <p className="text-xs text-muted-foreground">
-              Como a sua instância aparece para os usuários. Se não preenchido, usa o nome da comunidade.
-            </p>
-          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <Label>Missão</Label>
+              <Textarea
+                value={form.missao}
+                onChange={(e) => handleChange("missao", e.target.value)}
+                placeholder="Declaração de missão da comunidade..."
+                rows={3}
+                className="text-sm resize-none"
+              />
+            </div>
 
-          <div className="grid gap-1.5">
-            <Label>Missão</Label>
-            <Textarea
-              value={form.missao}
-              onChange={(e) => handleChange("missao", e.target.value)}
-              placeholder="Declaração de missão da comunidade..."
-              rows={3}
-              className="text-sm resize-none"
-            />
-          </div>
-
-          <div className="grid gap-1.5">
-            <Label>Descrição</Label>
-            <Textarea
-              value={form.descricao}
-              onChange={(e) => handleChange("descricao", e.target.value)}
-              placeholder="Breve descrição da comunidade..."
-              rows={3}
-              className="text-sm resize-none"
-            />
+            <div className="grid gap-1.5">
+              <Label>Descrição</Label>
+              <Textarea
+                value={form.descricao}
+                onChange={(e) => handleChange("descricao", e.target.value)}
+                placeholder="Breve descrição da comunidade..."
+                rows={3}
+                className="text-sm resize-none"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2843,36 +3036,38 @@ function EmailTab() {
   }
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="space-y-6">
+      {/* Hero — identidade de envio de e-mail (SMTP só quando habilitado) */}
+      <TabHero
+        icon={<Mail />}
+        title="Configuração de E-mail"
+        subtitle="Modelos de mensagem e servidor de envio da sua comunidade."
+        tiles={
+          SMTP_UI_ENABLED
+            ? [
+                {
+                  label: "Status",
+                  value: configured ? (
+                    <span className="inline-flex items-center gap-1.5 text-emerald-700">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Configurado
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 text-amber-700">
+                      <AlertTriangle className="h-3.5 w-3.5" />
+                      Pendente
+                    </span>
+                  ),
+                },
+                { label: "Servidor", value: form.host || "—" },
+                { label: "Remetente", value: form.from || "—" },
+              ]
+            : undefined
+        }
+      />
 
       {SMTP_UI_ENABLED && (
       <>
-      {/* Status */}
-      <Card className="border-0 shadow-sm">
-        <CardContent className="p-4">
-          <div className="flex items-center gap-3">
-            <div className={`h-9 w-9 rounded-full flex items-center justify-center shrink-0 ${
-              configured ? "bg-emerald-100" : "bg-amber-100"
-            }`}>
-              {configured
-                ? <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                : <AlertTriangle className="h-5 w-5 text-amber-600" />
-              }
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-foreground">
-                {configured ? "SMTP configurado" : "SMTP não configurado"}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {configured
-                  ? "O envio de e-mails está ativo. Utilize o teste abaixo para verificar a ligação."
-                  : "Preencha os dados abaixo para ativar o envio automático de e-mails."}
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
       {/* Config form */}
       <Card className="border-0 shadow-sm">
         <CardHeader className="pb-3">
@@ -3131,25 +3326,26 @@ function EmailTab() {
                 </p>
               </div>
 
-              {/* Assunto */}
-              <div className="grid gap-1.5">
-                <Label className="text-xs">Assunto</Label>
-                <Input
-                  value={tmpl.assunto}
-                  onChange={(e) => setTmplField("assunto", e.target.value)}
-                  className="h-9 text-sm"
-                />
-              </div>
+              {/* Assunto + Saudação */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-1.5">
+                  <Label className="text-xs">Assunto</Label>
+                  <Input
+                    value={tmpl.assunto}
+                    onChange={(e) => setTmplField("assunto", e.target.value)}
+                    className="h-9 text-sm"
+                  />
+                </div>
 
-              {/* Saudação */}
-              <div className="grid gap-1.5">
-                <Label className="text-xs">Saudação</Label>
-                <Input
-                  value={tmpl.saudacao}
-                  onChange={(e) => setTmplField("saudacao", e.target.value)}
-                  className="h-9 text-sm"
-                  placeholder="Olá, {{primeiroNome}}!"
-                />
+                <div className="grid gap-1.5">
+                  <Label className="text-xs">Saudação</Label>
+                  <Input
+                    value={tmpl.saudacao}
+                    onChange={(e) => setTmplField("saudacao", e.target.value)}
+                    className="h-9 text-sm"
+                    placeholder="Olá, {{primeiroNome}}!"
+                  />
+                </div>
               </div>
 
               {/* Mensagem 1 */}
@@ -3214,17 +3410,6 @@ function EmailTab() {
                 ))}
               </div>
 
-              {/* Button text */}
-              <div className="grid gap-1.5">
-                <Label className="text-xs">Texto do botão</Label>
-                <Input
-                  value={tmpl.textoBotao}
-                  onChange={(e) => setTmplField("textoBotao", e.target.value)}
-                  className="h-9 text-sm"
-                  placeholder="Acessar a Plataforma"
-                />
-              </div>
-
               {/* Security notice */}
               <div className="grid gap-1.5">
                 <Label className="text-xs">Aviso de segurança</Label>
@@ -3235,14 +3420,26 @@ function EmailTab() {
                 />
               </div>
 
-              {/* Footer */}
-              <div className="grid gap-1.5">
-                <Label className="text-xs">Rodapé</Label>
-                <Input
-                  value={tmpl.rodape}
-                  onChange={(e) => setTmplField("rodape", e.target.value)}
-                  className="h-9 text-sm"
-                />
+              {/* Texto do botão + Rodapé */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-1.5">
+                  <Label className="text-xs">Texto do botão</Label>
+                  <Input
+                    value={tmpl.textoBotao}
+                    onChange={(e) => setTmplField("textoBotao", e.target.value)}
+                    className="h-9 text-sm"
+                    placeholder="Acessar a Plataforma"
+                  />
+                </div>
+
+                <div className="grid gap-1.5">
+                  <Label className="text-xs">Rodapé</Label>
+                  <Input
+                    value={tmpl.rodape}
+                    onChange={(e) => setTmplField("rodape", e.target.value)}
+                    className="h-9 text-sm"
+                  />
+                </div>
               </div>
 
               {/* Actions */}

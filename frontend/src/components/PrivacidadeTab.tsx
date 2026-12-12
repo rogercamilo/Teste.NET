@@ -43,12 +43,13 @@ export default function PrivacidadeTab({
   }
 
   return (
-    <div className="max-w-2xl space-y-6">
-      {/* 1. Dados pessoais do usuário logado */}
-      <MeusDadosCard />
+    <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        {/* 1. Dados pessoais do usuário logado */}
+        <MeusDadosCard />
 
-      {/* 2. Dados da organização (gestão do tenant) */}
-      <Card className="border-0 shadow-sm">
+        {/* 2. Dados da organização (gestão do tenant) */}
+        <Card className="border-0 shadow-sm">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
             <Shield className="h-4 w-4 text-primary" />
@@ -81,7 +82,8 @@ export default function PrivacidadeTab({
             </Button>
           </div>
         </CardContent>
-      </Card>
+        </Card>
+      </div>
 
       {/* 3. Zona de perigo — exclusão da própria conta */}
       <ExcluirContaCard userEmail={userEmail} isSuperAdmin={isSuperAdmin} />
