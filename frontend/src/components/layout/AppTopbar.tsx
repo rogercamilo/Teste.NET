@@ -43,7 +43,7 @@ export function AppTopbar({ role, grupoFormacaoId }: { role: string; grupoFormac
 
   return (
     <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 bg-background/80 backdrop-blur-sm border-b border-border/60 px-4">
-      <SidebarTrigger className="-ml-1" />
+      <SidebarTrigger className="-ml-1 size-11" />
       <Separator orientation="vertical" className="h-4 mx-1" />
 
       <Breadcrumb>
@@ -78,9 +78,9 @@ export function AppTopbar({ role, grupoFormacaoId }: { role: string; grupoFormac
           type="button"
           onClick={() => setCmdOpen(true)}
           aria-label="Buscar"
-          className="flex h-8 items-center gap-2 rounded-md bg-muted/50 px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
+          className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-md bg-muted/50 px-3 text-sm text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
         >
-          <Search className="h-3.5 w-3.5" />
+          <Search className="h-4 w-4" />
           <span className="hidden sm:inline">Buscar...</span>
           <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-border/60 bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
             Ctrl K
