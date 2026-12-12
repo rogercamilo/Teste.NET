@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
  * Alternador claro/escuro do topbar — segmented control (pílula com sol e lua
  * lado a lado). Mostrar as duas opções deixa o objetivo do botão óbvio para
  * quem tem letramento digital intermediário, em vez do ícone-único que exige
- * supor o estado atual. O modo ativo acende com a metáfora natural: sol âmbar
- * (dia) e lua azul (noite) — tokens semânticos, não o clay (reservado a ação).
+ * supor o estado atual. O modo ativo acende com a metáfora natural: sol dourado
+ * (dia) e lua azul (noite) — tokens dedicados, não o clay (reservado a ação).
  * Enquanto não montado, nenhum segmento fica ativo — o tema real só é conhecido
  * no cliente, evitando mismatch de hidratação.
  */
@@ -41,7 +41,7 @@ export function ThemeToggle() {
         className={cn(
           segmento,
           isLight
-            ? "bg-warning text-warning-foreground shadow-sm"
+            ? "bg-sun text-sun-foreground shadow-sm"
             : "text-muted-foreground hover:text-foreground",
         )}
       >
