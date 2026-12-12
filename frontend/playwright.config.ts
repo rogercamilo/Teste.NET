@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Regex da auditoria mobile — roda SÓ nos projetos mobile; os projetos
-// funcionais (desktop) a ignoram, e vice-versa.
-const MOBILE_AUDIT = /mobile-audit\.spec\.ts/;
+// Regex das auditorias mobile (app de gestão + portal) — rodam SÓ nos projetos
+// mobile; os projetos funcionais (desktop) as ignoram, e vice-versa.
+const MOBILE_AUDIT = /(mobile|portal)-audit\.spec\.ts/;
 
 // E2E roda contra o servidor de desenvolvimento (npm run dev). Em produção o
 // NextAuth usa cookies "secure", que não trafegam sobre http://localhost — por

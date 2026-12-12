@@ -1,0 +1,90 @@
+{
+  "mobile-iphone|/portal/dashboard": {
+    "axe": [
+      "color-contrast",
+      "link-name"
+    ],
+    "tap": [
+      "a:\"Solicitações\"",
+      "a:\"Meu perfil\"",
+      "button:\"Sair\"",
+      "a:\"Completar meu perfil\"",
+      "button:\"Dispensar\""
+    ]
+  },
+  "mobile-iphone|/portal/perfil": {
+    "axe": [
+      "button-name",
+      "color-contrast",
+      "link-name"
+    ],
+    "tap": [
+      "a:\"Voltar\"",
+      "input:\"(sem nome)\"",
+      "button:\"Solteiro(a)▼\"",
+      "a:\"Voltar ao portal\"",
+      "button:\"Salvar alterações\""
+    ]
+  },
+  "mobile-iphone|/portal/solicitacoes": {
+    "axe": [
+      "link-name"
+    ],
+    "tap": [
+      "a:\"Voltar\"",
+      "button:\"Solicitar acompanhamento\"",
+      "button:\"Anexar documento\"",
+      "button:\"Enviar pedido de licença\""
+    ]
+  },
+  "mobile-android|/portal/dashboard": {
+    "axe": [
+      "color-contrast",
+      "link-in-text-block",
+      "link-name"
+    ],
+    "tap": [
+      "a:\"Solicitações\"",
+      "a:\"Meu perfil\"",
+      "button:\"Sair\"",
+      "a:\"Completar meu perfil\"",
+      "button:\"Dispensar\"",
+      "a:\"Saiba mais\"",
+      "button:\"Fechar (aceitar apenas necessários)\"",
+      "button:\"Aceitar todos\"",
+      "button:\"Apenas necessários\"",
+      "button:\"Personalizar\""
+    ]
+  },
+  "mobile-android|/portal/perfil": {
+    "axe": [
+      "button-name",
+      "color-contrast",
+      "link-in-text-block",
+      "link-name"
+    ],
+    "tap": [
+      "a:\"Voltar\"",
+      "input:\"(sem nome)\"",
+      "button:\"Solteiro(a)▼\"",
+      "a:\"Voltar ao portal\"",
+      "button:\"Salvar alterações\"",
+      "a:\"Saiba mais\"",
+      "button:\"Fechar (aceitar apenas necessários)\"",
+      "button:\"Aceitar todos\"",
+      "button:\"Apenas necessários\"",
+      "button:\"Personalizar\""
+    ]
+  },
+  "mobile-android|/portal/solicitacoes": {
+    "axe": [
+      "link-name"
+    ],
+    "tap": [
+      "a:\"Voltar\"",
+      "button:\"Solicitar acompanhamento\"",
+      "button:\"Anexar documento\"",
+      "button:\"Enviar pedido de licença\""
+    ]
+  }
+}
