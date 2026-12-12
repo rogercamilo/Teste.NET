@@ -117,14 +117,18 @@ test("criar usuário com senha automática exibe o diálogo de senha provisória
 test("menu de ações abre o diálogo de edição e libera a UI ao fechar", async ({ page }) => {
   await entrarComoAdmin(page);
 
-  await page.locator('[data-slot="dropdown-menu-trigger"]').first().click();
+  // Escopo na TABELA de usuários: o topbar passou a ter menus dropdown próprios
+  // (Ajuda, tema) que vêm antes no DOM — um `.first()` global pegaria o menu de
+  // Ajuda (sem "Editar") em vez do menu de ações da linha.
+  const menuLinha = page.getByRole("table").locator('[data-slot="dropdown-menu-trigger"]').first();
+  await menuLinha.click();
   await page.getByRole("menuitem", { name: /Editar/ }).click();
   await expect(page.getByRole("heading", { name: /Editar Usuário/ })).toBeVisible();
   await page.getByRole("button", { name: /Cancelar/ }).click();
   await expect(page.getByRole("heading", { name: /Editar Usuário/ })).toBeHidden();
 
   // UI liberada: o menu reabre normalmente após fechar o diálogo.
-  await page.locator('[data-slot="dropdown-menu-trigger"]').first().click();
+  await menuLinha.click();
   await expect(page.getByRole("menuitem", { name: /Editar/ })).toBeVisible();
 });
 

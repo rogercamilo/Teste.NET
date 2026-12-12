@@ -11,8 +11,14 @@ test.afterAll(async () => {
 });
 
 // Jornada completa: registro -> auto-login -> wizard de onboarding -> dashboard.
-// Cobre a regressão do passo 4 (terminologia deixada EM BRANCO deve ser aceita;
-// antes resultava em 400 e travava a conclusão do onboarding).
+// O passo 3 (Plano) passou a ser gated pelo Stripe (feature de teste de 10 dias
+// com cartão): não há mais botão de "período de experiência" sem cartão — as
+// opções são "Contratar agora" e "Testar grátis por 10 dias", ambas via Stripe
+// Checkout. Após o checkout, o retorno `?checkout=success` reentra no wizard no
+// passo 4. Aqui validamos:
+//   1. o wiring do botão de teste (dispara /api/stripe/checkout com context=trial);
+//   2. a regressão do passo 4 (terminologia EM BRANCO deve ser aceita; antes dava
+//      400 e travava a conclusão), simulando o retorno do checkout com sucesso.
 test("registro + onboarding com terminologia em branco conclui no dashboard", async ({ page }) => {
   await page.goto("/registro");
   await acceptCookies(page);
@@ -32,12 +38,28 @@ test("registro + onboarding com terminologia em branco conclui no dashboard", as
   await page.getByRole("button", { name: /Próximo/ }).click();
   await expect(page.getByText("Identidade visual")).toBeVisible();
 
-  // Passo 2 -> 3
+  // Passo 2 -> 3 (Plano, gated pelo Stripe)
   await page.getByRole("button", { name: /Próximo/ }).click();
   await expect(page.getByText("Escolha seu plano")).toBeVisible();
 
-  // Passo 3 -> 4 (segue no período de experiência, sem Stripe)
-  await page.getByRole("button", { name: /período de experiência/ }).click();
+  // O botão de teste grátis dispara o checkout do Stripe com context=trial.
+  // Interceptamos a chamada (sem sair da página) para provar o wiring sem exigir
+  // chaves do Stripe no CI.
+  let checkoutContext: string | undefined;
+  await page.route("**/api/stripe/checkout", async (route) => {
+    checkoutContext = (route.request().postDataJSON() as { context?: string })?.context;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "e2e-stub" }),
+    });
+  });
+  await page.getByRole("button", { name: /Testar grátis por 10 dias/ }).click();
+  await expect.poll(() => checkoutContext).toBe("trial");
+  await page.unroute("**/api/stripe/checkout");
+
+  // Simula o retorno do Stripe Checkout com sucesso — o wizard reentra no passo 4.
+  await page.goto("/onboarding?checkout=success");
   await expect(page.getByText("Terminologia da comunidade")).toBeVisible();
 
   // Passo 4 -> 5 — NÃO preenche nenhum termo (caso padrão "usar termos padrão")
