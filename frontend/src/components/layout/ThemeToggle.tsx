@@ -3,12 +3,15 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { cn } from "@/lib/utils";
 
 /**
- * Alternador claro/escuro do topbar. Ícone-only (sol/lua, padrão universal) com
- * aria-label + title para leitores de tela e tooltip nativo. Enquanto não
- * montado, renderiza um placeholder do mesmo tamanho para evitar mismatch de
- * hidratação (o tema real só é conhecido no cliente).
+ * Alternador claro/escuro do topbar — segmented control (pílula com sol e lua
+ * lado a lado). Mostrar as duas opções deixa o objetivo do botão óbvio para
+ * quem tem letramento digital intermediário, em vez do ícone-único que exige
+ * supor o estado atual. O modo ativo é destacado em clay (estado ativo da
+ * marca). Enquanto não montado, nenhum segmento fica ativo — o tema real só é
+ * conhecido no cliente, evitando mismatch de hidratação.
  */
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -16,22 +19,48 @@ export function ThemeToggle() {
 
   useEffect(() => setMounted(true), []);
 
-  const isDark = resolvedTheme === "dark";
-  const proximo = isDark ? "claro" : "escuro";
+  const isDark = mounted && resolvedTheme === "dark";
+  const isLight = mounted && resolvedTheme !== "dark";
+
+  const segmento =
+    "inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
 
   return (
-    <button
-      type="button"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
-      aria-label={mounted ? `Ativar tema ${proximo}` : "Alternar tema"}
-      title={mounted ? `Ativar tema ${proximo}` : "Alternar tema"}
-      className="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+    <div
+      role="group"
+      aria-label="Alternar entre tema claro e escuro"
+      className="inline-flex items-center gap-0.5 rounded-full bg-muted p-0.5"
     >
-      {mounted && isDark ? (
-        <Sun className="h-5 w-5" />
-      ) : (
-        <Moon className="h-5 w-5" />
-      )}
-    </button>
+      <button
+        type="button"
+        onClick={() => setTheme("light")}
+        aria-label="Ativar tema claro"
+        aria-pressed={isLight}
+        title="Tema claro"
+        className={cn(
+          segmento,
+          isLight
+            ? "bg-primary text-primary-foreground shadow-sm"
+            : "text-muted-foreground hover:text-foreground",
+        )}
+      >
+        <Sun className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => setTheme("dark")}
+        aria-label="Ativar tema escuro"
+        aria-pressed={isDark}
+        title="Tema escuro"
+        className={cn(
+          segmento,
+          isDark
+            ? "bg-primary text-primary-foreground shadow-sm"
+            : "text-muted-foreground hover:text-foreground",
+        )}
+      >
+        <Moon className="h-4 w-4" />
+      </button>
+    </div>
   );
 }
