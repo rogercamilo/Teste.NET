@@ -247,6 +247,7 @@ export default function PlanosClient({ role, grupoFormacaoId, initialPlanos, ini
                       </div>
                       <DropdownMenu>
                         <DropdownMenuTrigger
+                          aria-label="Ações"
                           className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted shrink-0"
                           onClick={(e) => e.stopPropagation()}
                         >

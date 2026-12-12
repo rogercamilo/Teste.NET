@@ -482,7 +482,7 @@ export default function FormandosClient({
           />
         </div>
         <Select value={nivel} onValueChange={(v) => pushParams({ nivel: v ?? "todos", page: 1 })} items={{ todos: "Todos os níveis", ...etapaLabels }}>
-          <SelectTrigger className="h-9 w-full sm:w-52 text-sm">
+          <SelectTrigger aria-label="Filtrar por etapa formativa" className="h-9 w-full sm:w-52 text-sm">
             <Filter className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
             <SelectValue placeholder="Etapa formativa" />
           </SelectTrigger>
@@ -498,7 +498,7 @@ export default function FormandosClient({
           onValueChange={(v) => pushParams({ acesso: v ?? "todos", page: 1 })}
           items={{ todos: "Todo acesso ao portal", pendente: "Sem acesso ao portal", acessou: "Já acessou o portal" }}
         >
-          <SelectTrigger className="h-9 w-full sm:w-52 text-sm">
+          <SelectTrigger aria-label="Filtrar por acesso ao portal" className="h-9 w-full sm:w-52 text-sm">
             <Send className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
             <SelectValue placeholder="Acesso ao portal" />
           </SelectTrigger>
@@ -511,12 +511,18 @@ export default function FormandosClient({
         <div className="flex rounded-md border border-border overflow-hidden h-9">
           <button
             onClick={() => setView("grid")}
+            aria-label="Visualizar em cartões"
+            aria-pressed={view === "grid"}
+            title="Cartões"
             className={`px-2.5 flex items-center transition-colors ${view === "grid" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`}
           >
             <LayoutGrid className="h-3.5 w-3.5" />
           </button>
           <button
             onClick={() => setView("list")}
+            aria-label="Visualizar em lista"
+            aria-pressed={view === "list"}
+            title="Lista"
             className={`px-2.5 flex items-center border-l border-border transition-colors ${view === "list" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`}
           >
             <List className="h-3.5 w-3.5" />
@@ -684,7 +690,7 @@ export default function FormandosClient({
                     </TableCell>
                     <TableCell>
                       <DropdownMenu>
-                        <DropdownMenuTrigger className="inline-flex h-7 w-7 items-center justify-center rounded-md hover:bg-muted">
+                        <DropdownMenuTrigger aria-label="Ações" className="inline-flex h-7 w-7 items-center justify-center rounded-md hover:bg-muted">
                           <MoreHorizontal className="h-4 w-4" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
@@ -1030,6 +1036,7 @@ function FormandoCard({
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger
+              aria-label="Ações"
               className="inline-flex h-7 w-7 items-center justify-center rounded-md opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted shrink-0"
               onClick={(e) => e.preventDefault()}
             >

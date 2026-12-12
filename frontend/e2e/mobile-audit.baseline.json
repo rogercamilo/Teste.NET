@@ -18,7 +18,6 @@
   },
   "mobile-iphone|/agenda": {
     "axe": [
-      "button-name",
       "color-contrast"
     ],
     "tap": [
@@ -26,7 +25,8 @@
       "button:\"Agendar evento\"",
       "button:\"Formações\"",
       "button:\"Meus compromissos\"",
-      "button:\"(sem nome)\"",
+      "button:\"Mês anterior\"",
+      "button:\"Próximo mês\"",
       "button:\"Hoje\"",
       "button:\"Mês\"",
       "button:\"Lista\"",
@@ -94,18 +94,19 @@
   "mobile-iphone|/formandos": {
     "axe": [
       "aria-progressbar-name",
-      "button-name",
       "color-contrast"
     ],
     "tap": [
       "span:\"Formandos\"",
       "button:\"Novo Formando\"",
       "input:\"(sem nome)\"",
-      "button:\"Todos os níveis▼\"",
-      "button:\"Todo acesso ao portal▼\"",
-      "button:\"(sem nome)\"",
+      "button:\"Filtrar por etapa formativa\"",
+      "button:\"Filtrar por acesso ao portal\"",
+      "button:\"Visualizar em cartões\"",
+      "button:\"Visualizar em lista\"",
       "button:\"MA\"",
       "a:\"Mobile Audit Formando 01\"",
+      "button:\"Ações\"",
       "a:\"Mobile Audit Formando 02\"",
       "a:\"Mobile Audit Formando 03\"",
       "a:\"Mobile Audit Formando 04\"",
@@ -118,14 +119,13 @@
   },
   "mobile-iphone|/documentos": {
     "axe": [
-      "button-name",
       "color-contrast"
     ],
     "tap": [
       "span:\"Auditoria Documental\"",
       "button:\"Atualizar\"",
       "input:\"(sem nome)\"",
-      "button:\"Todos os tipos▼\"",
+      "button:\"Filtrar por tipo de documento\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
       "button:\"Cookies\""
@@ -133,15 +133,14 @@
   },
   "mobile-iphone|/jornada-vocacional": {
     "axe": [
-      "button-name",
       "color-contrast"
     ],
     "tap": [
       "span:\"Jornada Vocacional\"",
       "button:\"Atualizar\"",
       "input:\"(sem nome)\"",
-      "button:\"Todos os tipos▼\"",
-      "button:\"Todos os status▼\"",
+      "button:\"Filtrar por tipo de processo\"",
+      "button:\"Filtrar por status\"",
       "a:\"Ir para formandos\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
@@ -247,15 +246,14 @@
   },
   "mobile-iphone|/formacoes": {
     "axe": [
-      "button-name",
       "color-contrast"
     ],
     "tap": [
       "span:\"Formações\"",
       "button:\"Nova Formação\"",
       "input:\"(sem nome)\"",
-      "button:\"Todos os níveis▼\"",
-      "button:\"Todas as grades▼\"",
+      "button:\"Filtrar por etapa formativa\"",
+      "button:\"Filtrar por grade formativa\"",
       "button:\"Cartões\"",
       "button:\"Lista\"",
       "button:\"Cadastrar formação\"",
@@ -308,7 +306,6 @@
   },
   "mobile-android|/agenda": {
     "axe": [
-      "button-name",
       "color-contrast"
     ],
     "tap": [
@@ -316,7 +313,8 @@
       "button:\"Agendar evento\"",
       "button:\"Formações\"",
       "button:\"Meus compromissos\"",
-      "button:\"(sem nome)\"",
+      "button:\"Mês anterior\"",
+      "button:\"Próximo mês\"",
       "button:\"Hoje\"",
       "button:\"Mês\"",
       "button:\"Lista\"",
@@ -353,18 +351,19 @@
   "mobile-android|/formandos": {
     "axe": [
       "aria-progressbar-name",
-      "button-name",
       "color-contrast"
     ],
     "tap": [
       "span:\"Formandos\"",
       "button:\"Novo Formando\"",
       "input:\"(sem nome)\"",
-      "button:\"Todos os níveis▼\"",
-      "button:\"Todo acesso ao portal▼\"",
-      "button:\"(sem nome)\"",
+      "button:\"Filtrar por etapa formativa\"",
+      "button:\"Filtrar por acesso ao portal\"",
+      "button:\"Visualizar em cartões\"",
+      "button:\"Visualizar em lista\"",
       "button:\"MA\"",
       "a:\"Mobile Audit Formando 01\"",
+      "button:\"Ações\"",
       "a:\"Mobile Audit Formando 02\"",
       "a:\"Mobile Audit Formando 03\"",
       "a:\"Mobile Audit Formando 04\"",
@@ -377,14 +376,13 @@
   },
   "mobile-android|/documentos": {
     "axe": [
-      "button-name",
       "color-contrast"
     ],
     "tap": [
       "span:\"Auditoria Documental\"",
       "button:\"Atualizar\"",
       "input:\"(sem nome)\"",
-      "button:\"Todos os tipos▼\"",
+      "button:\"Filtrar por tipo de documento\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
       "button:\"Cookies\""
@@ -392,15 +390,14 @@
   },
   "mobile-android|/jornada-vocacional": {
     "axe": [
-      "button-name",
       "color-contrast"
     ],
     "tap": [
       "span:\"Jornada Vocacional\"",
       "button:\"Atualizar\"",
       "input:\"(sem nome)\"",
-      "button:\"Todos os tipos▼\"",
-      "button:\"Todos os status▼\"",
+      "button:\"Filtrar por tipo de processo\"",
+      "button:\"Filtrar por status\"",
       "a:\"Ir para formandos\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
@@ -506,15 +503,14 @@
   },
   "mobile-android|/formacoes": {
     "axe": [
-      "button-name",
       "color-contrast"
     ],
     "tap": [
       "span:\"Formações\"",
       "button:\"Nova Formação\"",
       "input:\"(sem nome)\"",
-      "button:\"Todos os níveis▼\"",
-      "button:\"Todas as grades▼\"",
+      "button:\"Filtrar por etapa formativa\"",
+      "button:\"Filtrar por grade formativa\"",
       "button:\"Cartões\"",
       "button:\"Lista\"",
       "button:\"Cadastrar formação\"",

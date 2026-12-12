@@ -40,6 +40,7 @@ export function Pagination({ total, page, pageSize, onPageChange, className }: P
         <Button
           variant="outline"
           size="icon-sm"
+          aria-label="Página anterior"
           onClick={() => onPageChange(page - 1)}
           disabled={page === 1}
         >
@@ -63,6 +64,7 @@ export function Pagination({ total, page, pageSize, onPageChange, className }: P
         <Button
           variant="outline"
           size="icon-sm"
+          aria-label="Próxima página"
           onClick={() => onPageChange(page + 1)}
           disabled={page === totalPages}
         >
