@@ -1,4 +1,5 @@
-﻿import { redirect } from "next/navigation";
+﻿import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { SessionProvider } from "next-auth/react";
 import { getAuthSession, getRequestContext } from "@/lib/request-context";
 import { isGestao, type ComunidadeConfig, type TipoOrganizacao } from "@/types";
@@ -7,6 +8,7 @@ import { AppTopbar } from "@/components/layout/AppTopbar";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { ComunidadeProvider } from "@/components/layout/ComunidadeProvider";
 import { ThemeApplier } from "@/components/layout/ThemeApplier";
+import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { getThemeInlineCss } from "@/lib/themes";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import PrimeiroAcessoModal from "@/components/PrimeiroAcessoModal";
@@ -25,6 +27,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { user: sessionUser, org, profile } = ctx;
   // Sessão completa p/ semear o SessionProvider (deduplicada — mesmo cache do ctx).
   const session = await getAuthSession();
+  // Nonce da CSP (header do proxy) p/ o <script> anti-flash do next-themes.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   let orgBranding = { onboardingConcluido: true, temaCor: null as string | null, nomePlataforma: null as string | null, nome: "" };
   let comunidadeInitial: ComunidadeConfig | undefined;
@@ -83,6 +87,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <SessionProvider session={session} refetchOnWindowFocus={false}>
+    <ThemeProvider nonce={nonce}>
     <SidebarProvider>
       <ComunidadeProvider initialData={comunidadeInitial}>
         {themeCss && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
@@ -125,6 +130,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </SidebarInset>
       </ComunidadeProvider>
     </SidebarProvider>
+    </ThemeProvider>
     </SessionProvider>
   );
 }

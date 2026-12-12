@@ -6,6 +6,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { NotificacoesBell } from "@/components/NotificacoesBell";
 import { CommandPalette } from "@/components/layout/CommandPalette";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { HelpMenu } from "@/components/layout/HelpMenu";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -84,6 +86,8 @@ export function AppTopbar({ role, grupoFormacaoId }: { role: string; grupoFormac
             Ctrl K
           </kbd>
         </button>
+        <ThemeToggle />
+        <HelpMenu onBuscar={() => setCmdOpen(true)} />
         <NotificacoesBell />
       </div>
 
