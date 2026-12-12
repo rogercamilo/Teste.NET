@@ -289,7 +289,7 @@ export default function PlanosClient({ role, grupoFormacaoId, initialPlanos, ini
                     <div className="flex flex-wrap gap-4 mt-3">
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                         <Calendar className="h-3 w-3 shrink-0" />
-                        <span className="text-muted-foreground/60">Cadastrado em:</span>
+                        <span className="text-muted-foreground">Cadastrado em:</span>
                         {format(parseISO(plano.criadoEm.split("T")[0]), "dd/MM/yyyy", { locale: ptBR })}
                       </div>
                       {totalCH > 0 && (
@@ -308,8 +308,8 @@ export default function PlanosClient({ role, grupoFormacaoId, initialPlanos, ini
                           <div key={eixo.id} className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-accent text-accent-foreground text-xs font-medium">
                             <span>{eixo.nomeEtapa || eixo.nome}</span>
                             {eixo.areaFormacao && (
-                              <span className="text-accent-foreground/80">
-                                · <span className="text-accent-foreground/60">Área formativa:</span> {eixo.areaFormacao}
+                              <span className="text-accent-foreground">
+                                · <span className="text-accent-foreground/75">Área formativa:</span> {eixo.areaFormacao}
                               </span>
                             )}
                           </div>

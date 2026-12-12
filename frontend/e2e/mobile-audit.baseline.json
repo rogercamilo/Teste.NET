@@ -1,8 +1,7 @@
 {
   "mobile-iphone|/dashboard": {
     "axe": [
-      "aria-progressbar-name",
-      "color-contrast"
+      "aria-progressbar-name"
     ],
     "tap": [
       "span:\"Dashboard\"",
@@ -67,9 +66,7 @@
     ]
   },
   "mobile-iphone|/relatorios": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Relatórios\"",
       "a:\"Privacidade\"",
@@ -78,9 +75,7 @@
     ]
   },
   "mobile-iphone|/grupos-formacao": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Grupo de Formaçãos\"",
       "a:\"Nova Grupo de Formação\"",
@@ -93,8 +88,7 @@
   },
   "mobile-iphone|/formandos": {
     "axe": [
-      "aria-progressbar-name",
-      "color-contrast"
+      "aria-progressbar-name"
     ],
     "tap": [
       "span:\"Formandos\"",
@@ -117,9 +111,7 @@
     ]
   },
   "mobile-iphone|/documentos": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Auditoria Documental\"",
       "button:\"Atualizar\"",
@@ -131,9 +123,7 @@
     ]
   },
   "mobile-iphone|/jornada-vocacional": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Jornada Vocacional\"",
       "button:\"Atualizar\"",
@@ -147,9 +137,7 @@
     ]
   },
   "mobile-iphone|/vocacional": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Módulo Vocacional\"",
       "button:\"Nova turma\"",
@@ -159,9 +147,7 @@
     ]
   },
   "mobile-iphone|/formacao-especifica": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Formação Específica\"",
       "button:\"Nova formação\"",
@@ -171,9 +157,7 @@
     ]
   },
   "mobile-iphone|/livro-registro": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Livro de Registro\"",
       "button:\"Abrir Tomo\"",
@@ -183,9 +167,7 @@
     ]
   },
   "mobile-iphone|/livro-promessas": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Livro de Promessas\"",
       "a:\"Privacidade\"",
@@ -217,9 +199,7 @@
     ]
   },
   "mobile-iphone|/planos": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Planos Formativos\"",
       "button:\"Novo Plano\"",
@@ -231,9 +211,7 @@
     ]
   },
   "mobile-iphone|/grades": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Grades Formativas\"",
       "button:\"Nova Grade\"",
@@ -244,9 +222,7 @@
     ]
   },
   "mobile-iphone|/formacoes": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Formações\"",
       "button:\"Nova Formação\"",
@@ -288,8 +264,7 @@
   },
   "mobile-android|/dashboard": {
     "axe": [
-      "aria-progressbar-name",
-      "color-contrast"
+      "aria-progressbar-name"
     ],
     "tap": [
       "span:\"Dashboard\"",
@@ -323,9 +298,7 @@
     ]
   },
   "mobile-android|/relatorios": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Relatórios\"",
       "a:\"Privacidade\"",
@@ -334,9 +307,7 @@
     ]
   },
   "mobile-android|/grupos-formacao": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Grupo de Formaçãos\"",
       "a:\"Nova Grupo de Formação\"",
@@ -349,8 +320,7 @@
   },
   "mobile-android|/formandos": {
     "axe": [
-      "aria-progressbar-name",
-      "color-contrast"
+      "aria-progressbar-name"
     ],
     "tap": [
       "span:\"Formandos\"",
@@ -373,9 +343,7 @@
     ]
   },
   "mobile-android|/documentos": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Auditoria Documental\"",
       "button:\"Atualizar\"",
@@ -387,9 +355,7 @@
     ]
   },
   "mobile-android|/jornada-vocacional": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Jornada Vocacional\"",
       "button:\"Atualizar\"",
@@ -403,9 +369,7 @@
     ]
   },
   "mobile-android|/vocacional": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Módulo Vocacional\"",
       "button:\"Nova turma\"",
@@ -415,9 +379,7 @@
     ]
   },
   "mobile-android|/formacao-especifica": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Formação Específica\"",
       "button:\"Nova formação\"",
@@ -427,9 +389,7 @@
     ]
   },
   "mobile-android|/livro-registro": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Livro de Registro\"",
       "button:\"Abrir Tomo\"",
@@ -439,9 +399,7 @@
     ]
   },
   "mobile-android|/livro-promessas": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Livro de Promessas\"",
       "a:\"Privacidade\"",
@@ -473,9 +431,7 @@
     ]
   },
   "mobile-android|/planos": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Planos Formativos\"",
       "button:\"Novo Plano\"",
@@ -487,9 +443,7 @@
     ]
   },
   "mobile-android|/grades": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Grades Formativas\"",
       "button:\"Nova Grade\"",
@@ -500,9 +454,7 @@
     ]
   },
   "mobile-android|/formacoes": {
-    "axe": [
-      "color-contrast"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Formações\"",
       "button:\"Nova Formação\"",

@@ -58,7 +58,7 @@ const STATUS_COLORS: Record<StatusFormacao, string> = {
   agendada: "bg-blue-100 text-blue-700 border-blue-200",
   confirmada: "bg-emerald-100 text-emerald-700 border-emerald-200",
   realizada: "bg-slate-100 text-slate-600 border-slate-200",
-  cancelada: "bg-red-100 text-red-600 border-red-200",
+  cancelada: "bg-red-100 text-red-700 border-red-200",
   reagendada: "bg-amber-100 text-amber-700 border-amber-200",
 };
 
@@ -112,7 +112,7 @@ const PERFIL_SUBTITULO: Record<PerfilUsuario, string> = {
 // ── Dashboard do Formador Pedagógico: bloco de KPIs de um domínio de conteúdo ──
 type ConteudoTone = "ok" | "warn" | "alert" | "muted";
 const CONTEUDO_TONE_CLASSES: Record<ConteudoTone, string> = {
-  ok: "text-emerald-600",
+  ok: "text-emerald-700",
   warn: "text-amber-600",
   alert: "text-red-500",
   muted: "text-foreground",
@@ -196,7 +196,7 @@ function FunilFormativoCard({ stats, termos }: { stats: DashboardStats; termos: 
           <div className="pt-2 border-t border-border/60">
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">Taxa de realização geral</span>
-              <span className="font-semibold text-emerald-600">{stats.taxaRealizacao}%</span>
+              <span className="font-semibold text-emerald-700">{stats.taxaRealizacao}%</span>
             </div>
             <Progress value={stats.taxaRealizacao} className="h-1.5 mt-1.5" />
           </div>
@@ -475,7 +475,7 @@ export function DashboardClient({ stats: rawStats, perfil, grupoFormacaoId, grup
             <h1 className="text-title text-foreground">{tituloSaudacao}</h1>
             <p className="text-sm text-muted-foreground mt-0.5 capitalize">
               {format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR })}
-              <span className="normal-case text-muted-foreground/80"> · {subtitulo}</span>
+              <span className="normal-case text-muted-foreground"> · {subtitulo}</span>
             </p>
           </div>
           <div className="flex gap-2">
@@ -593,7 +593,7 @@ export function DashboardClient({ stats: rawStats, perfil, grupoFormacaoId, grup
             <h1 className="text-title text-foreground">{tituloSaudacao}</h1>
             <p className="text-sm text-muted-foreground mt-0.5 capitalize">
               {format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR })}
-              <span className="normal-case text-muted-foreground/80"> · {subtitulo}</span>
+              <span className="normal-case text-muted-foreground"> · {subtitulo}</span>
             </p>
           </div>
           <Link href="/agenda" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
@@ -714,7 +714,7 @@ export function DashboardClient({ stats: rawStats, perfil, grupoFormacaoId, grup
                     {NIVEL_FORMATIVO_LABELS[m.nivelFormativo]} · {m.done}/{m.total} requisitos
                   </p>
                 </div>
-                <span className="text-xs font-medium text-emerald-600 tabular-nums shrink-0">Concluiu</span>
+                <span className="text-xs font-medium text-emerald-700 tabular-nums shrink-0">Concluiu</span>
               </Link>
             ))}
           </JornadaListaCard>
@@ -748,7 +748,7 @@ export function DashboardClient({ stats: rawStats, perfil, grupoFormacaoId, grup
           <h1 className="text-title text-foreground">{tituloSaudacao}</h1>
           <p className="text-sm text-muted-foreground mt-0.5 capitalize">
             {format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR })}
-            <span className="normal-case text-muted-foreground/80"> · {subtitulo}</span>
+            <span className="normal-case text-muted-foreground"> · {subtitulo}</span>
           </p>
         </div>
         <div className="flex gap-2">
@@ -792,7 +792,7 @@ export function DashboardClient({ stats: rawStats, perfil, grupoFormacaoId, grup
                 <p className="text-xs text-muted-foreground mt-1">Este mês</p>
               </div>
               <div className="h-9 w-9 rounded-xl bg-emerald-50 flex items-center justify-center">
-                <CheckCircle2 className="h-4.5 w-4.5 text-emerald-600" />
+                <CheckCircle2 className="h-4.5 w-4.5 text-emerald-700" />
               </div>
             </div>
           </CardContent>
@@ -966,7 +966,7 @@ export function DashboardClient({ stats: rawStats, perfil, grupoFormacaoId, grup
                     <span className={cn("inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-full font-medium",
                       m.gradeVigente ? "bg-emerald-100 text-emerald-700"
                       : m.temGrade ? "bg-amber-100 text-amber-700"
-                      : "bg-red-100 text-red-600"
+                      : "bg-red-100 text-red-700"
                     )}>
                       <GitBranch className="h-3 w-3" />
                       {m.gradeVigente ? "Grade vigente" : m.temGrade ? "Grade encerrada" : "Sem grade"}
@@ -979,9 +979,9 @@ export function DashboardClient({ stats: rawStats, perfil, grupoFormacaoId, grup
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="text-muted-foreground">Presença (90 dias)</span>
                       <span className={cn("font-semibold",
-                        m.taxaPresenca >= 75 ? "text-emerald-600"
+                        m.taxaPresenca >= 75 ? "text-emerald-700"
                         : m.taxaPresenca >= 50 ? "text-amber-600"
-                        : "text-red-600"
+                        : "text-red-700"
                       )}>
                         {m.taxaPresenca}%
                       </span>

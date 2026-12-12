@@ -645,7 +645,7 @@ export default function FormandosClient({
                             </div>
                           )}
                           {formando.portalAtivado !== false && ultimoAcessoRelativo(formando.ultimoAcessoEm) && (
-                            <p className="mt-0.5 text-[11px] text-muted-foreground/80">
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">
                               Último acesso {ultimoAcessoRelativo(formando.ultimoAcessoEm)}
                             </p>
                           )}
@@ -1109,7 +1109,7 @@ function FormandoCard({
               Desde {format(parseISO(formando.dataIngresso), "MMM yyyy", { locale: ptBR })}
             </span>
             {formando.portalAtivado !== false && ultimoAcessoRelativo(formando.ultimoAcessoEm) && (
-              <span className="block text-[11px] text-muted-foreground/80">
+              <span className="block text-[11px] text-muted-foreground">
                 Último acesso {ultimoAcessoRelativo(formando.ultimoAcessoEm)}
               </span>
             )}

@@ -114,7 +114,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-3 text-xs text-muted-foreground">
               <p>
                 {sessionUser.role !== "super_admin" && (orgBranding.nomePlataforma || orgBranding.nome)
-                  ? <>{orgBranding.nomePlataforma || orgBranding.nome} · <span className="opacity-60">powered by Formattio</span></>
+                  ? <>{orgBranding.nomePlataforma || orgBranding.nome} · <span>powered by Formattio</span></>
                   : <>© {new Date().getFullYear()} Formattio</>
                 }
                 {" "}— Todos os direitos reservados.
