@@ -163,7 +163,7 @@ export default function CookieBanner() {
             </p>
             <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
               Cookies necessários são sempre ativos. Os demais só serão ativados com seu consentimento.{" "}
-              <Link href="/privacidade#cookies" className="text-primary hover:underline" target="_blank">
+              <Link href="/privacidade#cookies" className="text-primary underline" target="_blank">
                 Saiba mais
               </Link>
             </p>

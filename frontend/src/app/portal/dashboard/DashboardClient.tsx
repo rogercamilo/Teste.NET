@@ -224,6 +224,7 @@ export default function DashboardClient({
             {contribuirHabilitado && (
               <Link
                 href="/portal/contribuir"
+                aria-label="Contribuir"
                 className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <HandCoins className="h-4 w-4" />
@@ -232,6 +233,7 @@ export default function DashboardClient({
             )}
             <Link
               href="/portal/solicitacoes"
+              aria-label="Solicitações"
               className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <ClipboardList className="h-4 w-4" />
@@ -239,6 +241,7 @@ export default function DashboardClient({
             </Link>
             <Link
               href="/portal/perfil"
+              aria-label="Meu perfil"
               className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <UserRound className="h-4 w-4" />
@@ -321,7 +324,7 @@ export default function DashboardClient({
               <p className="text-sm font-medium text-foreground">
                 Complete seu perfil
               </p>
-              <p className="mt-0.5 text-sm text-muted-foreground">
+              <p className="mt-0.5 text-sm text-foreground/70">
                 {camposFaltantes.length === 1
                   ? `Falta informar: ${camposFaltantes[0]}.`
                   : `Faltam ${camposFaltantes.length} dados: ${camposFaltantes.join(", ")}.`}

@@ -179,6 +179,7 @@ export default function PerfilClient({
           </div>
           <Link
             href="/portal/dashboard"
+            aria-label="Voltar ao início"
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -206,7 +207,7 @@ export default function PerfilClient({
                   ? "Falta 1 dado para completar seu cadastro"
                   : `Faltam ${faltantes.length} dados para completar seu cadastro`}
               </p>
-              <p className="mt-0.5 text-muted-foreground">{faltantes.join(", ")}.</p>
+              <p className="mt-0.5 text-foreground/70">{faltantes.join(", ")}.</p>
             </div>
           </div>
         ) : (
@@ -330,7 +331,7 @@ export default function PerfilClient({
               <div className="grid gap-1.5">
                 <Label>Estado civil</Label>
                 <Select value={estadoCivil} onValueChange={(v) => v && setEstadoCivil(v as EstadoCivil)}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Estado civil">
                     <SelectValue>{ESTADO_CIVIL_LABELS[estadoCivil]}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>

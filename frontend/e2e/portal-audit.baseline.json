@@ -1,48 +1,50 @@
 {
   "mobile-iphone|/portal/dashboard": {
-    "axe": [
-      "color-contrast",
-      "link-name"
-    ],
+    "axe": [],
     "tap": [
       "a:\"Solicitações\"",
       "a:\"Meu perfil\"",
       "button:\"Sair\"",
       "a:\"Completar meu perfil\"",
-      "button:\"Dispensar\""
+      "button:\"Dispensar\"",
+      "a:\"Saiba mais\"",
+      "button:\"Fechar (aceitar apenas necessários)\"",
+      "button:\"Aceitar todos\"",
+      "button:\"Apenas necessários\"",
+      "button:\"Personalizar\""
     ]
   },
   "mobile-iphone|/portal/perfil": {
-    "axe": [
-      "button-name",
-      "color-contrast",
-      "link-name"
-    ],
+    "axe": [],
     "tap": [
-      "a:\"Voltar\"",
+      "a:\"Voltar ao início\"",
       "input:\"(sem nome)\"",
-      "button:\"Solteiro(a)▼\"",
+      "button:\"Estado civil\"",
       "a:\"Voltar ao portal\"",
-      "button:\"Salvar alterações\""
+      "button:\"Salvar alterações\"",
+      "a:\"Saiba mais\"",
+      "button:\"Fechar (aceitar apenas necessários)\"",
+      "button:\"Aceitar todos\"",
+      "button:\"Apenas necessários\"",
+      "button:\"Personalizar\""
     ]
   },
   "mobile-iphone|/portal/solicitacoes": {
-    "axe": [
-      "link-name"
-    ],
+    "axe": [],
     "tap": [
-      "a:\"Voltar\"",
+      "a:\"Voltar ao início\"",
       "button:\"Solicitar acompanhamento\"",
       "button:\"Anexar documento\"",
-      "button:\"Enviar pedido de licença\""
+      "button:\"Enviar pedido de licença\"",
+      "a:\"Saiba mais\"",
+      "button:\"Fechar (aceitar apenas necessários)\"",
+      "button:\"Aceitar todos\"",
+      "button:\"Apenas necessários\"",
+      "button:\"Personalizar\""
     ]
   },
   "mobile-android|/portal/dashboard": {
-    "axe": [
-      "color-contrast",
-      "link-in-text-block",
-      "link-name"
-    ],
+    "axe": [],
     "tap": [
       "a:\"Solicitações\"",
       "a:\"Meu perfil\"",
@@ -57,16 +59,11 @@
     ]
   },
   "mobile-android|/portal/perfil": {
-    "axe": [
-      "button-name",
-      "color-contrast",
-      "link-in-text-block",
-      "link-name"
-    ],
+    "axe": [],
     "tap": [
-      "a:\"Voltar\"",
+      "a:\"Voltar ao início\"",
       "input:\"(sem nome)\"",
-      "button:\"Solteiro(a)▼\"",
+      "button:\"Estado civil\"",
       "a:\"Voltar ao portal\"",
       "button:\"Salvar alterações\"",
       "a:\"Saiba mais\"",
@@ -77,14 +74,17 @@
     ]
   },
   "mobile-android|/portal/solicitacoes": {
-    "axe": [
-      "link-name"
-    ],
+    "axe": [],
     "tap": [
-      "a:\"Voltar\"",
+      "a:\"Voltar ao início\"",
       "button:\"Solicitar acompanhamento\"",
       "button:\"Anexar documento\"",
-      "button:\"Enviar pedido de licença\""
+      "button:\"Enviar pedido de licença\"",
+      "a:\"Saiba mais\"",
+      "button:\"Fechar (aceitar apenas necessários)\"",
+      "button:\"Aceitar todos\"",
+      "button:\"Apenas necessários\"",
+      "button:\"Personalizar\""
     ]
   }
 }
