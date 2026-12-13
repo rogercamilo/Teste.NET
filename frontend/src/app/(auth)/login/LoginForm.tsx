@@ -32,6 +32,7 @@ export default function LoginForm({ branding }: { branding: PublicBranding }) {
   const [password, setPassword] = useState("");
   const [totpCode, setTotpCode] = useState("");
   const [mfaRequired, setMfaRequired] = useState(false);
+  const [lembrarDispositivo, setLembrarDispositivo] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resolving, setResolving] = useState(false);
   const [loadingGoogle, setLoadingGoogle] = useState(false);
@@ -116,6 +117,15 @@ export default function LoginForm({ branding }: { branding: PublicBranding }) {
         setFormError(errorMessages.CredentialsSignin);
       }
     } else {
+      // Login OK. Se verificou o 2º fator e pediu para lembrar o aparelho,
+      // registra o dispositivo confiável (dispensa o MFA aqui por ~30 dias).
+      if (mfaRequired && lembrarDispositivo) {
+        try {
+          await fetch("/api/auth/mfa/trust-device", { method: "POST" });
+        } catch {
+          // silencioso — não impede o login; só não lembrará o aparelho
+        }
+      }
       router.push(callbackUrl);
       router.refresh();
     }
@@ -350,6 +360,15 @@ export default function LoginForm({ branding }: { branding: PublicBranding }) {
                     autoFocus
                     autoComplete="one-time-code"
                   />
+                  <label className="flex items-center gap-2 text-sm text-foreground cursor-pointer select-none pt-1">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 accent-[var(--primary)]"
+                      checked={lembrarDispositivo}
+                      onChange={(e) => setLembrarDispositivo(e.target.checked)}
+                    />
+                    <span>Lembrar deste aparelho por 30 dias</span>
+                  </label>
                   <button
                     type="button"
                     onClick={() => { setMfaRequired(false); setTotpCode(""); setFormError(null); }}

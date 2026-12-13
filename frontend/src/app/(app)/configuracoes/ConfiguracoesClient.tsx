@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -14,6 +14,7 @@ import {
   isGestao as roleIsGestao,
   isPerfilGestaoElevado,
   podeGerenciarGestao,
+  mfaObrigatorio,
   type PerfilUsuario,
   type NivelFormativo,
   type TipoOrganizacao,
@@ -96,6 +97,8 @@ import {
   Users,
   X,
   XCircle,
+  LifeBuoy,
+  Smartphone,
 } from "lucide-react";
 import PlanUsage from "@/components/PlanUsage";
 import StripeUpgrade from "@/components/StripeUpgrade";
@@ -495,6 +498,15 @@ function PerfilTab({
   const [mfaDisableTotp, setMfaDisableTotp] = useState("");
   const [mfaDisablePassword, setMfaDisablePassword] = useState("");
   const [mfaSaving, setMfaSaving] = useState(false);
+  // Rede de recuperação + dispositivos confiáveis
+  type TrustedDeviceView = { id: string; label: string | null; criadoEm: string; lastUsedAt: string; expiresAt: string };
+  const [recoveryRemaining, setRecoveryRemaining] = useState(0);
+  const [devices, setDevices] = useState<TrustedDeviceView[]>([]);
+  const [novosCodigos, setNovosCodigos] = useState<string[]>([]);
+  const [codigosDialogOpen, setCodigosDialogOpen] = useState(false);
+  const [regenDialogOpen, setRegenDialogOpen] = useState(false);
+  const [regenTotp, setRegenTotp] = useState("");
+  const mfaEhObrigatorio = mfaObrigatorio(userRole);
 
   useEffect(() => {
     fetch("/api/users")
@@ -503,13 +515,20 @@ function PerfilTab({
       .catch(() => {});
   }, [userId]);
 
-  useEffect(() => {
-    fetch("/api/auth/mfa/status")
+  const carregarMfaStatus = useCallback(() => {
+    return fetch("/api/auth/mfa/status")
       .then((r) => r.json())
-      .then((data: { mfaEnabled?: boolean }) => setMfaEnabled(data.mfaEnabled ?? false))
-      .catch(() => {})
-      .finally(() => setMfaLoading(false));
+      .then((data: { mfaEnabled?: boolean; recoveryRemaining?: number; devices?: TrustedDeviceView[] }) => {
+        setMfaEnabled(data.mfaEnabled ?? false);
+        setRecoveryRemaining(data.recoveryRemaining ?? 0);
+        setDevices(data.devices ?? []);
+      })
+      .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    carregarMfaStatus().finally(() => setMfaLoading(false));
+  }, [carregarMfaStatus]);
 
   async function handleFotoChange(foto: string | null) {
     const res = await fetch("/api/users/me", {
@@ -581,12 +600,43 @@ function PerfilTab({
         const err = (await res.json()) as { error?: string };
         toast.error(err.error ?? "Código inválido."); return;
       }
+      const data = (await res.json()) as { recoveryCodes?: string[] };
       setMfaEnabled(true);
       setMfaSetupOpen(false);
       setMfaSetupTotp("");
+      await carregarMfaStatus();
+      // Mostra os códigos de recuperação UMA vez.
+      setNovosCodigos(data.recoveryCodes ?? []);
+      setCodigosDialogOpen(true);
       toast.success("Autenticação de dois fatores ativada!");
     } catch { toast.error("Erro ao ativar MFA."); }
     finally { setMfaSaving(false); }
+  }
+
+  async function handleRegenerarCodigos() {
+    setMfaSaving(true);
+    try {
+      const res = await fetch("/api/auth/mfa/recovery", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ totp: regenTotp }),
+      });
+      const data = (await res.json()) as { error?: string; recoveryCodes?: string[] };
+      if (!res.ok) { toast.error(data.error ?? "Código inválido."); return; }
+      setRegenDialogOpen(false);
+      setRegenTotp("");
+      await carregarMfaStatus();
+      setNovosCodigos(data.recoveryCodes ?? []);
+      setCodigosDialogOpen(true);
+    } catch { toast.error("Erro ao gerar novos códigos."); }
+    finally { setMfaSaving(false); }
+  }
+
+  async function handleRevogarDispositivo(id: string) {
+    const res = await fetch(`/api/auth/mfa/devices/${id}`, { method: "DELETE" });
+    if (!res.ok) { toast.error(await readApiError(res, "Erro ao revogar dispositivo.")); return; }
+    setDevices((d) => d.filter((x) => x.id !== id));
+    toast.success("Dispositivo revogado. O próximo acesso nele pedirá o código.");
   }
 
   async function handleMfaDisable() {
@@ -819,16 +869,78 @@ function PerfilTab({
           {mfaLoading ? (
             <p className="text-sm text-muted-foreground">Carregando...</p>
           ) : mfaEnabled ? (
-            <div className="flex items-center justify-between gap-4">
-              <p className="text-sm text-muted-foreground">MFA ativo — sua conta requer código a cada login.</p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setMfaDisableOpen(true)}
-                className="text-destructive border-destructive/30 hover:bg-destructive/5 shrink-0"
-              >
-                Desativar
-              </Button>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-4">
+                <p className="text-sm text-muted-foreground">
+                  MFA ativo — o código é pedido no login, exceto em aparelhos confiáveis.
+                </p>
+                {mfaEhObrigatorio ? (
+                  <Badge variant="outline" className="text-xs text-muted-foreground shrink-0">
+                    Obrigatório para o seu perfil
+                  </Badge>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setMfaDisableOpen(true)}
+                    className="text-destructive border-destructive/30 hover:bg-destructive/5 shrink-0"
+                  >
+                    Desativar
+                  </Button>
+                )}
+              </div>
+
+              {/* Códigos de recuperação */}
+              <div className="flex items-center justify-between gap-4 rounded-lg border border-border/60 bg-muted/20 p-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                    <LifeBuoy className="h-4 w-4 text-muted-foreground" />
+                    Códigos de recuperação
+                  </p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    {recoveryRemaining > 0
+                      ? `${recoveryRemaining} ${recoveryRemaining === 1 ? "código restante" : "códigos restantes"} — destravam seu acesso se perder o celular.`
+                      : "Nenhum código restante. Gere novos para não ficar sem acesso."}
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" className="shrink-0" onClick={() => setRegenDialogOpen(true)}>
+                  Gerar novos
+                </Button>
+              </div>
+
+              {/* Dispositivos confiáveis */}
+              <div className="rounded-lg border border-border/60 bg-muted/20 p-4">
+                <p className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                  <Smartphone className="h-4 w-4 text-muted-foreground" />
+                  Aparelhos confiáveis
+                </p>
+                {devices.length === 0 ? (
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Nenhum aparelho confiável. Ao entrar, marque “Lembrar deste aparelho” para pular o
+                    código por 30 dias neste dispositivo.
+                  </p>
+                ) : (
+                  <ul className="mt-2 space-y-2">
+                    {devices.map((d) => (
+                      <li key={d.id} className="flex items-center justify-between gap-3 text-sm">
+                        <span className="min-w-0 truncate text-foreground">
+                          {d.label ?? "Dispositivo"}
+                          <span className="text-muted-foreground">
+                            {" "}· usado em {new Date(d.lastUsedAt).toLocaleDateString("pt-BR")}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleRevogarDispositivo(d.id)}
+                          className="shrink-0 text-xs text-destructive hover:underline"
+                        >
+                          Revogar
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </div>
           ) : (
             <div className="flex items-center justify-between gap-4 rounded-lg border border-border/60 bg-muted/20 p-4">
@@ -903,6 +1015,77 @@ function PerfilTab({
               </DialogFooter>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Diálogo: exibir códigos de recuperação (1x) */}
+      <Dialog open={codigosDialogOpen} onOpenChange={setCodigosDialogOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Guarde seus códigos de recuperação</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="flex items-start gap-2 p-3 rounded-lg bg-warning/10 border border-warning/30 text-sm">
+              <LifeBuoy className="h-4 w-4 shrink-0 mt-0.5 text-warning" />
+              <span className="text-foreground">
+                São sua forma de entrar se perder o celular. Cada um funciona uma vez.
+                Não mostraremos de novo.
+              </span>
+            </div>
+            <ul className="grid grid-cols-2 gap-2">
+              {novosCodigos.map((c) => (
+                <li key={c} className="font-mono text-sm text-center bg-muted rounded-md py-2 tracking-wider">
+                  {c}
+                </li>
+              ))}
+            </ul>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => { navigator.clipboard?.writeText(novosCodigos.join("\n")); toast.success("Códigos copiados."); }}
+              >
+                Copiar
+              </Button>
+              <Button type="button" size="sm" onClick={() => setCodigosDialogOpen(false)}>
+                Guardei
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Diálogo: regenerar códigos (exige TOTP) */}
+      <Dialog open={regenDialogOpen} onOpenChange={(v) => { setRegenDialogOpen(v); if (!v) setRegenTotp(""); }}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Gerar novos códigos de recuperação</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Isto invalida os códigos anteriores. Confirme com o código do seu aplicativo autenticador.
+            </p>
+            <div className="grid gap-1.5">
+              <Label className="text-xs">Código de verificação</Label>
+              <Input
+                type="text"
+                inputMode="numeric"
+                placeholder="000000"
+                className="h-9 text-center text-xl tracking-widest font-mono"
+                value={regenTotp}
+                onChange={(e) => setRegenTotp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                maxLength={6}
+                autoFocus
+              />
+            </div>
+            <DialogFooter className="gap-2">
+              <Button variant="outline" size="sm" onClick={() => setRegenDialogOpen(false)}>Cancelar</Button>
+              <Button size="sm" onClick={handleRegenerarCodigos} disabled={mfaSaving || regenTotp.length !== 6}>
+                {mfaSaving ? "Gerando..." : "Gerar novos"}
+              </Button>
+            </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
 
@@ -1003,6 +1186,8 @@ function UsuariosTab({ currentUserId, currentUserRole, initialGruposFormacao }: 
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [resetMfaTarget, setResetMfaTarget] = useState<UserPublic | null>(null);
+  const [resetMfaSaving, setResetMfaSaving] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteForm, setInviteForm] = useState({ nome: "", email: "", perfil: "formador_comunitario", grupoFormacaoId: "" });
   const [inviteSaving, setInviteSaving] = useState(false);
@@ -1105,6 +1290,20 @@ function UsuariosTab({ currentUserId, currentUserRole, initialGruposFormacao }: 
   function openDelete(u: UserPublic) {
     setEditing(u);
     setDeleteOpen(true);
+  }
+
+  async function handleResetMfa() {
+    if (!resetMfaTarget) return;
+    setResetMfaSaving(true);
+    try {
+      const res = await fetch(`/api/users/${resetMfaTarget.id}/mfa-reset`, { method: "POST" });
+      if (!res.ok) { toast.error(await readApiError(res, "Falha ao resetar MFA.")); return; }
+      setUsuarios((prev) => prev.map((x) => (x.id === resetMfaTarget.id ? { ...x, mfaEnabled: false } : x)));
+      toast.success("MFA resetado. O usuário configurará um novo no próximo acesso.");
+      setResetMfaTarget(null);
+    } finally {
+      setResetMfaSaving(false);
+    }
   }
 
   async function handleToggleAtivo(u: UserPublic) {
@@ -1415,6 +1614,15 @@ function UsuariosTab({ currentUserId, currentUserRole, initialGruposFormacao }: 
                           )}
                           {usuario.ativo ? "Desativar" : "Ativar"}
                         </DropdownMenuItem>
+                        {usuario.mfaEnabled && (
+                          <DropdownMenuItem
+                            onClick={() => setResetMfaTarget(usuario)}
+                            disabled={alvoGestaoBloqueado}
+                          >
+                            <ShieldCheck className="h-4 w-4 mr-2" />
+                            Resetar MFA
+                          </DropdownMenuItem>
+                        )}
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                           variant="destructive"
@@ -1788,6 +1996,29 @@ function UsuariosTab({ currentUserId, currentUserRole, initialGruposFormacao }: 
             </Button>
             <Button variant="destructive" onClick={handleDelete}>
               Excluir
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Reset de MFA por admin */}
+      <Dialog open={!!resetMfaTarget} onOpenChange={(v) => { if (!v) setResetMfaTarget(null); }}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Resetar verificação em dois fatores</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Isto remove o MFA de{" "}
+            <span className="font-medium text-foreground">{resetMfaTarget?.nome}</span>, incluindo
+            códigos de recuperação e aparelhos confiáveis. Use quando a pessoa perdeu o acesso ao
+            celular. Se o perfil dela exige MFA, ela configurará um novo no próximo acesso.
+          </p>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setResetMfaTarget(null)}>
+              Cancelar
+            </Button>
+            <Button onClick={handleResetMfa} disabled={resetMfaSaving}>
+              {resetMfaSaving ? "Resetando..." : "Resetar MFA"}
             </Button>
           </DialogFooter>
         </DialogContent>
