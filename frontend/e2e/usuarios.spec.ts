@@ -7,6 +7,7 @@ import {
   TEST_PASSWORD,
   deleteOrgByName,
   disconnect,
+  mfaGestaoFields,
   prisma,
 } from "./helpers/db";
 import { acceptCookies, login } from "./helpers/ui";
@@ -52,6 +53,8 @@ test.beforeAll(async () => {
       perfil: "formador_geral",
       ativo: true,
       primeiroAcesso: false,
+      // Gestão → MFA obrigatório (passa o gate; `login` fornece o TOTP).
+      ...mfaGestaoFields(),
     },
   });
 });
