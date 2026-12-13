@@ -100,10 +100,14 @@ export default function LoginForm({ branding }: { branding: PublicBranding }) {
 
     setLoading(false);
 
-    if (result?.error === "MFARequired") {
+    // NextAuth v5 devolve o erro TIPADO em `result.error` ("CredentialsSignin") e o
+    // CÓDIGO custom (lançado pelo authorize) em `result.code`. Por isso casamos pelo
+    // code — casar por `error` nunca bateria com "MFARequired"/"TooManyAttempts".
+    const code = result?.code ?? result?.error;
+    if (code === "MFARequired") {
       setMfaRequired(true);
       setFormError("Digite o código de 6 dígitos do seu aplicativo autenticador.");
-    } else if (result?.error === "TooManyAttempts") {
+    } else if (code === "TooManyAttempts") {
       setFormError(errorMessages.TooManyAttempts);
     } else if (result?.error) {
       if (mfaRequired) {
