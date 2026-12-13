@@ -110,6 +110,8 @@ export type AuditAction =
   | "mfa_trusted_device_added"
   | "mfa_trusted_device_revoked"
   | "mfa_reset_by_admin"
+  | "session_revoked"
+  | "session_revoked_others"
   | "privacy_accepted"
   | "terms_accepted"
   | "audit_log_purged"

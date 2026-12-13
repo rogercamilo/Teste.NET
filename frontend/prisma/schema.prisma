@@ -401,6 +401,7 @@ model Usuario {
   acompanhamentosFormandoFeitos  AcompanhamentoFormando[]   @relation("AcompanhamentoFormandoFormador")
   mfaRecoveryCodes               MfaRecoveryCode[]
   trustedDevices                 TrustedDevice[]
+  sessoes                        SessaoAtiva[]
 
   // Unicidade DENTRO da org. A unicidade GLOBAL de e-mail (invariante 1 e-mail = 1 org,
   // exigida pelo login por findByEmailGlobal) é imposta por um índice único PARCIAL em
@@ -446,6 +447,26 @@ model TrustedDevice {
   label         String? // user-agent resumido, para a pessoa reconhecer o aparelho
   expiresAt     DateTime
   lastUsedAt    DateTime @default(now())
+  criadoEm      DateTime @default(now())
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@index([organizacaoId, usuarioId])
+}
+
+// Sessão ATIVA do painel (registro para "sessões ativas" / logout remoto). A
+// sessão NextAuth é JWT stateless; por isso guardamos aqui um registro por login
+// cujo `id` é o `sid` carimbado no token. A revalidação periódica do JWT confere
+// se a sessão ainda existe — deletar a linha = derrubar aquele acesso. Tokens
+// LEGADOS (sem sid, emitidos antes deste recurso) não são invalidados.
+model SessaoAtiva {
+  id            String   @id @default(cuid())
+  organizacaoId String
+  usuarioId     String
+  label         String? // user-agent resumido (ex.: "Chrome em Windows")
+  ip            String? // IP anonimizado (último octeto mascarado)
+  lastSeenAt    DateTime @default(now())
   criadoEm      DateTime @default(now())
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)

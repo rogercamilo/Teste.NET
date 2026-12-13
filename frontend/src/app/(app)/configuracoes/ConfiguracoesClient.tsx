@@ -101,6 +101,7 @@ import {
   Smartphone,
   Lock,
   History,
+  MonitorSmartphone,
 } from "lucide-react";
 import PlanUsage from "@/components/PlanUsage";
 import StripeUpgrade from "@/components/StripeUpgrade";
@@ -637,6 +638,10 @@ function SegurancaTab({ userRole }: { userRole: string }) {
   type LoginEvento = { acao: string; ip: string | null; criadoEm: string };
   const [historico, setHistorico] = useState<LoginEvento[]>([]);
   const [historicoLoading, setHistoricoLoading] = useState(true);
+  // Sessões ativas
+  type SessaoView = { id: string; label: string | null; ip: string | null; criadoEm: string; lastSeenAt: string; atual: boolean };
+  const [sessoes, setSessoes] = useState<SessaoView[]>([]);
+  const [sessoesLoading, setSessoesLoading] = useState(true);
 
   const carregarMfaStatus = useCallback(() => {
     return fetch("/api/auth/mfa/status")
@@ -660,6 +665,31 @@ function SegurancaTab({ userRole }: { userRole: string }) {
       .catch(() => {})
       .finally(() => setHistoricoLoading(false));
   }, []);
+
+  const carregarSessoes = useCallback(() => {
+    return fetch("/api/auth/sessions")
+      .then((r) => r.json())
+      .then((data: { sessoes?: SessaoView[] }) => setSessoes(data.sessoes ?? []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    carregarSessoes().finally(() => setSessoesLoading(false));
+  }, [carregarSessoes]);
+
+  async function handleRevogarSessao(id: string) {
+    const res = await fetch(`/api/auth/sessions/${id}`, { method: "DELETE" });
+    if (!res.ok) { toast.error(await readApiError(res, "Erro ao encerrar a sessão.")); return; }
+    setSessoes((s) => s.filter((x) => x.id !== id));
+    toast.success("Sessão encerrada. O acesso naquele aparelho será desconectado em instantes.");
+  }
+
+  async function handleRevogarOutrasSessoes() {
+    const res = await fetch("/api/auth/sessions", { method: "DELETE" });
+    if (!res.ok) { toast.error(await readApiError(res, "Erro ao encerrar as sessões.")); return; }
+    await carregarSessoes();
+    toast.success("Pronto. As outras sessões serão desconectadas em instantes.");
+  }
 
   async function handleChangePassword(e: React.FormEvent) {
     e.preventDefault();
@@ -1018,6 +1048,65 @@ function SegurancaTab({ userRole }: { userRole: string }) {
                 {mfaSaving ? "Aguarde..." : "Configurar MFA"}
               </Button>
             </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Sessões ativas */}
+      <Card className="border-0 shadow-sm">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between gap-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <MonitorSmartphone className="h-4 w-4 text-muted-foreground" />
+              Sessões ativas
+            </CardTitle>
+            {sessoes.filter((s) => !s.atual).length > 0 && (
+              <Button variant="outline" size="sm" className="shrink-0" onClick={handleRevogarOutrasSessoes}>
+                Sair dos outros aparelhos
+              </Button>
+            )}
+          </div>
+          <CardDescription className="text-sm">
+            Onde sua conta está conectada agora. Não reconhece um acesso? Encerre-o e troque a senha.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="pb-6">
+          {sessoesLoading ? (
+            <p className="text-sm text-muted-foreground">Carregando...</p>
+          ) : sessoes.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhuma sessão ativa registrada.</p>
+          ) : (
+            <ul className="divide-y divide-border/60">
+              {sessoes.map((s) => (
+                <li key={s.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <span className="flex items-center gap-2 min-w-0">
+                    <MonitorSmartphone className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 truncate text-foreground">
+                      {s.label ?? "Dispositivo"}
+                      {s.ip && s.ip !== "unknown" && <span className="text-muted-foreground"> · {s.ip}</span>}
+                      <span className="text-muted-foreground">
+                        {" "}· ativo em {format(parseISO(s.lastSeenAt), "dd/MM 'às' HH:mm", { locale: ptBR })}
+                      </span>
+                    </span>
+                    {s.atual && (
+                      <Badge variant="outline" className="shrink-0 text-[10px] bg-emerald-50 text-emerald-700 border-emerald-200 gap-1">
+                        <CheckCircle2 className="h-3 w-3" />
+                        Este aparelho
+                      </Badge>
+                    )}
+                  </span>
+                  {!s.atual && (
+                    <button
+                      type="button"
+                      onClick={() => handleRevogarSessao(s.id)}
+                      className="shrink-0 text-xs text-destructive hover:underline"
+                    >
+                      Encerrar
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
           )}
         </CardContent>
       </Card>
