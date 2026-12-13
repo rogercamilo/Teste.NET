@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { uniqueOrgName, uniqueEmail, TEST_PASSWORD, deleteOrgByName, disconnect } from "./helpers/db";
-import { acceptCookies } from "./helpers/ui";
+import { acceptCookies, completeMfaEnrollment } from "./helpers/ui";
 
 const orgNome = uniqueOrgName();
 const adminEmail = uniqueEmail("admin");
@@ -70,6 +70,9 @@ test("registro + onboarding com terminologia em branco conclui no dashboard", as
   await page.fill("#grupoFormacaoNome", "Grupo E2E");
   await page.getByRole("button", { name: /Concluir/ }).click();
 
-  await page.waitForURL("**/dashboard");
+  // O 1º usuário da org é administrador (gestão) → MFA obrigatório: o gate leva
+  // ao enrolamento "Proteja seu acesso" como passo final do onboarding. Conclui
+  // o MFA e então chega ao dashboard.
+  await completeMfaEnrollment(page);
   expect(page.url()).toContain("/dashboard");
 });

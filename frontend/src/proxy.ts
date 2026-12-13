@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { jwtVerify, decodeJwt } from "jose";
 import { portalHomeFor, type PortalAudiencia } from "@/lib/portal-routes";
-import { FORMADOR_PEDAGOGICO_ROTAS_BLOQUEADAS } from "@/types";
+import { FORMADOR_PEDAGOGICO_ROTAS_BLOQUEADAS, mfaObrigatorio } from "@/types";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -347,6 +347,39 @@ export default auth(async function proxy(req) {
     );
   }
 
+  // ── MFA OBRIGATÓRIO (gestão + super_admin) ───────────────────────────────────
+  // Quem precisa de MFA e ainda não ativou é levado à tela de configuração, que
+  // bloqueia o resto da plataforma até concluir (espelha o padrão de
+  // primeiroAcesso). A exigência vem do PAPEL; para o super_admin é de nível-
+  // plataforma, sem qualquer relação com config de tenant. Roda ANTES dos
+  // redirects de confinamento de papel para vencê-los (o setup é isento deles).
+  const MFA_SETUP_PREFIX = "/seguranca/mfa";
+  const mfaAtivo = (req.auth?.user as { mfaEnabled?: boolean } | undefined)?.mfaEnabled === true;
+  // Isenções do gate: (1) o próprio fluxo de enrolamento e as rotas de auth/MFA;
+  // (2) o ONBOARDING — que vem ANTES do MFA (o admin novo primeiro configura a
+  // org; o gate só o pega ao entrar no app). Sem isso, o gate interceptaria o
+  // onboarding e o admin nunca conseguiria concluí-lo. Lista mínima = a página do
+  // wizard + as 3 APIs que ele chama (+ upload de logo).
+  const isMfaExempt =
+    pathname.startsWith(MFA_SETUP_PREFIX) ||
+    pathname.startsWith("/api/auth/") ||
+    pathname === "/onboarding" ||
+    pathname.startsWith("/onboarding/") ||
+    pathname.startsWith("/api/organizacao") ||
+    pathname.startsWith("/api/grupos-formacao") ||
+    pathname.startsWith("/api/stripe/checkout") ||
+    pathname.startsWith("/api/imagens");
+  if (isLoggedIn && mfaObrigatorio(role) && !mfaAtivo && !isMfaExempt) {
+    if (pathname.startsWith("/api/")) {
+      return new NextResponse(
+        JSON.stringify({ error: "Configure a verificação em dois fatores para continuar." }),
+        { status: 403, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    return NextResponse.redirect(new URL(MFA_SETUP_PREFIX, req.url));
+  }
+  // ─────────────────────────────────────────────────────────────────────────────
+
   // Protege /super-admin — apenas super_admin pode acessar
   if (pathname.startsWith("/super-admin") && role !== "super_admin") {
     return NextResponse.redirect(new URL("/dashboard", req.url));
@@ -377,7 +410,8 @@ export default auth(async function proxy(req) {
     role === "super_admin" &&
     !isPublic &&
     !pathname.startsWith("/api/") &&
-    !pathname.startsWith("/super-admin")
+    !pathname.startsWith("/super-admin") &&
+    !pathname.startsWith("/seguranca/mfa") // isento: tela de MFA obrigatório
   ) {
     return NextResponse.redirect(new URL("/super-admin", req.url));
   }

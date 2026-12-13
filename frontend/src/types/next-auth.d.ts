@@ -11,6 +11,7 @@ declare module "next-auth" {
       grupoFormacaoId: string | null;
       organizacaoId: string | null;
       primeiroAcesso: boolean;
+      mfaEnabled: boolean;
     };
   }
 }

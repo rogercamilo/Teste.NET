@@ -8,6 +8,8 @@ import { authConfig } from "@/auth.config";
 import { limiters } from "@/lib/rate-limit";
 import { getClientIp, logAction, logError } from "@/lib/audit-log";
 import { verifyTotpToken } from "@/lib/totp";
+import { consumirCodigoRecuperacao } from "@/lib/mfa-recovery";
+import { lerCookie, verificarDispositivoConfiavel, TRUSTED_COOKIE } from "@/lib/trusted-device";
 
 class MFARequiredError extends CredentialsSignin {
   code = "MFARequired";
@@ -81,12 +83,27 @@ const providers: NextAuthConfig["providers"] = [
         }
 
         if (user.mfaEnabled === true) {
-          const totpCode = credentials.totp as string | undefined;
-          if (!totpCode) throw new MFARequiredError();
-          if (!user.mfaSecret || !await verifyTotpToken(totpCode, user.mfaSecret)) {
-            await recordLoginFailure(user.id);
-            logAction("login_failure", user.id, ip, { reason: "invalid_mfa" }, user.organizacaoId);
-            return null;
+          // Dispositivo confiável: se o cookie bater com um registro válido deste
+          // usuário, pula o 2º fator (reduz atrito sem abrir mão do MFA).
+          const trustedToken = request ? lerCookie(request as Request, TRUSTED_COOKIE) : undefined;
+          const dispositivoConfiavel = trustedToken
+            ? await verificarDispositivoConfiavel(user.id, trustedToken)
+            : false;
+
+          if (!dispositivoConfiavel) {
+            const totpCode = credentials.totp as string | undefined;
+            if (!totpCode) throw new MFARequiredError();
+            // Aceita o código do app autenticador OU um código de recuperação (uso único).
+            const okTotp = !!user.mfaSecret && (await verifyTotpToken(totpCode, user.mfaSecret));
+            const okRecovery = !okTotp && (await consumirCodigoRecuperacao(user.id, totpCode));
+            if (!okTotp && !okRecovery) {
+              await recordLoginFailure(user.id);
+              logAction("login_failure", user.id, ip, { reason: "invalid_mfa" }, user.organizacaoId);
+              return null;
+            }
+            if (okRecovery) {
+              logAction("mfa_recovery_used", user.id, ip, {}, user.organizacaoId);
+            }
           }
         }
 
@@ -99,6 +116,7 @@ const providers: NextAuthConfig["providers"] = [
           organizacaoId: user.organizacaoId,
           primeiroAcesso: user.primeiroAcesso ?? false,
           passwordChangedAt: user.passwordChangedAt?.getTime() ?? null,
+          mfaEnabled: user.mfaEnabled ?? false,
         };
       } catch (err) {
         // Erros de CONTROLE DE FLUXO (MFA exigido, rate-limit/bloqueio de conta) não são
@@ -161,6 +179,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.organizacaoId = dbUser.organizacaoId;
             token.primeiroAcesso = dbUser.primeiroAcesso ?? false;
             token.passwordChangedAt = dbUser.passwordChangedAt?.getTime() ?? null;
+            token.mfaEnabled = dbUser.mfaEnabled ?? false;
           } else {
             // Google user sem registo na BD → acesso negado
             throw new Error("Utilizador não autorizado. Solicite um convite para aceder à plataforma.");
@@ -174,6 +193,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             (user as { primeiroAcesso?: boolean }).primeiroAcesso ?? false;
           token.passwordChangedAt =
             (user as { passwordChangedAt?: number | null }).passwordChangedAt ?? null;
+          token.mfaEnabled =
+            (user as { mfaEnabled?: boolean }).mfaEnabled ?? false;
         }
       } else if (trigger === "update" && token.id) {
         // Atualização explícita da sessão (useSession().update()), disparada logo após o
@@ -187,6 +208,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.role = dbUser.perfil;
         token.organizacaoId = dbUser.organizacaoId;
         token.passwordChangedAt = dbUser.passwordChangedAt?.getTime() ?? null;
+        token.mfaEnabled = dbUser.mfaEnabled ?? false;
         token._lastDbCheck = Date.now();
       } else if (token.id) {
         // Periodically re-validate the token against the DB (throttled to 30s intervals).
@@ -211,6 +233,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.grupoFormacaoId = dbUser.grupoFormacaoId ?? null;
           token.role = dbUser.perfil;
           token.organizacaoId = dbUser.organizacaoId;
+          token.mfaEnabled = dbUser.mfaEnabled ?? false;
           token._lastDbCheck = now;
         }
       }
@@ -226,6 +249,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.organizacaoId as string | null;
         (session.user as { primeiroAcesso?: boolean }).primeiroAcesso =
           token.primeiroAcesso as boolean;
+        (session.user as { mfaEnabled?: boolean }).mfaEnabled =
+          token.mfaEnabled as boolean;
       }
       return session;
     },

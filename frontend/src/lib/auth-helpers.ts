@@ -6,6 +6,7 @@
   organizacaoId?: string;
   grupoFormacaoId?: string | null;
   primeiroAcesso?: boolean;
+  mfaEnabled?: boolean;
 };
 
-export { isGestao, isAdminOrAbove, podeElaborarConteudo, isPerfilGestaoElevado, podeGerenciarGestao } from "@/types";
+export { isGestao, isAdminOrAbove, podeElaborarConteudo, isPerfilGestaoElevado, podeGerenciarGestao, mfaObrigatorio } from "@/types";

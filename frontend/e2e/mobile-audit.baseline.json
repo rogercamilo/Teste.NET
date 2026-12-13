@@ -291,7 +291,8 @@
       "a:\"Termos\"",
       "button:\"Cookies\"",
       "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\""
+      "button:\"Ativar tema escuro\"",
+      "button:\"Gerar novos\""
     ]
   },
   "mobile-android|/dashboard": {
@@ -555,7 +556,8 @@
       "a:\"Termos\"",
       "button:\"Cookies\"",
       "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\""
+      "button:\"Ativar tema escuro\"",
+      "button:\"Gerar novos\""
     ]
   }
 }
