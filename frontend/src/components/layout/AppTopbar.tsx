@@ -46,16 +46,16 @@ export function AppTopbar({ role, grupoFormacaoId }: { role: string; grupoFormac
       <SidebarTrigger className="-ml-1 size-11" />
       <Separator orientation="vertical" className="h-4 mx-1" />
 
-      <Breadcrumb>
-        <BreadcrumbList>
+      <Breadcrumb className="min-w-0">
+        <BreadcrumbList className="min-w-0 flex-nowrap">
           {breadcrumbs.map((crumb, index) => {
             const isLast = index === breadcrumbs.length - 1;
             return (
               <Fragment key={`${crumb.href}-${index}`}>
                 {index > 0 && <BreadcrumbSeparator className="hidden md:block" />}
-                <BreadcrumbItem className={!isLast ? "hidden md:block" : undefined}>
+                <BreadcrumbItem className={!isLast ? "hidden md:block" : "min-w-0"}>
                   {isLast ? (
-                    <BreadcrumbPage className="text-sm font-medium text-foreground">
+                    <BreadcrumbPage className="truncate text-sm font-medium text-foreground">
                       {crumb.label}
                     </BreadcrumbPage>
                   ) : (
@@ -73,7 +73,7 @@ export function AppTopbar({ role, grupoFormacaoId }: { role: string; grupoFormac
         </BreadcrumbList>
       </Breadcrumb>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-1 sm:gap-2">
         <button
           type="button"
           onClick={() => setCmdOpen(true)}
