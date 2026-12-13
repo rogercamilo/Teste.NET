@@ -10,6 +10,7 @@ import { getClientIp, logAction, logError } from "@/lib/audit-log";
 import { verifyTotpToken } from "@/lib/totp";
 import { consumirCodigoRecuperacao } from "@/lib/mfa-recovery";
 import { lerCookie, verificarDispositivoConfiavel, TRUSTED_COOKIE } from "@/lib/trusted-device";
+import { criarSessao, sessaoAtiva } from "@/lib/sessions";
 
 class MFARequiredError extends CredentialsSignin {
   code = "MFARequired";
@@ -110,6 +111,14 @@ const providers: NextAuthConfig["providers"] = [
         // Acesso bem-sucedido — alimenta o "Histórico de acessos" (aba Segurança).
         logAction("login_success", user.id, ip, { mfa: user.mfaEnabled ? "sim" : "nao" }, user.organizacaoId);
 
+        // Registra a sessão ativa (logout remoto); o id vira o sid no token.
+        const sid = await criarSessao(
+          user.id,
+          user.organizacaoId,
+          request ? (request as Request).headers.get("user-agent") : null,
+          ip,
+        );
+
         return {
           id: user.id,
           name: user.nome,
@@ -120,6 +129,7 @@ const providers: NextAuthConfig["providers"] = [
           primeiroAcesso: user.primeiroAcesso ?? false,
           passwordChangedAt: user.passwordChangedAt?.getTime() ?? null,
           mfaEnabled: user.mfaEnabled ?? false,
+          sid,
         };
       } catch (err) {
         // Erros de CONTROLE DE FLUXO (MFA exigido, rate-limit/bloqueio de conta) não são
@@ -183,6 +193,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.primeiroAcesso = dbUser.primeiroAcesso ?? false;
             token.passwordChangedAt = dbUser.passwordChangedAt?.getTime() ?? null;
             token.mfaEnabled = dbUser.mfaEnabled ?? false;
+            token.sid = await criarSessao(dbUser.id, dbUser.organizacaoId, null, null);
           } else {
             // Google user sem registo na BD → acesso negado
             throw new Error("Utilizador não autorizado. Solicite um convite para aceder à plataforma.");
@@ -198,6 +209,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             (user as { passwordChangedAt?: number | null }).passwordChangedAt ?? null;
           token.mfaEnabled =
             (user as { mfaEnabled?: boolean }).mfaEnabled ?? false;
+          token.sid = (user as { sid?: string }).sid;
         }
       } else if (trigger === "update" && token.id) {
         // Atualização explícita da sessão (useSession().update()), disparada logo após o
@@ -232,6 +244,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             return null;
           }
 
+          // Sessão revogada remotamente? (só invalida se o token TEM sid — tokens
+          // legados, emitidos antes deste recurso, seguem válidos até expirar.)
+          const sid = token.sid as string | undefined;
+          if (sid && !(await sessaoAtiva(sid, dbUser.id))) {
+            return null;
+          }
+
           token.primeiroAcesso = dbUser.primeiroAcesso ?? false;
           token.grupoFormacaoId = dbUser.grupoFormacaoId ?? null;
           token.role = dbUser.perfil;
@@ -254,6 +273,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.primeiroAcesso as boolean;
         (session.user as { mfaEnabled?: boolean }).mfaEnabled =
           token.mfaEnabled as boolean;
+        (session.user as { sid?: string }).sid = token.sid as string | undefined;
       }
       return session;
     },
