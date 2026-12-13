@@ -8,6 +8,8 @@ import { authConfig } from "@/auth.config";
 import { limiters } from "@/lib/rate-limit";
 import { getClientIp, logAction, logError } from "@/lib/audit-log";
 import { verifyTotpToken } from "@/lib/totp";
+import { consumirCodigoRecuperacao } from "@/lib/mfa-recovery";
+import { lerCookie, verificarDispositivoConfiavel, TRUSTED_COOKIE } from "@/lib/trusted-device";
 
 class MFARequiredError extends CredentialsSignin {
   code = "MFARequired";
@@ -81,12 +83,27 @@ const providers: NextAuthConfig["providers"] = [
         }
 
         if (user.mfaEnabled === true) {
-          const totpCode = credentials.totp as string | undefined;
-          if (!totpCode) throw new MFARequiredError();
-          if (!user.mfaSecret || !await verifyTotpToken(totpCode, user.mfaSecret)) {
-            await recordLoginFailure(user.id);
-            logAction("login_failure", user.id, ip, { reason: "invalid_mfa" }, user.organizacaoId);
-            return null;
+          // Dispositivo confiável: se o cookie bater com um registro válido deste
+          // usuário, pula o 2º fator (reduz atrito sem abrir mão do MFA).
+          const trustedToken = request ? lerCookie(request as Request, TRUSTED_COOKIE) : undefined;
+          const dispositivoConfiavel = trustedToken
+            ? await verificarDispositivoConfiavel(user.id, trustedToken)
+            : false;
+
+          if (!dispositivoConfiavel) {
+            const totpCode = credentials.totp as string | undefined;
+            if (!totpCode) throw new MFARequiredError();
+            // Aceita o código do app autenticador OU um código de recuperação (uso único).
+            const okTotp = !!user.mfaSecret && (await verifyTotpToken(totpCode, user.mfaSecret));
+            const okRecovery = !okTotp && (await consumirCodigoRecuperacao(user.id, totpCode));
+            if (!okTotp && !okRecovery) {
+              await recordLoginFailure(user.id);
+              logAction("login_failure", user.id, ip, { reason: "invalid_mfa" }, user.organizacaoId);
+              return null;
+            }
+            if (okRecovery) {
+              logAction("mfa_recovery_used", user.id, ip, {}, user.organizacaoId);
+            }
           }
         }
 

@@ -4,6 +4,7 @@ import { findById, updateUser } from "@/lib/users-store";
 import { verifyTotpToken } from "@/lib/totp";
 import { logAction, getClientIp } from "@/lib/audit-log";
 import { limiters } from "@/lib/rate-limit";
+import { regenerarCodigosRecuperacao } from "@/lib/mfa-recovery";
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -46,7 +47,10 @@ export async function POST(request: Request) {
   }
 
   await updateUser(userId, { mfaEnabled: true, mfaSecretExpiresAt: null, organizacaoId });
+  // Rede de segurança: gera os códigos de recuperação e os devolve UMA vez
+  // (nunca persistidos em claro) para o usuário guardar.
+  const recoveryCodes = await regenerarCodigosRecuperacao(userId, organizacaoId);
   logAction("mfa_enabled", userId, getClientIp(request), {}, organizacaoId);
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, recoveryCodes });
 }
