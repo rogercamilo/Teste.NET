@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +25,6 @@ export default function MfaEnrollmentClient({
   email: string;
   destino: string;
 }) {
-  const router = useRouter();
   const { update } = useSession();
 
   const [etapa, setEtapa] = useState<Etapa>("intro");
@@ -107,10 +105,12 @@ export default function MfaEnrollmentClient({
 
   async function concluir() {
     setLoading(true);
-    // Atualiza a sessão para o token refletir mfaEnabled=true e o gate liberar.
-    await update();
-    router.push(destino);
-    router.refresh();
+    // Força o refresh do token: update() SEM argumento no NextAuth v5 só refaz o
+    // fetch da sessão — NÃO dispara o branch trigger==="update" do jwt que relê o
+    // banco. Passar um objeto força o POST e o re-read (mfaEnabled→true). Depois,
+    // navegação REAL (o proxy relê o cookie novo e libera o destino).
+    await update({ mfaJustEnabled: true });
+    window.location.assign(destino);
   }
 
   return (

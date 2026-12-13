@@ -30,6 +30,11 @@ export async function testTotp(): Promise<string> {
   return _totp.generate({ secret: TEST_MFA_SECRET });
 }
 
+/** Código TOTP para um secret arbitrário (ex.: o gerado no enrolamento real). */
+export async function totpFor(secret: string): Promise<string> {
+  return _totp.generate({ secret });
+}
+
 /** Campos para semear um usuário de gestão com MFA ativo (passa o gate). */
 export function mfaGestaoFields() {
   return { mfaEnabled: true, mfaSecret: TEST_MFA_SECRET } as const;
