@@ -5,6 +5,8 @@
     ],
     "tap": [
       "span:\"Dashboard\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "a:\"Ver Agenda\"",
       "a:\"Nova Formação\"",
       "a:\"Ver agenda\"",
@@ -21,6 +23,8 @@
     ],
     "tap": [
       "span:\"Agenda\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Agendar evento\"",
       "button:\"Formações\"",
       "button:\"Meus compromissos\"",
@@ -69,6 +73,8 @@
     "axe": [],
     "tap": [
       "span:\"Relatórios\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
       "button:\"Cookies\""
@@ -78,6 +84,8 @@
     "axe": [],
     "tap": [
       "span:\"Grupo de Formaçãos\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "a:\"Nova Grupo de Formação\"",
       "input:\"Buscar grupo de formação\"",
       "a:\"Criar grupo de formação\"",
@@ -92,6 +100,8 @@
     ],
     "tap": [
       "span:\"Formandos\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Novo Formando\"",
       "input:\"Buscar por nome ou e-mail\"",
       "button:\"Filtrar por etapa formativa\"",
@@ -114,6 +124,8 @@
     "axe": [],
     "tap": [
       "span:\"Auditoria Documental\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Atualizar\"",
       "input:\"Buscar por nome ou formando\"",
       "button:\"Filtrar por tipo de documento\"",
@@ -126,6 +138,8 @@
     "axe": [],
     "tap": [
       "span:\"Jornada Vocacional\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Atualizar\"",
       "input:\"Buscar por formando ou tipo de processo\"",
       "button:\"Filtrar por tipo de processo\"",
@@ -140,6 +154,8 @@
     "axe": [],
     "tap": [
       "span:\"Módulo Vocacional\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Nova turma\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
@@ -150,6 +166,8 @@
     "axe": [],
     "tap": [
       "span:\"Formação Específica\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Nova formação\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
@@ -160,6 +178,8 @@
     "axe": [],
     "tap": [
       "span:\"Livro de Registro\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Abrir Tomo\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
@@ -170,6 +190,8 @@
     "axe": [],
     "tap": [
       "span:\"Livro de Promessas\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
       "button:\"Cookies\""
@@ -182,6 +204,8 @@
     ],
     "tap": [
       "span:\"Documentos Eclesiásticos\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "input:\"(sem nome)\"",
       "button:\"Admissão\"",
       "button:\"Pastorais\"",
@@ -202,6 +226,8 @@
     "axe": [],
     "tap": [
       "span:\"Planos Formativos\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Novo Plano\"",
       "input:\"Buscar plano\"",
       "button:\"Criar plano\"",
@@ -214,6 +240,8 @@
     "axe": [],
     "tap": [
       "span:\"Grades Formativas\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Nova Grade\"",
       "button:\"Criar grade\"",
       "a:\"Privacidade\"",
@@ -225,6 +253,8 @@
     "axe": [],
     "tap": [
       "span:\"Formações\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Nova Formação\"",
       "input:\"Buscar por tema\"",
       "button:\"Filtrar por etapa formativa\"",
@@ -244,6 +274,8 @@
     ],
     "tap": [
       "span:\"Configurações\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Integração Fidellis (dízimo/ofer\"",
       "button:\"Perfil\"",
       "button:\"Usuários\"",
@@ -268,6 +300,8 @@
     ],
     "tap": [
       "span:\"Dashboard\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "a:\"Ver Agenda\"",
       "a:\"Nova Formação\"",
       "a:\"Ver agenda\"",
@@ -284,6 +318,8 @@
     ],
     "tap": [
       "span:\"Agenda\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Agendar evento\"",
       "button:\"Formações\"",
       "button:\"Meus compromissos\"",
@@ -301,6 +337,8 @@
     "axe": [],
     "tap": [
       "span:\"Relatórios\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
       "button:\"Cookies\""
@@ -310,6 +348,8 @@
     "axe": [],
     "tap": [
       "span:\"Grupo de Formaçãos\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "a:\"Nova Grupo de Formação\"",
       "input:\"Buscar grupo de formação\"",
       "a:\"Criar grupo de formação\"",
@@ -324,6 +364,8 @@
     ],
     "tap": [
       "span:\"Formandos\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Novo Formando\"",
       "input:\"Buscar por nome ou e-mail\"",
       "button:\"Filtrar por etapa formativa\"",
@@ -346,6 +388,8 @@
     "axe": [],
     "tap": [
       "span:\"Auditoria Documental\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Atualizar\"",
       "input:\"Buscar por nome ou formando\"",
       "button:\"Filtrar por tipo de documento\"",
@@ -358,6 +402,8 @@
     "axe": [],
     "tap": [
       "span:\"Jornada Vocacional\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Atualizar\"",
       "input:\"Buscar por formando ou tipo de processo\"",
       "button:\"Filtrar por tipo de processo\"",
@@ -372,6 +418,8 @@
     "axe": [],
     "tap": [
       "span:\"Módulo Vocacional\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Nova turma\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
@@ -382,6 +430,8 @@
     "axe": [],
     "tap": [
       "span:\"Formação Específica\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Nova formação\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
@@ -392,6 +442,8 @@
     "axe": [],
     "tap": [
       "span:\"Livro de Registro\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Abrir Tomo\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
@@ -402,29 +454,19 @@
     "axe": [],
     "tap": [
       "span:\"Livro de Promessas\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
       "button:\"Cookies\""
     ]
   },
   "mobile-android|/vitrine": {
-    "axe": [
-      "color-contrast",
-      "link-name"
-    ],
+    "axe": [],
     "tap": [
       "span:\"Documentos Eclesiásticos\"",
-      "input:\"(sem nome)\"",
-      "button:\"Admissão\"",
-      "button:\"Pastorais\"",
-      "button:\"Declaração\"",
-      "button:\"Políticas\"",
-      "button:\"Cerimonial\"",
-      "button:\"Consagração\"",
-      "button:\"Renovação\"",
-      "button:\"Parecer\"",
-      "a:\"Configurações\"",
-      "a:\"Abrir\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
       "button:\"Cookies\""
@@ -434,6 +476,8 @@
     "axe": [],
     "tap": [
       "span:\"Planos Formativos\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Novo Plano\"",
       "input:\"Buscar plano\"",
       "button:\"Criar plano\"",
@@ -446,6 +490,8 @@
     "axe": [],
     "tap": [
       "span:\"Grades Formativas\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Nova Grade\"",
       "button:\"Criar grade\"",
       "a:\"Privacidade\"",
@@ -457,6 +503,8 @@
     "axe": [],
     "tap": [
       "span:\"Formações\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Nova Formação\"",
       "input:\"Buscar por tema\"",
       "button:\"Filtrar por etapa formativa\"",
@@ -476,6 +524,8 @@
     ],
     "tap": [
       "span:\"Configurações\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\"",
       "button:\"Integração Fidellis (dízimo/ofer\"",
       "button:\"Perfil\"",
       "button:\"Usuários\"",
@@ -488,7 +538,6 @@
       "button:\"(sem nome)\"",
       "button:\"Alterar senha\"",
       "a:\"Leia mais nos Termos de Uso →\"",
-      "button:\"Configurar MFA\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
       "button:\"Cookies\""
