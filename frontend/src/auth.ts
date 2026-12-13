@@ -107,6 +107,9 @@ const providers: NextAuthConfig["providers"] = [
           }
         }
 
+        // Acesso bem-sucedido — alimenta o "Histórico de acessos" (aba Segurança).
+        logAction("login_success", user.id, ip, { mfa: user.mfaEnabled ? "sim" : "nao" }, user.organizacaoId);
+
         return {
           id: user.id,
           name: user.nome,
