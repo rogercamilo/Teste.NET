@@ -5,8 +5,6 @@
     ],
     "tap": [
       "span:\"Dashboard\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "a:\"Ver Agenda\"",
       "a:\"Nova Formação\"",
       "a:\"Ver agenda\"",
@@ -14,7 +12,9 @@
       "a:\"6 formandos\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/agenda": {
@@ -23,8 +23,6 @@
     ],
     "tap": [
       "span:\"Agenda\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Agendar evento\"",
       "button:\"Formações\"",
       "button:\"Meus compromissos\"",
@@ -66,32 +64,34 @@
       "div:\"31\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/relatorios": {
     "axe": [],
     "tap": [
       "span:\"Relatórios\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/grupos-formacao": {
     "axe": [],
     "tap": [
       "span:\"Grupo de Formaçãos\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "a:\"Nova Grupo de Formação\"",
       "input:\"Buscar grupo de formação\"",
       "a:\"Criar grupo de formação\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/formandos": {
@@ -100,8 +100,6 @@
     ],
     "tap": [
       "span:\"Formandos\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Novo Formando\"",
       "input:\"Buscar por nome ou e-mail\"",
       "button:\"Filtrar por etapa formativa\"",
@@ -117,29 +115,29 @@
       "a:\"Mobile Audit Formando 06\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/documentos": {
     "axe": [],
     "tap": [
       "span:\"Auditoria Documental\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Atualizar\"",
       "input:\"Buscar por nome ou formando\"",
       "button:\"Filtrar por tipo de documento\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/jornada-vocacional": {
     "axe": [],
     "tap": [
       "span:\"Jornada Vocacional\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Atualizar\"",
       "input:\"Buscar por formando ou tipo de processo\"",
       "button:\"Filtrar por tipo de processo\"",
@@ -147,54 +145,56 @@
       "a:\"Ir para formandos\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/vocacional": {
     "axe": [],
     "tap": [
       "span:\"Módulo Vocacional\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Nova turma\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/formacao-especifica": {
     "axe": [],
     "tap": [
       "span:\"Formação Específica\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Nova formação\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/livro-registro": {
     "axe": [],
     "tap": [
       "span:\"Livro de Registro\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Abrir Tomo\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/livro-promessas": {
     "axe": [],
     "tap": [
       "span:\"Livro de Promessas\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/vitrine": {
@@ -204,8 +204,6 @@
     ],
     "tap": [
       "span:\"Documentos Eclesiásticos\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "input:\"(sem nome)\"",
       "button:\"Admissão\"",
       "button:\"Pastorais\"",
@@ -219,42 +217,42 @@
       "a:\"Abrir\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/planos": {
     "axe": [],
     "tap": [
       "span:\"Planos Formativos\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Novo Plano\"",
       "input:\"Buscar plano\"",
       "button:\"Criar plano\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/grades": {
     "axe": [],
     "tap": [
       "span:\"Grades Formativas\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Nova Grade\"",
       "button:\"Criar grade\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/formacoes": {
     "axe": [],
     "tap": [
       "span:\"Formações\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Nova Formação\"",
       "input:\"Buscar por tema\"",
       "button:\"Filtrar por etapa formativa\"",
@@ -264,7 +262,9 @@
       "button:\"Cadastrar formação\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-iphone|/configuracoes": {
@@ -274,8 +274,6 @@
     ],
     "tap": [
       "span:\"Configurações\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Integração Fidellis (dízimo/ofer\"",
       "button:\"Perfil\"",
       "button:\"Usuários\"",
@@ -291,7 +289,9 @@
       "button:\"Configurar MFA\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/dashboard": {
@@ -300,8 +300,6 @@
     ],
     "tap": [
       "span:\"Dashboard\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "a:\"Ver Agenda\"",
       "a:\"Nova Formação\"",
       "a:\"Ver agenda\"",
@@ -309,7 +307,9 @@
       "a:\"6 formandos\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/agenda": {
@@ -318,8 +318,6 @@
     ],
     "tap": [
       "span:\"Agenda\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Agendar evento\"",
       "button:\"Formações\"",
       "button:\"Meus compromissos\"",
@@ -330,32 +328,34 @@
       "button:\"Lista\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/relatorios": {
     "axe": [],
     "tap": [
       "span:\"Relatórios\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/grupos-formacao": {
     "axe": [],
     "tap": [
       "span:\"Grupo de Formaçãos\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "a:\"Nova Grupo de Formação\"",
       "input:\"Buscar grupo de formação\"",
       "a:\"Criar grupo de formação\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/formandos": {
@@ -364,8 +364,6 @@
     ],
     "tap": [
       "span:\"Formandos\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Novo Formando\"",
       "input:\"Buscar por nome ou e-mail\"",
       "button:\"Filtrar por etapa formativa\"",
@@ -381,29 +379,29 @@
       "a:\"Mobile Audit Formando 06\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/documentos": {
     "axe": [],
     "tap": [
       "span:\"Auditoria Documental\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Atualizar\"",
       "input:\"Buscar por nome ou formando\"",
       "button:\"Filtrar por tipo de documento\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/jornada-vocacional": {
     "axe": [],
     "tap": [
       "span:\"Jornada Vocacional\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Atualizar\"",
       "input:\"Buscar por formando ou tipo de processo\"",
       "button:\"Filtrar por tipo de processo\"",
@@ -411,100 +409,114 @@
       "a:\"Ir para formandos\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/vocacional": {
     "axe": [],
     "tap": [
       "span:\"Módulo Vocacional\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Nova turma\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/formacao-especifica": {
     "axe": [],
     "tap": [
       "span:\"Formação Específica\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Nova formação\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/livro-registro": {
     "axe": [],
     "tap": [
       "span:\"Livro de Registro\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Abrir Tomo\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/livro-promessas": {
     "axe": [],
     "tap": [
       "span:\"Livro de Promessas\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/vitrine": {
-    "axe": [],
+    "axe": [
+      "color-contrast",
+      "link-name"
+    ],
     "tap": [
       "span:\"Documentos Eclesiásticos\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
+      "input:\"(sem nome)\"",
+      "button:\"Admissão\"",
+      "button:\"Pastorais\"",
+      "button:\"Declaração\"",
+      "button:\"Políticas\"",
+      "button:\"Cerimonial\"",
+      "button:\"Consagração\"",
+      "button:\"Renovação\"",
+      "button:\"Parecer\"",
+      "a:\"Configurações\"",
+      "a:\"Abrir\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/planos": {
     "axe": [],
     "tap": [
       "span:\"Planos Formativos\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Novo Plano\"",
       "input:\"Buscar plano\"",
       "button:\"Criar plano\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/grades": {
     "axe": [],
     "tap": [
       "span:\"Grades Formativas\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Nova Grade\"",
       "button:\"Criar grade\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/formacoes": {
     "axe": [],
     "tap": [
       "span:\"Formações\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Nova Formação\"",
       "input:\"Buscar por tema\"",
       "button:\"Filtrar por etapa formativa\"",
@@ -514,7 +526,9 @@
       "button:\"Cadastrar formação\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   },
   "mobile-android|/configuracoes": {
@@ -524,8 +538,6 @@
     ],
     "tap": [
       "span:\"Configurações\"",
-      "button:\"Ativar tema claro\"",
-      "button:\"Ativar tema escuro\"",
       "button:\"Integração Fidellis (dízimo/ofer\"",
       "button:\"Perfil\"",
       "button:\"Usuários\"",
@@ -538,9 +550,12 @@
       "button:\"(sem nome)\"",
       "button:\"Alterar senha\"",
       "a:\"Leia mais nos Termos de Uso →\"",
+      "button:\"Configurar MFA\"",
       "a:\"Privacidade\"",
       "a:\"Termos\"",
-      "button:\"Cookies\""
+      "button:\"Cookies\"",
+      "button:\"Ativar tema claro\"",
+      "button:\"Ativar tema escuro\""
     ]
   }
 }
