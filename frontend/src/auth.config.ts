@@ -44,6 +44,8 @@ export const authConfig = {
           token.grupoFormacaoId as string | null;
         (session.user as { primeiroAcesso?: boolean }).primeiroAcesso =
           token.primeiroAcesso as boolean;
+        (session.user as { mfaEnabled?: boolean }).mfaEnabled =
+          token.mfaEnabled as boolean;
       }
       return session;
     },

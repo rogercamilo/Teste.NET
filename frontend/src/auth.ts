@@ -99,6 +99,7 @@ const providers: NextAuthConfig["providers"] = [
           organizacaoId: user.organizacaoId,
           primeiroAcesso: user.primeiroAcesso ?? false,
           passwordChangedAt: user.passwordChangedAt?.getTime() ?? null,
+          mfaEnabled: user.mfaEnabled ?? false,
         };
       } catch (err) {
         // Erros de CONTROLE DE FLUXO (MFA exigido, rate-limit/bloqueio de conta) não são
@@ -161,6 +162,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             token.organizacaoId = dbUser.organizacaoId;
             token.primeiroAcesso = dbUser.primeiroAcesso ?? false;
             token.passwordChangedAt = dbUser.passwordChangedAt?.getTime() ?? null;
+            token.mfaEnabled = dbUser.mfaEnabled ?? false;
           } else {
             // Google user sem registo na BD → acesso negado
             throw new Error("Utilizador não autorizado. Solicite um convite para aceder à plataforma.");
@@ -174,6 +176,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             (user as { primeiroAcesso?: boolean }).primeiroAcesso ?? false;
           token.passwordChangedAt =
             (user as { passwordChangedAt?: number | null }).passwordChangedAt ?? null;
+          token.mfaEnabled =
+            (user as { mfaEnabled?: boolean }).mfaEnabled ?? false;
         }
       } else if (trigger === "update" && token.id) {
         // Atualização explícita da sessão (useSession().update()), disparada logo após o
@@ -187,6 +191,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.role = dbUser.perfil;
         token.organizacaoId = dbUser.organizacaoId;
         token.passwordChangedAt = dbUser.passwordChangedAt?.getTime() ?? null;
+        token.mfaEnabled = dbUser.mfaEnabled ?? false;
         token._lastDbCheck = Date.now();
       } else if (token.id) {
         // Periodically re-validate the token against the DB (throttled to 30s intervals).
@@ -211,6 +216,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.grupoFormacaoId = dbUser.grupoFormacaoId ?? null;
           token.role = dbUser.perfil;
           token.organizacaoId = dbUser.organizacaoId;
+          token.mfaEnabled = dbUser.mfaEnabled ?? false;
           token._lastDbCheck = now;
         }
       }
@@ -226,6 +232,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.organizacaoId as string | null;
         (session.user as { primeiroAcesso?: boolean }).primeiroAcesso =
           token.primeiroAcesso as boolean;
+        (session.user as { mfaEnabled?: boolean }).mfaEnabled =
+          token.mfaEnabled as boolean;
       }
       return session;
     },

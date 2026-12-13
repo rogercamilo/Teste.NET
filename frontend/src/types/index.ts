@@ -730,6 +730,18 @@ export function isGestao(role: string | undefined): boolean {
 }
 
 /**
+ * Papéis para quem a verificação em dois fatores (MFA) é OBRIGATÓRIA.
+ * = super_admin (dono da plataforma, exigência de NÍVEL-PLATAFORMA, decoplada de
+ * qualquer config de tenant) + gestão do tenant (administrador, formador_geral,
+ * fundador) — contas com acesso amplo/cruzado, export em massa e gestão de
+ * usuários/cobrança. Formador comunitário e pedagógico seguem opt-in (não aqui),
+ * para não criar barreira a voluntários de campo pouco letrados digitalmente.
+ */
+export function mfaObrigatorio(role: string | undefined): boolean {
+  return role === "super_admin" || isGestao(role);
+}
+
+/**
  * Capacidade de ELABORAR conteúdo formativo (planos, grades, formações).
  * É uma checagem por capacidade, não por nível: além da gestão (Admin/FG), o
  * Formador Pedagógico — especialista de conteúdo — também pode criar/editar,

@@ -399,6 +399,8 @@ model Usuario {
   participacoesAcompanhadas      ParticipacaoVocacional[]   @relation("AcompanhadorParticipacao")
   acompanhamentosRegistrados     AcompanhamentoVocacional[] @relation("AcompanhadorRegistro")
   acompanhamentosFormandoFeitos  AcompanhamentoFormando[]   @relation("AcompanhamentoFormandoFormador")
+  mfaRecoveryCodes               MfaRecoveryCode[]
+  trustedDevices                 TrustedDevice[]
 
   // Unicidade DENTRO da org. A unicidade GLOBAL de e-mail (invariante 1 e-mail = 1 org,
   // exigida pelo login por findByEmailGlobal) é imposta por um índice único PARCIAL em
@@ -408,6 +410,48 @@ model Usuario {
   @@unique([email, organizacaoId])
   @@index([organizacaoId])
   @@index([email])
+}
+
+// ==========================================================
+// MFA — CÓDIGOS DE RECUPERAÇÃO + DISPOSITIVOS CONFIÁVEIS
+// ==========================================================
+
+// Códigos de recuperação de uso único (rede de segurança contra travamento do
+// MFA). Gerados ao ativar o MFA, exibidos 1x e guardados apenas como HASH
+// (scrypt) — nunca em texto. Consumidos marcando usedAt; não são reutilizáveis.
+model MfaRecoveryCode {
+  id            String    @id @default(cuid())
+  organizacaoId String
+  usuarioId     String
+  codeHash      String
+  usedAt        DateTime?
+  criadoEm      DateTime  @default(now())
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@index([organizacaoId, usuarioId])
+}
+
+// Dispositivo confiável ("lembrar deste aparelho"): após verificar o MFA no
+// login, o usuário pode confiar no navegador por ~30 dias, evitando o 2º fator
+// em todo acesso. O cookie httpOnly carrega um token opaco; aqui guardamos só o
+// HASH (sha-256) + expiração. Revogável (deletar a linha) — pela própria conta
+// (Configurações) ou por reset de admin.
+model TrustedDevice {
+  id            String   @id @default(cuid())
+  organizacaoId String
+  usuarioId     String
+  tokenHash     String   @unique
+  label         String? // user-agent resumido, para a pessoa reconhecer o aparelho
+  expiresAt     DateTime
+  lastUsedAt    DateTime @default(now())
+  criadoEm      DateTime @default(now())
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@index([organizacaoId, usuarioId])
 }
 
 // ==========================================================
