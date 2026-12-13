@@ -99,6 +99,7 @@ import {
   XCircle,
   LifeBuoy,
   Smartphone,
+  Lock,
 } from "lucide-react";
 import PlanUsage from "@/components/PlanUsage";
 import StripeUpgrade from "@/components/StripeUpgrade";
@@ -222,6 +223,16 @@ export default function ConfiguracoesClient({
             <User className="h-3.5 w-3.5" />
             Perfil
           </TabsTrigger>
+          <TabsTrigger value="seguranca" className="text-xs h-7 gap-1.5">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Segurança
+          </TabsTrigger>
+          {isGestao && (
+            <TabsTrigger value="privacidade" className="text-xs h-7 gap-1.5">
+              <Lock className="h-3.5 w-3.5" />
+              Privacidade
+            </TabsTrigger>
+          )}
           {isGestao && (
             <TabsTrigger value="usuarios" className="text-xs h-7 gap-1.5">
               <Users className="h-3.5 w-3.5" />
@@ -250,17 +261,15 @@ export default function ConfiguracoesClient({
             <Bell className="h-3.5 w-3.5" />
             Notificações
           </TabsTrigger>
-          {isGestao && (
-            <TabsTrigger value="privacidade" className="text-xs h-7 gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Privacidade
-            </TabsTrigger>
-          )}
         </TabsList>
         </div>
 
         <TabsContent value="perfil" className="mt-4">
           <PerfilTab userId={userId} userName={userName} userEmail={userEmail} userRole={userRole} />
+        </TabsContent>
+
+        <TabsContent value="seguranca" className="mt-4">
+          <SegurancaTab userRole={userRole} />
         </TabsContent>
 
         {isGestao && (
@@ -473,10 +482,115 @@ function PerfilTab({
   userRole: string;
 }) {
   const router = useRouter();
-  const { update } = useSession();
   const { formador } = useTermos();
   const [usuario, setUsuario] = useState<UserPublic | null>(null);
   const [fotoDialogOpen, setFotoDialogOpen] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/users")
+      .then((r) => r.json())
+      .then((users: UserPublic[]) => setUsuario(users.find((u) => u.id === userId) ?? null))
+      .catch(() => {});
+  }, [userId]);
+
+  async function handleFotoChange(foto: string | null) {
+    const res = await fetch("/api/users/me", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ foto }),
+    });
+    if (!res.ok) { toast.error(await readApiError(res, "Erro ao salvar foto.")); return; }
+    const updated: UserPublic = await res.json();
+    setUsuario(updated);
+    toast.success(foto ? "Foto atualizada." : "Foto removida.");
+    // Atualiza o avatar da sidebar (layout server component relê a foto do banco).
+    router.refresh();
+  }
+
+  // Rótulo do perfil vem direto da sessão (prop) para evitar flash: antes era
+  // derivado de um fetch em /api/users e exibia o fallback genérico ("Formador
+  // Comunitário") até a resposta chegar — parecendo dados de outro usuário.
+  const perfilLabel = PERFIL_USUARIO_LABELS[userRole as PerfilUsuario] ?? formador;
+
+  return (
+    <div className="space-y-6">
+      {/* Hero — resumo do perfil + métricas da conta */}
+      <Card className="border-0 shadow-sm">
+        <CardContent className="p-6 sm:p-8">
+          <div className="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+            <div className="flex items-center gap-5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setFotoDialogOpen(true)}
+                className="relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 group/foto rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                title="Alterar foto"
+              >
+                <Avatar className="h-20 w-20 sm:h-24 sm:w-24">
+                  {resolveImageSrc(usuario?.foto) && <AvatarImage src={resolveImageSrc(usuario?.foto)!} alt={userName} />}
+                  <AvatarFallback className="bg-primary/10 text-primary text-2xl font-bold">
+                    {getInitials(userName)}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover/foto:opacity-100 transition-opacity">
+                  <Camera className="h-6 w-6 text-white" />
+                </span>
+              </button>
+              <div className="min-w-0">
+                <h2 className="text-heading text-foreground truncate">{userName}</h2>
+                <p className="text-sm text-muted-foreground truncate">{userEmail}</p>
+                <Badge className="mt-2 bg-primary/10 text-primary border-primary/20 text-xs gap-1.5">
+                  <ShieldCheck className="h-3 w-3" />
+                  {perfilLabel}
+                </Badge>
+              </div>
+            </div>
+
+            {/* Métricas da conta */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:min-w-[560px]">
+              <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">ID de usuário</p>
+                <p className="mt-1 text-sm font-mono font-medium text-foreground truncate">{userId}</p>
+              </div>
+              <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">Perfil de acesso</p>
+                <p className="mt-1 text-sm font-medium text-foreground truncate">{perfilLabel}</p>
+              </div>
+              <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">Status</p>
+                <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Ativo
+                </span>
+              </div>
+              <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
+                <p className="text-xs text-muted-foreground">Membro desde</p>
+                <p className="mt-1 text-sm font-medium text-foreground truncate">
+                  {usuario?.criadoEm ? format(parseISO(usuario.criadoEm), "dd 'de' MMM yyyy", { locale: ptBR }) : "—"}
+                </p>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <ImageCropDialog
+        open={fotoDialogOpen}
+        onOpenChange={setFotoDialogOpen}
+        title="Sua foto"
+        hasImage={!!usuario?.foto}
+        onSave={(key) => handleFotoChange(key)}
+        onRemove={() => handleFotoChange(null)}
+        uploadEndpoint="/api/imagens"
+      />
+    </div>
+  );
+}
+
+/* ─── TAB: SEGURANÇA ────────────────────────────────────────────── */
+
+function SegurancaTab({ userRole }: { userRole: string }) {
+  const router = useRouter();
+  const { update } = useSession();
 
   // Troca de senha
   const [currentPassword, setCurrentPassword] = useState("");
@@ -508,13 +622,6 @@ function PerfilTab({
   const [regenTotp, setRegenTotp] = useState("");
   const mfaEhObrigatorio = mfaObrigatorio(userRole);
 
-  useEffect(() => {
-    fetch("/api/users")
-      .then((r) => r.json())
-      .then((users: UserPublic[]) => setUsuario(users.find((u) => u.id === userId) ?? null))
-      .catch(() => {});
-  }, [userId]);
-
   const carregarMfaStatus = useCallback(() => {
     return fetch("/api/auth/mfa/status")
       .then((r) => r.json())
@@ -529,20 +636,6 @@ function PerfilTab({
   useEffect(() => {
     carregarMfaStatus().finally(() => setMfaLoading(false));
   }, [carregarMfaStatus]);
-
-  async function handleFotoChange(foto: string | null) {
-    const res = await fetch("/api/users/me", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ foto }),
-    });
-    if (!res.ok) { toast.error(await readApiError(res, "Erro ao salvar foto.")); return; }
-    const updated: UserPublic = await res.json();
-    setUsuario(updated);
-    toast.success(foto ? "Foto atualizada." : "Foto removida.");
-    // Atualiza o avatar da sidebar (layout server component relê a foto do banco).
-    router.refresh();
-  }
 
   async function handleChangePassword(e: React.FormEvent) {
     e.preventDefault();
@@ -660,74 +753,24 @@ function PerfilTab({
     finally { setMfaSaving(false); }
   }
 
-  // Rótulo do perfil vem direto da sessão (prop) para evitar flash: antes era
-  // derivado de um fetch em /api/users e exibia o fallback genérico ("Formador
-  // Comunitário") até a resposta chegar — parecendo dados de outro usuário.
-  const perfilLabel = PERFIL_USUARIO_LABELS[userRole as PerfilUsuario] ?? formador;
-
   return (
     <div className="space-y-6">
-      {/* Hero — resumo do perfil + métricas da conta */}
+      {/* Hero da aba */}
       <Card className="border-0 shadow-sm">
         <CardContent className="p-6 sm:p-8">
-          <div className="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
-            <div className="flex items-center gap-5 min-w-0">
-              <button
-                type="button"
-                onClick={() => setFotoDialogOpen(true)}
-                className="relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 group/foto rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                title="Alterar foto"
-              >
-                <Avatar className="h-20 w-20 sm:h-24 sm:w-24">
-                  {resolveImageSrc(usuario?.foto) && <AvatarImage src={resolveImageSrc(usuario?.foto)!} alt={userName} />}
-                  <AvatarFallback className="bg-primary/10 text-primary text-2xl font-bold">
-                    {getInitials(userName)}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover/foto:opacity-100 transition-opacity">
-                  <Camera className="h-6 w-6 text-white" />
-                </span>
-              </button>
-              <div className="min-w-0">
-                <h2 className="text-heading text-foreground truncate">{userName}</h2>
-                <p className="text-sm text-muted-foreground truncate">{userEmail}</p>
-                <Badge className="mt-2 bg-primary/10 text-primary border-primary/20 text-xs gap-1.5">
-                  <ShieldCheck className="h-3 w-3" />
-                  {perfilLabel}
-                </Badge>
-              </div>
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10">
+              <ShieldCheck className="h-6 w-6 text-primary" />
             </div>
-
-            {/* Métricas da conta */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:min-w-[560px]">
-              <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
-                <p className="text-xs text-muted-foreground">ID de usuário</p>
-                <p className="mt-1 text-sm font-mono font-medium text-foreground truncate">{userId}</p>
-              </div>
-              <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
-                <p className="text-xs text-muted-foreground">Perfil de acesso</p>
-                <p className="mt-1 text-sm font-medium text-foreground truncate">{perfilLabel}</p>
-              </div>
-              <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
-                <p className="text-xs text-muted-foreground">Status</p>
-                <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Ativo
-                </span>
-              </div>
-              <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
-                <p className="text-xs text-muted-foreground">Membro desde</p>
-                <p className="mt-1 text-sm font-medium text-foreground truncate">
-                  {usuario?.criadoEm ? format(parseISO(usuario.criadoEm), "dd 'de' MMM yyyy", { locale: ptBR }) : "—"}
-                </p>
-              </div>
+            <div className="min-w-0">
+              <h2 className="text-heading text-foreground">Proteção do seu acesso</h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                Mantenha sua conta segura: uma senha forte e a verificação em duas etapas.
+              </p>
             </div>
           </div>
         </CardContent>
       </Card>
-
-      {/* Segurança — senha, e MFA logo abaixo */}
-      <div className="space-y-6">
 
       {/* Troca de senha */}
       <Card className="border-0 shadow-sm">
@@ -850,8 +893,9 @@ function PerfilTab({
               <p className="text-sm font-medium text-foreground">Para quais perfis</p>
               <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
                 Recomendado a todos. <strong className="text-foreground font-medium">Necessário</strong>{" "}
-                para perfis de gestão — <strong className="text-foreground font-medium">Administrador</strong> e{" "}
-                <strong className="text-foreground font-medium">Formador Geral</strong> — que acessam os
+                para perfis de gestão — <strong className="text-foreground font-medium">Administrador</strong>,{" "}
+                <strong className="text-foreground font-medium">Formador Geral</strong> e{" "}
+                <strong className="text-foreground font-medium">Fundador</strong> — que acessam os
                 dados de toda a comunidade.
               </p>
             </div>
@@ -953,17 +997,37 @@ function PerfilTab({
           )}
         </CardContent>
       </Card>
-      </div>
 
-      <ImageCropDialog
-        open={fotoDialogOpen}
-        onOpenChange={setFotoDialogOpen}
-        title="Sua foto"
-        hasImage={!!usuario?.foto}
-        onSave={(key) => handleFotoChange(key)}
-        onRemove={() => handleFotoChange(null)}
-        uploadEndpoint="/api/imagens"
-      />
+      {/* Perdeu o celular? — orientação em linguagem simples */}
+      {mfaEnabled && (
+        <Card className="border-0 shadow-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <LifeBuoy className="h-4 w-4 text-muted-foreground" />
+              Perdeu o celular?
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pb-6">
+            <ol className="space-y-3 text-sm text-muted-foreground">
+              <li className="flex gap-2.5">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary">1</span>
+                <span>
+                  No login, clique em <strong className="text-foreground font-medium">“usar código de recuperação”</strong>{" "}
+                  e digite um dos códigos que você guardou ao ativar o MFA.
+                </span>
+              </li>
+              <li className="flex gap-2.5">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary">2</span>
+                <span>
+                  Sem os códigos? Peça a outro <strong className="text-foreground font-medium">administrador</strong>{" "}
+                  da sua comunidade para usar <strong className="text-foreground font-medium">“Resetar MFA”</strong>{" "}
+                  (aba Usuários) — você configura um novo no próximo acesso.
+                </span>
+              </li>
+            </ol>
+          </CardContent>
+        </Card>
+      )}
 
       {/* MFA Setup Dialog */}
       <Dialog open={mfaSetupOpen} onOpenChange={(v) => { setMfaSetupOpen(v); if (!v) { setMfaSetupStep("scan"); setMfaSetupTotp(""); } }}>
