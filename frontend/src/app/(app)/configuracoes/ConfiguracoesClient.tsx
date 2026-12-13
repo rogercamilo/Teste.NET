@@ -100,6 +100,7 @@ import {
   LifeBuoy,
   Smartphone,
   Lock,
+  History,
 } from "lucide-react";
 import PlanUsage from "@/components/PlanUsage";
 import StripeUpgrade from "@/components/StripeUpgrade";
@@ -588,6 +589,17 @@ function PerfilTab({
 
 /* ─── TAB: SEGURANÇA ────────────────────────────────────────────── */
 
+// Rótulo + ícone + cor por evento de login (cor SEMPRE com ícone+palavra).
+function eventoLoginInfo(acao: string): { Icon: typeof CheckCircle2; cor: string; rotulo: string } {
+  switch (acao) {
+    case "login_success": return { Icon: CheckCircle2, cor: "text-emerald-600", rotulo: "Acesso realizado" };
+    case "login_failure": return { Icon: XCircle, cor: "text-destructive", rotulo: "Senha incorreta" };
+    case "login_blocked": return { Icon: AlertTriangle, cor: "text-amber-600", rotulo: "Bloqueado (muitas tentativas)" };
+    case "mfa_recovery_used": return { Icon: LifeBuoy, cor: "text-amber-600", rotulo: "Entrou com código de recuperação" };
+    default: return { Icon: History, cor: "text-muted-foreground", rotulo: acao };
+  }
+}
+
 function SegurancaTab({ userRole }: { userRole: string }) {
   const router = useRouter();
   const { update } = useSession();
@@ -621,6 +633,10 @@ function SegurancaTab({ userRole }: { userRole: string }) {
   const [regenDialogOpen, setRegenDialogOpen] = useState(false);
   const [regenTotp, setRegenTotp] = useState("");
   const mfaEhObrigatorio = mfaObrigatorio(userRole);
+  // Histórico de acessos
+  type LoginEvento = { acao: string; ip: string | null; criadoEm: string };
+  const [historico, setHistorico] = useState<LoginEvento[]>([]);
+  const [historicoLoading, setHistoricoLoading] = useState(true);
 
   const carregarMfaStatus = useCallback(() => {
     return fetch("/api/auth/mfa/status")
@@ -636,6 +652,14 @@ function SegurancaTab({ userRole }: { userRole: string }) {
   useEffect(() => {
     carregarMfaStatus().finally(() => setMfaLoading(false));
   }, [carregarMfaStatus]);
+
+  useEffect(() => {
+    fetch("/api/auth/login-history")
+      .then((r) => r.json())
+      .then((data: { eventos?: LoginEvento[] }) => setHistorico(data.eventos ?? []))
+      .catch(() => {})
+      .finally(() => setHistoricoLoading(false));
+  }, []);
 
   async function handleChangePassword(e: React.FormEvent) {
     e.preventDefault();
@@ -994,6 +1018,44 @@ function SegurancaTab({ userRole }: { userRole: string }) {
                 {mfaSaving ? "Aguarde..." : "Configurar MFA"}
               </Button>
             </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Histórico de acessos */}
+      <Card className="border-0 shadow-sm">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+            <History className="h-4 w-4 text-muted-foreground" />
+            Histórico de acessos
+          </CardTitle>
+          <CardDescription className="text-sm">
+            Seus últimos acessos à plataforma. Viu algo que não reconhece? Troque sua senha.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="pb-6">
+          {historicoLoading ? (
+            <p className="text-sm text-muted-foreground">Carregando...</p>
+          ) : historico.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhum acesso registrado ainda.</p>
+          ) : (
+            <ul className="divide-y divide-border/60">
+              {historico.map((e, i) => {
+                const info = eventoLoginInfo(e.acao);
+                return (
+                  <li key={i} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                    <span className="flex items-center gap-2 min-w-0">
+                      <info.Icon className={`h-4 w-4 shrink-0 ${info.cor}`} />
+                      <span className="text-foreground">{info.rotulo}</span>
+                      {e.ip && e.ip !== "unknown" && <span className="text-muted-foreground truncate">· {e.ip}</span>}
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {format(parseISO(e.criadoEm), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </CardContent>
       </Card>
