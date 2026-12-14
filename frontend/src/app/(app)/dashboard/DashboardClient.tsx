@@ -34,6 +34,8 @@ import { cn } from "@/lib/utils";
 import { useTermos } from "@/lib/data-store";
 import { MinhaSemana } from "./MinhaSemana";
 import { saudacaoPorHora, primeiroNome } from "@/lib/dashboard-semana";
+import { CaminhoFormativoPanel } from "@/components/dashboard/CaminhoFormativoPanel";
+import { podeEditarCaminho, type GrafoCaminho } from "@/lib/caminho-formativo";
 
 // recharts é pesado — carrega num chunk próprio, só quando o dashboard renderiza.
 const DashboardCharts = dynamic(() => import("./DashboardCharts"), {
@@ -412,16 +414,23 @@ interface Props {
   grupoFormacaoNome?: string | null;
   semMorada?: boolean;
   nomeUsuario?: string | null;
+  caminho?: GrafoCaminho | null;
 }
 
 // ── Componente principal ───────────────────────────────────────────────────
 
-export function DashboardClient({ stats: rawStats, perfil, grupoFormacaoId, grupoFormacaoNome, semMorada, nomeUsuario }: Props) {
+export function DashboardClient({ stats: rawStats, perfil, grupoFormacaoId, grupoFormacaoNome, semMorada, nomeUsuario, caminho }: Props) {
   const router = useRouter();
   const termos = useTermos();
   const stats = rawStats ?? EMPTY_STATS;
   const isFC = perfil === "formador_comunitario";
   const isAdmin = perfil === "formador_geral" || perfil === "administrador";
+
+  // Seção do caminho formativo — só quando o módulo vocacional está habilitado.
+  // Edição para FG/FP (podeEditarCaminho); demais perfis em somente leitura.
+  const caminhoSecao = caminho ? (
+    <CaminhoFormativoPanel data={caminho} editavel={podeEditarCaminho(perfil)} />
+  ) : null;
 
   const primeiro = primeiroNome(nomeUsuario);
   const tituloSaudacao = primeiro ? `${saudacaoPorHora()}, ${primeiro}` : saudacaoPorHora();
@@ -456,12 +465,15 @@ export function DashboardClient({ stats: rawStats, perfil, grupoFormacaoId, grup
   // ── Fundador: dashboard executivo (60% executivo / 25% tático / 15% operacional) ──
   if (perfil === "fundador") {
     return (
-      <DashboardExecutivo
-        stats={stats}
-        termos={{ grupoFormacao: termos.grupoFormacao, formando: termos.formando }}
-        tituloSaudacao={tituloSaudacao}
-        subtitulo={subtitulo}
-      />
+      <div className="space-y-6">
+        {caminhoSecao}
+        <DashboardExecutivo
+          stats={stats}
+          termos={{ grupoFormacao: termos.grupoFormacao, formando: termos.formando }}
+          tituloSaudacao={tituloSaudacao}
+          subtitulo={subtitulo}
+        />
+      </div>
     );
   }
 
@@ -487,6 +499,8 @@ export function DashboardClient({ stats: rawStats, perfil, grupoFormacaoId, grup
             </Link>
           </div>
         </div>
+
+        {caminhoSecao}
 
         {!c ? (
           <Card className="border-0 shadow-sm">
@@ -601,6 +615,8 @@ export function DashboardClient({ stats: rawStats, perfil, grupoFormacaoId, grup
             Ver Agenda
           </Link>
         </div>
+
+        {caminhoSecao}
 
         {/* Sinais de pessoa — cada card salta para a área correspondente */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -762,6 +778,8 @@ export function DashboardClient({ stats: rawStats, perfil, grupoFormacaoId, grup
           </Link>
         </div>
       </div>
+
+      {caminhoSecao}
 
       {/* ── Minha semana (item 2.2) ── */}
       <MinhaSemana stats={stats} perfil={perfil} termos={termos} />

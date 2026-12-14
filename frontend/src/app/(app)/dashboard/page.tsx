@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { subMonths, startOfMonth, endOfMonth, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { DashboardClient } from "./DashboardClient";
+import { carregarCaminhoFormativo, construirGrafoCaminho, type GrafoCaminho } from "@/lib/caminho-formativo-data";
 import { toAgendamento } from "@/lib/converters";
 import { SessionUser } from "@/lib/auth-helpers";
 import { getUserName } from "@/lib/current-user";
@@ -671,7 +672,15 @@ export default async function DashboardPage() {
   const grupoFormacaoId = isFormadorComunitario ? (user.grupoFormacaoId ?? null) : null;
   const semMorada = isFormadorComunitario && !grupoFormacaoId;
 
-  const [grupoFormacao, stats, nomeBanco] = await Promise.all([
+  // Caminho formativo (grafo do dashboard): só para comunidades com o módulo
+  // vocacional habilitado. Capability lida da organização.
+  const orgFlags = await prisma.organizacao.findUnique({
+    where: { id: user.organizacaoId },
+    select: { vocacionalHabilitado: true },
+  });
+  const vocacional = !!orgFlags?.vocacionalHabilitado;
+
+  const [grupoFormacao, stats, nomeBanco, caminho] = await Promise.all([
     grupoFormacaoId
       ? prisma.grupoFormacao.findUnique({ where: { id: grupoFormacaoId, organizacaoId: user.organizacaoId }, select: { nome: true } })
       : Promise.resolve(null),
@@ -680,9 +689,12 @@ export default async function DashboardPage() {
       : getDashboardData(user.organizacaoId, grupoFormacaoId, user.id ?? null, perfil).catch(() => null),
     // Nome do banco (fonte da verdade) — o JWT não reflete edições do perfil.
     getUserName(user.id),
+    vocacional
+      ? carregarCaminhoFormativo(user.organizacaoId).then(construirGrafoCaminho).catch(() => null)
+      : Promise.resolve<GrafoCaminho | null>(null),
   ]);
   const grupoFormacaoNome = grupoFormacao?.nome ?? null;
   const nomeUsuario = nomeBanco ?? user.name ?? null;
 
-  return <DashboardClient stats={stats} perfil={perfil} grupoFormacaoId={grupoFormacaoId} grupoFormacaoNome={grupoFormacaoNome} semMorada={semMorada} nomeUsuario={nomeUsuario} />;
+  return <DashboardClient stats={stats} perfil={perfil} grupoFormacaoId={grupoFormacaoId} grupoFormacaoNome={grupoFormacaoNome} semMorada={semMorada} nomeUsuario={nomeUsuario} caminho={caminho} />;
 }
