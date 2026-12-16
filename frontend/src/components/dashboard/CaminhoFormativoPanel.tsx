@@ -12,6 +12,7 @@
  */
 import { useMemo, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent, type WheelEvent as RWheelEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   Network, Milestone, Layers, Users, CheckCircle2, XCircle, AlertTriangle,
   Pencil, Eye, Loader2, Link2, Plus, Minus, RotateCcw,
@@ -208,7 +209,7 @@ export function CaminhoFormativoPanel({ data, editavel }: Props) {
             {!selected ? (
               <PainelResumo contagem={contagem} editavel={editavel} />
             ) : selected.kind === "etapa" ? (
-              <PainelEtapa node={selected} data={data} />
+              <PainelEtapa node={selected} data={data} editavel={editavel} onSelect={(id) => { setSelectedId(id); setErro(null); }} />
             ) : selected.kind === "grade" ? (
               <PainelGrade node={selected} data={data} editavel={editavel} saving={saving} erro={erro} onVincular={vincular} />
             ) : (
@@ -289,15 +290,84 @@ function PainelResumo({ contagem, editavel }: { contagem: { etapas: number; gAti
   );
 }
 
-function PainelEtapa({ node, data }: { node: GrafoNode; data: GrafoCaminho }) {
+function PainelEtapa({ node, data, editavel, onSelect }: {
+  node: GrafoNode; data: GrafoCaminho; editavel: boolean; onSelect: (id: string) => void;
+}) {
   const grades = node.nivel ? data.gradesPorNivel[node.nivel] ?? [] : [];
   const grupos = data.grupos.filter((g) => g.nivel === node.nivel);
   const ativas = grades.filter((g) => g.ativo).length;
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <Cabecalho icon={<Milestone className="h-4 w-4 text-primary" />} titulo={node.name} sub="Etapa formativa" />
-      <Linha label="Grades" valor={`${ativas} ativa(s) · ${grades.length - ativas} inativa(s)`} />
-      <Linha label="Grupos nesta etapa" valor={String(grupos.length)} />
+
+      {/* Grades desta etapa */}
+      <div className="space-y-1.5">
+        <p className="text-xs font-medium text-muted-foreground">
+          Grades desta etapa ({ativas} ativa(s) · {grades.length - ativas} inativa(s))
+        </p>
+        {grades.length === 0 && <p className="text-xs text-muted-foreground">Nenhuma grade nesta etapa ainda.</p>}
+        {grades.map((g) => (
+          <div key={g.id} className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2">
+            <button type="button" onClick={() => onSelect(`grade:${g.id}`)} className="min-w-0 flex-1 text-left">
+              <span className="flex items-center gap-1.5 text-sm text-foreground">
+                <Layers className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <span className="truncate">{g.nome}</span>
+              </span>
+              <span className={cn("mt-0.5 flex items-center gap-1 text-[11px] font-medium", g.ativo ? "text-success" : "text-warning")}>
+                {g.ativo ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
+                {g.ativo ? "Ativa" : "Inativa"}
+              </span>
+            </button>
+            {editavel && (
+              <Link
+                href={`/grades/${g.id}/editar`}
+                aria-label={`Editar grade ${g.nome}`}
+                className="shrink-0 rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+              </Link>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Grupos desta etapa */}
+      <div className="space-y-1.5">
+        <p className="text-xs font-medium text-muted-foreground">Grupos nesta etapa ({grupos.length})</p>
+        {grupos.length === 0 && <p className="text-xs text-muted-foreground">Nenhum grupo nesta etapa.</p>}
+        {grupos.map((gr) => {
+          const temGrade = !!gr.gradeId;
+          return (
+            <button
+              key={gr.id} type="button" onClick={() => onSelect(`grupo:${gr.id}`)}
+              className="flex w-full items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-left hover:bg-muted/50"
+            >
+              <span className="flex min-w-0 items-center gap-1.5 text-sm text-foreground">
+                <Users className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <span className="truncate">{gr.nome}</span>
+              </span>
+              <span className={cn("inline-flex shrink-0 items-center gap-1 text-[11px] font-medium", temGrade ? "text-muted-foreground" : "text-warning")}>
+                {temGrade ? <Link2 className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
+                {temGrade ? "Com grade" : "Sem grade"}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {editavel && (
+        <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3">
+          <p className="text-xs text-muted-foreground">
+            A etapa de uma grade vem do <strong>plano formativo</strong> dela. Para pôr uma grade nesta etapa, crie ou edite a grade escolhendo um plano desta etapa.
+          </p>
+          <Link
+            href="/grades/novo"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10"
+          >
+            <Plus className="h-3.5 w-3.5" /> Nova grade
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
