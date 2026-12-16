@@ -11,7 +11,7 @@ export type { GrafoCaminho } from "@/lib/caminho-formativo";
 
 /** Carrega grades (da org + globais) e grupos com nível, escopados ao tenant. */
 export async function carregarCaminhoFormativo(organizacaoId: string): Promise<CaminhoPayload> {
-  const [grades, grupos] = await Promise.all([
+  const [grades, grupos, org] = await Promise.all([
     prisma.gradeFormativa.findMany({
       where: { OR: [{ organizacaoId }, { isGlobal: true }] },
       select: { id: true, nome: true, nivelFormativo: true, ativo: true, planoNome: true },
@@ -21,6 +21,19 @@ export async function carregarCaminhoFormativo(organizacaoId: string): Promise<C
       where: { organizacaoId, nivelFormativo: { not: null } },
       select: { id: true, nome: true, nivelFormativo: true, gradeId: true },
       orderBy: { nome: "asc" },
+    }),
+    // Nomes das etapas configurados pelo tenant (Config → Comunidade) + flag do
+    // módulo vocacional, para o caminho refletir a aba Comunidade.
+    prisma.organizacao.findUnique({
+      where: { id: organizacaoId },
+      select: {
+        vocacionalHabilitado: true,
+        termoPreDiscipulado: true,
+        termoDiscipulado: true,
+        termoPrimeirasPromessas: true,
+        termoFormacaoPermanente: true,
+        termoVocacional: true,
+      },
     }),
   ]);
   return {
@@ -37,5 +50,13 @@ export async function carregarCaminhoFormativo(organizacaoId: string): Promise<C
       nivel: g.nivelFormativo,
       gradeId: g.gradeId,
     })),
+    etapaLabels: {
+      "pre-discipulado": org?.termoPreDiscipulado?.trim() || "Pré-Discipulado",
+      discipulado: org?.termoDiscipulado?.trim() || "Discipulado",
+      "primeiras-promessas": org?.termoPrimeirasPromessas?.trim() || "Primeiras Promessas",
+      "formacao-permanente": org?.termoFormacaoPermanente?.trim() || "Formação Permanente",
+      vocacional: org?.termoVocacional?.trim() || "Período Vocacional",
+    },
+    vocacionalHabilitado: !!org?.vocacionalHabilitado,
   };
 }

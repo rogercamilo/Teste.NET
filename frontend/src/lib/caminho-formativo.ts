@@ -32,6 +32,17 @@ export interface CaminhoGrupo {
 export interface CaminhoPayload {
   grades: CaminhoGrade[];
   grupos: CaminhoGrupo[];
+  /**
+   * Rótulos das etapas configurados pelo tenant (Config → Comunidade). Mapeia
+   * `nivel` → nome; quando ausente, cai no rótulo padrão. Garante que o caminho
+   * reflita os nomes cadastrados em vez dos defaults globais.
+   */
+  etapaLabels?: Record<string, string>;
+  /**
+   * Módulo Período Vocacional habilitado na org. Quando true, a etapa
+   * `vocacional` entra na escada mesmo sem grade/grupo.
+   */
+  vocacionalHabilitado?: boolean;
 }
 
 // ── Saída do motor (semântica + coordenadas; estilo fica no cliente) ─────────
@@ -74,13 +85,14 @@ export function podeEditarCaminho(perfil: string | null | undefined): boolean {
   );
 }
 
-function rotuloNivel(nivel: string): string {
-  return NIVEL_FORMATIVO_LABELS[nivel as NivelFormativo] ?? nivel;
+/** Rótulo do nível: prioriza os nomes configurados pelo tenant; cai no padrão. */
+function rotuloNivel(nivel: string, labels?: Record<string, string>): string {
+  return (
+    labels?.[nivel]?.trim() ||
+    NIVEL_FORMATIVO_LABELS[nivel as NivelFormativo] ||
+    nivel
+  );
 }
-
-// Ordem canônica das etapas + o nível vocacional (ramo pré-formativo, fora da
-// SEQUENCIA_ETAPAS de promoção automática, mas selecionável em grades/grupos).
-const ORDEM_NIVEIS: string[] = [...SEQUENCIA_ETAPAS, "vocacional"];
 
 // Geometria do layout em faixas (coordenadas para layout "none" do ECharts).
 const COL = { etapa: 0, grade: 340, grupo: 700 };
@@ -89,15 +101,22 @@ const BAND_PAD = 64;
 
 /** Motor PURO: monta nós/arestas/coordenadas a partir do payload. */
 export function construirGrafoCaminho(payload: CaminhoPayload): GrafoCaminho {
-  const { grades, grupos } = payload;
+  const { grades, grupos, etapaLabels, vocacionalHabilitado } = payload;
 
-  // Níveis presentes, na ordem canônica; níveis fora da ordem vão ao fim.
+  // Backbone = TODAS as etapas configuradas (a escada canônica), para o caminho
+  // espelhar a aba Comunidade mesmo com etapas ainda sem grade/grupo. O nível
+  // `vocacional` entra quando o módulo está habilitado; demais níveis presentes
+  // nos dados (fora da escada) são anexados ao fim para não ocultar nada.
   const presentes = new Set<string>();
   for (const g of grades) presentes.add(g.nivel);
   for (const g of grupos) if (g.nivel) presentes.add(g.nivel);
+
+  const backbone: string[] = [...SEQUENCIA_ETAPAS];
+  if (vocacionalHabilitado || presentes.has("vocacional")) backbone.push("vocacional");
+
   const niveisOrdenados = [
-    ...ORDEM_NIVEIS.filter((n) => presentes.has(n)),
-    ...[...presentes].filter((n) => !ORDEM_NIVEIS.includes(n)).sort(),
+    ...backbone,
+    ...[...presentes].filter((n) => !backbone.includes(n)).sort(),
   ];
 
   const gradesPorNivel: Record<string, CaminhoGrade[]> = {};
@@ -117,7 +136,7 @@ export function construirGrafoCaminho(payload: CaminhoPayload): GrafoCaminho {
     const centerY = bandTop + ((rows - 1) * ROW) / 2;
 
     const etapaId = `etapa:${nivel}`;
-    nodes.push({ id: etapaId, name: rotuloNivel(nivel), kind: "etapa", nivel, x: COL.etapa, y: centerY });
+    nodes.push({ id: etapaId, name: rotuloNivel(nivel, etapaLabels), kind: "etapa", nivel, x: COL.etapa, y: centerY });
 
     gs.forEach((g, i) => {
       const id = `grade:${g.id}`;
@@ -146,15 +165,16 @@ export function construirGrafoCaminho(payload: CaminhoPayload): GrafoCaminho {
   }
 
   const nivelLabels: Record<string, string> = {};
-  for (const n of niveisOrdenados) nivelLabels[n] = rotuloNivel(n);
+  for (const n of niveisOrdenados) nivelLabels[n] = rotuloNivel(n, etapaLabels);
 
   return {
     nodes,
     links,
-    niveis: niveisOrdenados.map((n) => ({ nivel: n, label: rotuloNivel(n) })),
+    niveis: niveisOrdenados.map((n) => ({ nivel: n, label: rotuloNivel(n, etapaLabels) })),
     grupos,
     gradesPorNivel,
     nivelLabels,
+    // "Vazio" = nada cadastrado ainda; a escada de etapas sozinha não conta.
     vazio: grades.length === 0 && grupos.length === 0,
   };
 }
