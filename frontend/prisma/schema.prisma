@@ -333,6 +333,7 @@ model Organizacao {
   retiroMateriaisLiberacoes          RetiroMaterialLiberacao[]
   integracaoFidellis                 IntegracaoFidellis?
   assistentePerguntas                AssistentePerguntaLog[]
+  chamadosSuporte                    ChamadoSuporte[]
 
   @@index([status])
   @@index([planoAssinatura])
@@ -2006,4 +2007,46 @@ model AssistentePerguntaLog {
 
   @@index([organizacaoId, criadoEm])
   @@index([casou, criadoEm])
+}
+
+// ==========================================================
+// SUPORTE — chamados abertos pelo usuário (via Mira IA)
+// ==========================================================
+
+enum CategoriaChamado {
+  bug
+  duvida
+  sugestao
+}
+
+enum StatusChamado {
+  aberto
+  em_andamento
+  resolvido
+}
+
+/// Chamado de suporte aberto pelo usuário na página da Mira IA quando entende que
+/// achou um problema/bug ou tem uma dúvida que o assistente não resolveu. Escopado
+/// ao TENANT; gerido pela área de Suporte do super-admin. Contato (nome/email)
+/// denormalizado p/ resposta mesmo se o usuário mudar depois.
+model ChamadoSuporte {
+  id              String           @id @default(cuid())
+  organizacaoId   String
+  usuarioId       String?
+  nome            String
+  email           String
+  categoria       CategoriaChamado @default(duvida)
+  assunto         String
+  descricao       String
+  paginaOrigem    String? // URL de onde o chamado foi aberto
+  status          StatusChamado    @default(aberto)
+  respostaSuporte String?
+  respondidoEm    DateTime?
+  criadoEm        DateTime         @default(now())
+  atualizadoEm    DateTime         @updatedAt
+
+  organizacao Organizacao @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
+
+  @@index([organizacaoId, criadoEm])
+  @@index([status, criadoEm])
 }
