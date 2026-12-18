@@ -1,4 +1,5 @@
 import {
+  Bot,
   Building2,
   DollarSign,
   Gift,
@@ -87,6 +88,7 @@ export const navGroupsSuperAdmin: NavGroup[] = [
       { title: "Infraestrutura", href: "/super-admin?tab=infraestrutura", icon: Server },
       { title: "Segurança", href: "/super-admin?tab=seguranca", icon: Lock },
       { title: "LGPD", href: "/super-admin?tab=lgpd", icon: Shield },
+      { title: "Assistente", href: "/super-admin/assistente", icon: Bot },
     ],
   },
   {

@@ -12,6 +12,7 @@ import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { getThemeInlineCss } from "@/lib/themes";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import PrimeiroAcessoModal from "@/components/PrimeiroAcessoModal";
+import { AssistenteWidget } from "@/components/assistente/AssistenteWidget";
 import CookiePreferencesLink from "@/components/CookiePreferencesLink";
 import QuotaWarningBanner from "@/components/QuotaWarningBanner";
 import AvisoCobrancaBanner from "@/components/cobranca/AvisoCobrancaBanner";
@@ -93,6 +94,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         {themeCss && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
         <ThemeApplier themeKey={orgBranding.temaCor} />
         <PrimeiroAcessoModal primeiroAcesso={primeiroAcesso} />
+        {/* Assistente de ajuda (widget flutuante global). Dentro do
+            ComunidadeProvider p/ usar a terminologia do tenant. */}
+        <AssistenteWidget />
         <AppSidebar user={user} nomePlataforma={orgBranding.nomePlataforma} />
         {/* min-w-0: sem isso o SidebarInset (flex item) não encolhe abaixo da
             largura mínima do conteúdo, e itens largos (ex.: a régua de abas do

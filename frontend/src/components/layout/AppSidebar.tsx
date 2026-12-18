@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import NextImage from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
-import { BookOpen, LogOut, Shield, ShieldCheck, UserCog } from "lucide-react";
+import { BookOpen, LogOut, Shield, ShieldCheck, Sparkles, UserCog } from "lucide-react";
 import { signOut } from "next-auth/react";
 import {
   Sidebar,
@@ -134,6 +134,28 @@ export function AppSidebar({ user, nomePlataforma }: AppSidebarProps) {
       <SidebarSeparator />
 
       <SidebarContent>
+        {/* Assistente de ajuda — item EM DESTAQUE (abre o widget flutuante).
+            Oculto p/ super-admin (que usa o cockpit da plataforma). */}
+        {!isSuperAdmin && (
+          <SidebarGroup className="py-1">
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip="Assistente de ajuda"
+                  size="sm"
+                  onClick={() => {
+                    setOpenMobile(false);
+                    window.dispatchEvent(new CustomEvent("abrir-assistente"));
+                  }}
+                  className="bg-primary/10 font-medium text-primary hover:bg-primary/15 hover:text-primary"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  <span>Assistente de ajuda</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
         {navGroups.map((group) => (
           <SidebarGroup key={group.label} className="py-1 gap-1">
             <SidebarGroupLabel className="h-6 font-bold">{group.label}</SidebarGroupLabel>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, FileText, HelpCircle, Mail, Search, Shield } from "lucide-react";
+import { BookOpen, FileText, HelpCircle, Mail, Search, Shield, Sparkles } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,6 +33,11 @@ export function HelpMenu({ onBuscar }: { onBuscar?: () => void }) {
       <DropdownMenuContent align="end" sideOffset={8} className="w-64">
         <DropdownMenuGroup>
           <DropdownMenuLabel>Ajuda</DropdownMenuLabel>
+
+          <DropdownMenuItem onClick={() => window.dispatchEvent(new CustomEvent("abrir-assistente"))}>
+            <Sparkles />
+            Perguntar ao assistente
+          </DropdownMenuItem>
 
           <DropdownMenuItem render={<Link href="/ajuda" />}>
             <BookOpen />
