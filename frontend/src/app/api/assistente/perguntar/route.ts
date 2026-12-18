@@ -96,7 +96,7 @@ export async function POST(request: Request) {
       deepLink: r.deepLink,
     }));
 
-    return NextResponse.json({ casou: decisao.casou, logId: log.id, resposta, sugestoes });
+    return NextResponse.json({ confianca: decisao.confianca, casou: decisao.casou, logId: log.id, resposta, sugestoes });
   } catch (err) {
     logError("assistente perguntar", err);
     return NextResponse.json({ error: "Falha ao consultar o assistente." }, { status: 500 });

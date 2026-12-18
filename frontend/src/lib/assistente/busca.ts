@@ -51,14 +51,20 @@ export async function buscarArtigos(
 
   return linhas
     .filter((l) => !l.gatedModulo || modulosAtivos.includes(l.gatedModulo))
-    .map((l) => ({
-      slug: l.slug,
-      secao: l.secao,
-      titulo: l.titulo,
-      corpo: l.corpo,
-      deepLink: l.deepLink,
-      gatedModulo: l.gatedModulo,
-      score: Number(l.rank_fts) * 5 + Number(l.sim),
-    }))
+    .map((l) => {
+      const rankFts = Number(l.rank_fts);
+      const sim = Number(l.sim);
+      return {
+        slug: l.slug,
+        secao: l.secao,
+        titulo: l.titulo,
+        corpo: l.corpo,
+        deepLink: l.deepLink,
+        gatedModulo: l.gatedModulo,
+        rankFts,
+        sim,
+        score: rankFts * 5 + sim,
+      };
+    })
     .slice(0, limite);
 }

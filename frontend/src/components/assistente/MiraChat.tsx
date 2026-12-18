@@ -19,7 +19,9 @@ interface Sugestao {
   titulo: string;
   deepLink: string | null;
 }
+type Confianca = "alta" | "media" | "baixa";
 interface RespostaApi {
+  confianca: Confianca;
   casou: boolean;
   logId: string;
   resposta: { slug: string; titulo: string; corpo: string; deepLink: string | null } | null;
@@ -33,7 +35,9 @@ interface Mensagem {
   deepLink?: string | null;
   sugestoes?: Sugestao[];
   logId?: string;
-  casou?: boolean;
+  confianca?: Confianca;
+  revelado?: boolean; // média: usuário confirmou "é isso"
+  recusado?: boolean; // média: usuário disse "não era isso"
   avaliado?: "util" | "nao";
 }
 
@@ -76,32 +80,27 @@ export function MiraChat({ variant = "widget", onNavegar }: { variant?: "widget"
       });
       if (!r.ok) throw new Error("falha");
       const data: RespostaApi = await r.json();
+      const base = { id: novoId(), autor: "assistente" as const, logId: data.logId, sugestoes: data.sugestoes };
       setMensagens((m) => [
         ...m,
-        data.casou && data.resposta
+        data.resposta && (data.confianca === "alta" || data.confianca === "media")
           ? {
-              id: novoId(),
-              autor: "assistente",
-              texto: data.resposta.corpo,
+              ...base,
+              confianca: data.confianca,
               titulo: data.resposta.titulo,
+              texto: data.resposta.corpo,
               deepLink: data.resposta.deepLink,
-              sugestoes: data.sugestoes,
-              logId: data.logId,
-              casou: true,
             }
           : {
-              id: novoId(),
-              autor: "assistente",
+              ...base,
+              confianca: "baixa",
               texto: "Não encontrei isso no manual com segurança. Veja se uma destas opções ajuda, ou abra um chamado para o suporte.",
-              sugestoes: data.sugestoes,
-              logId: data.logId,
-              casou: false,
             },
       ]);
     } catch {
       setMensagens((m) => [
         ...m,
-        { id: novoId(), autor: "assistente", texto: "Tive um problema para responder agora. Tente novamente em instantes.", casou: false },
+        { id: novoId(), autor: "assistente", texto: "Tive um problema para responder agora. Tente novamente em instantes.", confianca: "baixa" },
       ]);
     } finally {
       setCarregando(false);
@@ -119,6 +118,11 @@ export function MiraChat({ variant = "widget", onNavegar }: { variant?: "widget"
     } catch {
       /* best-effort */
     }
+  }
+
+  // Resposta de confiança MÉDIA: o usuário confirma ("é isso") ou recusa.
+  function confirmar(msgId: string, sim: boolean) {
+    setMensagens((m) => m.map((x) => (x.id === msgId ? { ...x, revelado: sim, recusado: !sim } : x)));
   }
 
   return (
@@ -158,86 +162,145 @@ export function MiraChat({ variant = "widget", onNavegar }: { variant?: "widget"
               </div>
             </div>
           ) : (
-            <BolhaAssistente key={m.id}>
-              {m.titulo && <p className="mb-1 font-semibold text-foreground">{m.titulo}</p>}
-              <p className="whitespace-pre-line text-foreground/90">{m.texto}</p>
-
-              {m.deepLink && (
-                <Link
-                  href={m.deepLink}
-                  onClick={() => onNavegar?.()}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary transition hover:bg-primary/10"
-                >
-                  Abrir no app <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                </Link>
-              )}
-
-              {m.sugestoes && m.sugestoes.length > 0 && (
-                <div className="mt-2.5 space-y-1.5">
-                  <p className="text-xs font-medium text-muted-foreground">{m.casou ? "Veja também" : "Talvez você queira"}</p>
-                  {m.sugestoes.map((s) => (
-                    <button
-                      key={s.slug}
-                      type="button"
-                      onClick={() => perguntar(s.titulo)}
-                      className="flex w-full items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-left text-xs text-foreground transition hover:border-primary/40 hover:bg-primary/5"
-                    >
-                      <ArrowRight className="h-3 w-3 shrink-0 text-primary" aria-hidden />
-                      {s.titulo}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {!m.casou && (
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  <Link
-                    href="/ajuda"
-                    onClick={() => onNavegar?.()}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline underline-offset-4"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" aria-hidden /> Abrir o manual
-                  </Link>
-                  <Link
-                    href="/mira?chamado=1"
-                    onClick={() => onNavegar?.()}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline underline-offset-4"
-                  >
-                    <Mail className="h-3.5 w-3.5" aria-hidden /> Abrir um chamado
-                  </Link>
-                </div>
-              )}
-
-              {m.casou && m.logId && (
-                <div className="mt-2.5 flex items-center gap-2 border-t border-border pt-2">
-                  {m.avaliado ? (
-                    <span className="text-xs text-muted-foreground">
-                      {m.avaliado === "util" ? "Obrigado pelo retorno!" : "Obrigado — vamos melhorar isso."}
-                    </span>
-                  ) : (
+            (() => {
+              const conf = m.confianca ?? "baixa";
+              const confirmando = conf === "media" && !m.revelado && !m.recusado;
+              const mostrarResposta = conf === "alta" || (conf === "media" && m.revelado);
+              const mostrarFallback = conf === "baixa" || (conf === "media" && m.recusado);
+              return (
+                <BolhaAssistente key={m.id}>
+                  {/* MÉDIA: confirma antes de afirmar (evita resposta errada com convicção). */}
+                  {confirmando && (
                     <>
-                      <span className="text-xs text-muted-foreground">Isto ajudou?</span>
-                      <button
-                        type="button"
-                        onClick={() => avaliar(m.id, m.logId!, true)}
-                        aria-label="Sim, ajudou"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition hover:bg-success/10 hover:text-success"
-                      >
-                        <ThumbsUp className="h-4 w-4" aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => avaliar(m.id, m.logId!, false)}
-                        aria-label="Não ajudou"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition hover:bg-warning/10 hover:text-warning"
-                      >
-                        <ThumbsDown className="h-4 w-4" aria-hidden />
-                      </button>
+                      <p className="text-foreground/90">
+                        Não tenho certeza. Você quer saber sobre <strong className="text-foreground">{m.titulo}</strong>?
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => confirmar(m.id, true)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10"
+                        >
+                          <ThumbsUp className="h-3.5 w-3.5" aria-hidden /> Sim, é isso
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => confirmar(m.id, false)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted/50"
+                        >
+                          <ThumbsDown className="h-3.5 w-3.5" aria-hidden /> Não era isso
+                        </button>
+                      </div>
                     </>
                   )}
-                </div>
-              )}
-            </BolhaAssistente>
+
+                  {/* ALTA ou MÉDIA confirmada: mostra a resposta. */}
+                  {mostrarResposta && (
+                    <>
+                      {m.titulo && <p className="mb-1 font-semibold text-foreground">{m.titulo}</p>}
+                      <p className="whitespace-pre-line text-foreground/90">{m.texto}</p>
+                      {m.deepLink && (
+                        <Link
+                          href={m.deepLink}
+                          onClick={() => onNavegar?.()}
+                          className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary transition hover:bg-primary/10"
+                        >
+                          Abrir no app <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                        </Link>
+                      )}
+                      {m.sugestoes && m.sugestoes.length > 0 && (
+                        <div className="mt-2.5 space-y-1.5">
+                          <p className="text-xs font-medium text-muted-foreground">Veja também</p>
+                          {m.sugestoes.map((s) => (
+                            <button
+                              key={s.slug}
+                              type="button"
+                              onClick={() => perguntar(s.titulo)}
+                              className="flex w-full items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-left text-xs text-foreground transition hover:border-primary/40 hover:bg-primary/5"
+                            >
+                              <ArrowRight className="h-3 w-3 shrink-0 text-primary" aria-hidden />
+                              {s.titulo}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {m.logId && (
+                        <div className="mt-2.5 flex items-center gap-2 border-t border-border pt-2">
+                          {m.avaliado ? (
+                            <span className="text-xs text-muted-foreground">
+                              {m.avaliado === "util" ? "Obrigado pelo retorno!" : "Obrigado — vamos melhorar isso."}
+                            </span>
+                          ) : (
+                            <>
+                              <span className="text-xs text-muted-foreground">Isto ajudou?</span>
+                              <button
+                                type="button"
+                                onClick={() => avaliar(m.id, m.logId!, true)}
+                                aria-label="Sim, ajudou"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition hover:bg-success/10 hover:text-success"
+                              >
+                                <ThumbsUp className="h-4 w-4" aria-hidden />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => avaliar(m.id, m.logId!, false)}
+                                aria-label="Não ajudou"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition hover:bg-warning/10 hover:text-warning"
+                              >
+                                <ThumbsDown className="h-4 w-4" aria-hidden />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {/* BAIXA (ou MÉDIA recusada): fallback honesto. */}
+                  {mostrarFallback && (
+                    <>
+                      <p className="whitespace-pre-line text-foreground/90">
+                        {conf === "media"
+                          ? "Sem problema. Veja se uma destas opções ajuda, ou abra um chamado para o suporte."
+                          : m.texto}
+                      </p>
+                      {m.sugestoes && m.sugestoes.length > 0 && (
+                        <div className="mt-2.5 space-y-1.5">
+                          <p className="text-xs font-medium text-muted-foreground">Talvez você queira</p>
+                          {m.sugestoes.map((s) => (
+                            <button
+                              key={s.slug}
+                              type="button"
+                              onClick={() => perguntar(s.titulo)}
+                              className="flex w-full items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-left text-xs text-foreground transition hover:border-primary/40 hover:bg-primary/5"
+                            >
+                              <ArrowRight className="h-3 w-3 shrink-0 text-primary" aria-hidden />
+                              {s.titulo}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      <div className="mt-2.5 flex flex-wrap gap-2">
+                        <Link
+                          href="/ajuda"
+                          onClick={() => onNavegar?.()}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline underline-offset-4"
+                        >
+                          <BookOpen className="h-3.5 w-3.5" aria-hidden /> Abrir o manual
+                        </Link>
+                        <Link
+                          href="/mira?chamado=1"
+                          onClick={() => onNavegar?.()}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline underline-offset-4"
+                        >
+                          <Mail className="h-3.5 w-3.5" aria-hidden /> Abrir um chamado
+                        </Link>
+                      </div>
+                    </>
+                  )}
+                </BolhaAssistente>
+              );
+            })()
           ),
         )}
 

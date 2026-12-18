@@ -3,7 +3,6 @@ import {
   normalizarPergunta,
   canonizarTermos,
   decidirResposta,
-  LIMIAR_RESPOSTA,
   type ArtigoResultado,
 } from "@/lib/assistente/ranking";
 import type { AjudaTermos } from "@/lib/ajuda/conteudo";
@@ -14,8 +13,8 @@ const TERMOS: AjudaTermos = {
   formacaoEspecifica: "Curso",
 };
 
-function artigo(slug: string, score: number): ArtigoResultado {
-  return { slug, secao: "x", titulo: slug, corpo: "", deepLink: null, gatedModulo: null, score };
+function artigo(slug: string, rankFts: number, sim: number): ArtigoResultado {
+  return { slug, secao: "x", titulo: slug, corpo: "", deepLink: null, gatedModulo: null, rankFts, sim, score: rankFts * 5 + sim };
 }
 
 describe("normalizarPergunta", () => {
@@ -37,21 +36,33 @@ describe("canonizarTermos", () => {
 });
 
 describe("decidirResposta", () => {
-  it("responde quando o principal passa o limiar", () => {
-    const d = decidirResposta([artigo("a", LIMIAR_RESPOSTA + 0.5), artigo("b", 0.2), artigo("c", 0.1)]);
+  it("ALTA: FTS casou e score alto → responde direto", () => {
+    const d = decidirResposta([artigo("a", 0.1, 0.3), artigo("b", 0, 0.2), artigo("c", 0, 0.1)]);
+    expect(d.confianca).toBe("alta");
     expect(d.casou).toBe(true);
     expect(d.principal?.slug).toBe("a");
     expect(d.relacionados.map((r) => r.slug)).toEqual(["b", "c"]);
   });
-  it("cai no fallback quando abaixo do limiar (e oferece os melhores como sugestão)", () => {
-    const d = decidirResposta([artigo("a", 0.1), artigo("b", 0.05)]);
+  it("MÉDIA: score plausível mas SEM casamento de FTS → confirma (não afirma)", () => {
+    const d = decidirResposta([artigo("a", 0, 0.25), artigo("b", 0, 0.1)]);
+    expect(d.confianca).toBe("media");
+    expect(d.casou).toBe(false);
+    expect(d.principal?.slug).toBe("a");
+  });
+  it("MÉDIA: FTS casou mas score fraco (abaixo do alto) → confirma", () => {
+    const d = decidirResposta([artigo("a", 0.03, 0.03)]); // score 0.18
+    expect(d.confianca).toBe("media");
+  });
+  it("BAIXA: sem sinal suficiente → fallback com sugestões", () => {
+    const d = decidirResposta([artigo("a", 0, 0.1), artigo("b", 0, 0.05)]);
+    expect(d.confianca).toBe("baixa");
     expect(d.casou).toBe(false);
     expect(d.principal).toBeNull();
     expect(d.relacionados.map((r) => r.slug)).toEqual(["a", "b"]);
   });
-  it("fallback com lista vazia", () => {
+  it("lista vazia → baixa", () => {
     const d = decidirResposta([]);
-    expect(d.casou).toBe(false);
+    expect(d.confianca).toBe("baixa");
     expect(d.principal).toBeNull();
     expect(d.relacionados).toEqual([]);
   });

@@ -13,13 +13,22 @@ export interface ArtigoResultado {
   corpo: string; // mantém tokens
   deepLink: string | null;
   gatedModulo: string | null;
-  score: number;
+  rankFts: number; // relevância do full-text search (0 = nenhum termo casou)
+  sim: number; // word_similarity (trigram) — tolera erro de digitação
+  score: number; // combinado (rankFts*5 + sim) — ordenação
 }
 
-/** Score combinado mínimo (FTS*5 + word_similarity) para considerar que "casou".
- * Calibrado contra o KB semeado: matches reais pontuam ≥0.35 (o mais fraco
- * legítimo, "trocar senha", ~0.35); perguntas sem relação não retornam nada. */
-export const LIMIAR_RESPOSTA = 0.3;
+/**
+ * Limiar para RESPONDER COM CONVICÇÃO. Exige, além do score, que tenha havido
+ * casamento REAL de termo (FTS) — trigram sozinho (semelhança de caracteres) não
+ * basta, pois pode empurrar um artigo sem relação acima do score. Calibrado
+ * contra o KB: matches legítimos pontuam ≥0.35 com rankFts>0.
+ */
+export const LIMIAR_ALTA = 0.3;
+/** Abaixo da alta mas com algum sinal → candidato PLAUSÍVEL: a Mira confirma. */
+export const LIMIAR_MEDIA = 0.18;
+/** Alias retrocompatível. */
+export const LIMIAR_RESPOSTA = LIMIAR_ALTA;
 
 /** Normaliza a pergunta (trim, colapsa espaços, minúsculas) — p/ log e consulta. */
 export function normalizarPergunta(q: string): string {
@@ -56,20 +65,34 @@ export function canonizarTermos(q: string, termos: AjudaTermos): string {
   return out;
 }
 
+/** Nível de confiança da resposta. */
+export type Confianca = "alta" | "media" | "baixa";
+
 export interface DecisaoResposta {
+  confianca: Confianca;
+  /** true só quando confiança ALTA (responde direto). Retrocompat. */
   casou: boolean;
   principal: ArtigoResultado | null;
   relacionados: ArtigoResultado[];
 }
 
-/** Decide, a partir dos resultados ordenados, se responde ou cai no fallback. */
+/**
+ * Decide o nível de confiança a partir dos resultados ordenados:
+ *  - ALTA: houve casamento de FTS (rankFts>0) E score ≥ LIMIAR_ALTA → responde.
+ *  - MÉDIA: algum sinal (score ≥ LIMIAR_MEDIA) mas sem FTS forte → CONFIRMA
+ *    ("você quer saber sobre X?") em vez de afirmar algo possivelmente errado.
+ *  - BAIXA: sem sinal suficiente → fallback (oferece os melhores como sugestão).
+ */
 export function decidirResposta(resultados: ArtigoResultado[]): DecisaoResposta {
-  const principal = resultados[0] ?? null;
-  const casou = !!principal && principal.score >= LIMIAR_RESPOSTA;
-  return {
-    casou,
-    principal: casou ? principal : null,
-    // No fallback, oferecemos os melhores como sugestões (mesmo abaixo do limiar).
-    relacionados: casou ? resultados.slice(1, 3) : resultados.slice(0, 3),
-  };
+  const top = resultados[0] ?? null;
+  if (!top) return { confianca: "baixa", casou: false, principal: null, relacionados: [] };
+
+  const temFts = top.rankFts > 0.001;
+  if (temFts && top.score >= LIMIAR_ALTA) {
+    return { confianca: "alta", casou: true, principal: top, relacionados: resultados.slice(1, 3) };
+  }
+  if (top.score >= LIMIAR_MEDIA) {
+    return { confianca: "media", casou: false, principal: top, relacionados: resultados.slice(1, 3) };
+  }
+  return { confianca: "baixa", casou: false, principal: null, relacionados: resultados.slice(0, 3) };
 }
