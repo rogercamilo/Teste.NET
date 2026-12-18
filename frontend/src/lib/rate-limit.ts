@@ -235,4 +235,7 @@ export const limiters = {
 
   /** 5 pedidos de acesso antecipado por IP por hora — captura de alta intenção na landing (anti-abuso). */
   acessoAntecipadoIp: (ip: string) => rateLimit(`acesso_ant_ip:${ip}`, 5, 60 * 60 * 1000),
+
+  /** 30 perguntas ao assistente de ajuda por usuário por minuto — conversa fluida, barra abuso. */
+  assistente: (userId: string) => rateLimit(`assistente:${userId}`, 30, 60 * 1000),
 };

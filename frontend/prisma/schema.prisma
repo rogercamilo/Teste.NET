@@ -332,6 +332,7 @@ model Organizacao {
   solicitacoesLicencaFormando        SolicitacaoLicencaFormando[]
   retiroMateriaisLiberacoes          RetiroMaterialLiberacao[]
   integracaoFidellis                 IntegracaoFidellis?
+  assistentePerguntas                AssistentePerguntaLog[]
 
   @@index([status])
   @@index([planoAssinatura])
@@ -1949,4 +1950,60 @@ model Depoimento {
 
   @@index([status])
   @@index([destaque])
+}
+
+// ==========================================================
+// ASSISTENTE DE AJUDA (Fase 1 — sem LLM, baseado em recuperação)
+// ==========================================================
+
+/// Base de conhecimento do ASSISTENTE DE AJUDA. Conteúdo de PRODUTO ("como usar a
+/// Formattio"), derivado do manual /ajuda (lib/ajuda/conteudo.ts). É o plano
+/// GLOBAL da plataforma — SEM `organizacaoId` (como Depoimento), compartilhado por
+/// todos os tenants e curado pelo super-admin. O `corpo` usa TOKENS
+/// ({{grupoFormacao}}, {{formando}}…) substituídos pela terminologia do tenant na
+/// hora de responder. Busca por FTS português + trigram (ver migração
+/// _assistente_kb: extensão unaccent + função imutável f_unaccent + índices GIN).
+/// É o mesmo corpus que a futura fase RAG reaproveita.
+model AssistenteArtigo {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  secao        String
+  titulo       String
+  corpo        String
+  // Texto indexado para busca: título + corpo com os TOKENS já expandidos para os
+  // termos padrão + as tags (sinônimos). Separado de `corpo` (que mantém os tokens
+  // para exibição personalizada por tenant). Preenchido pelo seed.
+  busca        String   @default("")
+  deepLink     String? // rota do app para a ação (ex.: /configuracoes?tab=comunidade)
+  tags         String[] @default([])
+  gatedModulo  String? // "vocacional" | "formacao_especifica" — oculto se o módulo não está ativo no tenant
+  ordem        Int      @default(0)
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([ativo])
+}
+
+/// Log de perguntas ao assistente — plano do TENANT. Escopado por
+/// `organizacaoId` (+ `usuarioId`); guarda a pergunta CRUA (pode conter dados do
+/// tenant) e a avaliação 👍/👎. NUNCA sobe crua para o plano global: o painel de
+/// curadoria (super-admin) só enxerga derivações AGREGADAS/ANONIMIZADAS com
+/// limiar k (ver lib/assistente/lacunas.ts). Cascata na exclusão do tenant (LGPD).
+model AssistentePerguntaLog {
+  id                  String   @id @default(cuid())
+  organizacaoId       String
+  usuarioId           String?
+  perguntaCrua        String
+  perguntaNormalizada String
+  artigoSlug          String?
+  score               Float    @default(0)
+  casou               Boolean  @default(false)
+  avaliacao           Int? // 👍=1 / 👎=-1
+  criadoEm            DateTime @default(now())
+
+  organizacao Organizacao @relation(fields: [organizacaoId], references: [id], onDelete: Cascade)
+
+  @@index([organizacaoId, criadoEm])
+  @@index([casou, criadoEm])
 }
