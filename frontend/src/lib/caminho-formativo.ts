@@ -64,7 +64,7 @@ export interface GrafoNode {
 export interface GrafoLink {
   source: string;
   target: string;
-  tipo: "etapa-grade" | "grade-grupo" | "etapa-grupo";
+  tipo: "etapa-grade" | "grade-grupo" | "etapa-grupo" | "etapa-sequencia";
 }
 export interface GrafoCaminho {
   nodes: GrafoNode[];
@@ -134,6 +134,7 @@ export function construirGrafoCaminho(payload: CaminhoPayload): GrafoCaminho {
   const links: GrafoLink[] = [];
   let y = 0;
   let ordem = 0;
+  let prevEtapaId: string | null = null;
 
   for (const nivel of niveisOrdenados) {
     ordem++;
@@ -145,6 +146,9 @@ export function construirGrafoCaminho(payload: CaminhoPayload): GrafoCaminho {
 
     const etapaId = `etapa:${nivel}`;
     nodes.push({ id: etapaId, name: rotuloNivel(nivel, etapaLabels), kind: "etapa", nivel, ordem, x: COL.etapa, y: centerY });
+    // Espinha do caminho: liga a etapa anterior à atual (sequência de cima p/ baixo).
+    if (prevEtapaId) links.push({ source: prevEtapaId, target: etapaId, tipo: "etapa-sequencia" });
+    prevEtapaId = etapaId;
 
     gs.forEach((g, i) => {
       const id = `grade:${g.id}`;

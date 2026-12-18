@@ -174,6 +174,12 @@ export function CaminhoFormativoPanel({ data, editavel }: Props) {
                   {data.links.map((l, i) => {
                     const s = byId.get(l.source); const t = byId.get(l.target);
                     if (!s || !t) return null;
+                    // Espinha vertical entre etapas (sequência do caminho, cima→baixo).
+                    if (l.tipo === "etapa-sequencia") {
+                      const y1 = s.y + DIM[s.kind].h / 2;
+                      const y2 = t.y - DIM[t.kind].h / 2;
+                      return <path key={i} d={`M ${s.x} ${y1} L ${t.x} ${y2}`} fill="none" strokeWidth={2.8} markerEnd="url(#seta-clay)" style={{ stroke: "var(--primary)" }} />;
+                    }
                     const sx = s.x + DIM[s.kind].w / 2, sy = s.y;
                     const tx = t.x - DIM[t.kind].w / 2, ty = t.y;
                     const mx = sx + (tx - sx) * 0.5;
@@ -281,7 +287,7 @@ function PainelResumo({ contagem, editavel }: { contagem: { etapas: number; gAti
     <div className="space-y-4">
       <div className="flex items-center gap-2"><Network className="h-4 w-4 text-primary" /><h3 className="text-sm font-semibold text-foreground">Explore o caminho</h3></div>
       <p className="text-sm leading-relaxed text-muted-foreground">
-        Cada cartão é uma <strong>etapa</strong>, uma <strong>grade</strong> ou um <strong>grupo</strong>. A seta liga a grade ao grupo que a usa; o tracejado animado marca grupos <strong>sem grade</strong>. {editavel ? "Clique numa grade ou num grupo para relacionar." : "Clique num cartão para ver detalhes."}
+        Cada cartão é uma <strong>etapa</strong>, uma <strong>grade</strong> ou um <strong>grupo</strong>. As etapas seguem a <strong>ordem numerada</strong>, de cima para baixo (a seta vertical mostra a sequência). A seta liga a grade ao grupo que a usa; o tracejado animado marca grupos <strong>sem grade</strong>. {editavel ? "Clique numa grade ou num grupo para relacionar." : "Clique num cartão para ver detalhes."}
       </p>
       <div className="grid grid-cols-2 gap-2">
         <Stat icon={<Milestone className="h-4 w-4" />} valor={contagem.etapas} label="Etapas" />
@@ -496,6 +502,7 @@ function Legenda() {
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Ligações</span>
+        <LegLinha tipo="sequencia" label="Sequência das etapas" />
         <LegLinha tipo="solida" label="Vínculo grade → grupo" />
         <LegLinha tipo="tracejada" label="Grupo sem grade (liga à etapa)" />
       </div>
@@ -518,19 +525,27 @@ function LegCartao({ cor, dashed, iconCor, icon, label }: { cor: string; dashed?
   );
 }
 
-function LegLinha({ tipo, label }: { tipo: "solida" | "tracejada"; label: string }) {
+function LegLinha({ tipo, label }: { tipo: "solida" | "tracejada" | "sequencia"; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <svg width="26" height="8" aria-hidden className="shrink-0">
-        {tipo === "solida" ? (
-          <>
-            <line x1="1" y1="4" x2="18" y2="4" strokeWidth="2.4" style={{ stroke: "var(--primary)" }} />
-            <path d="M18 1 L25 4 L18 7 z" style={{ fill: "var(--primary)" }} />
-          </>
-        ) : (
-          <line x1="1" y1="4" x2="25" y2="4" strokeWidth="2.2" className="aresta-fluxo" style={{ stroke: "var(--muted-foreground)", opacity: 0.7 }} />
-        )}
-      </svg>
+      {tipo === "sequencia" ? (
+        // Seta vertical (para baixo) — espelha a espinha entre etapas no grafo.
+        <svg width="12" height="22" aria-hidden className="shrink-0">
+          <line x1="6" y1="1" x2="6" y2="15" strokeWidth="2.8" style={{ stroke: "var(--primary)" }} />
+          <path d="M2 15 L6 21 L10 15 z" style={{ fill: "var(--primary)" }} />
+        </svg>
+      ) : (
+        <svg width="26" height="8" aria-hidden className="shrink-0">
+          {tipo === "solida" ? (
+            <>
+              <line x1="1" y1="4" x2="18" y2="4" strokeWidth="2.4" style={{ stroke: "var(--primary)" }} />
+              <path d="M18 1 L25 4 L18 7 z" style={{ fill: "var(--primary)" }} />
+            </>
+          ) : (
+            <line x1="1" y1="4" x2="25" y2="4" strokeWidth="2.2" className="aresta-fluxo" style={{ stroke: "var(--muted-foreground)", opacity: 0.7 }} />
+          )}
+        </svg>
+      )}
       <span className="text-xs text-foreground">{label}</span>
     </span>
   );
