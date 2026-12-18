@@ -212,6 +212,8 @@ enum TipoNotificacao {
   encontro_lembrete
   // Pedido do formando pelo portal que exige ação da autoridade:
   licenca_solicitada
+  // Suporte: resposta/atualização de um chamado aberto via Mira IA.
+  chamado_respondido
 }
 
 // ==========================================================
@@ -2031,6 +2033,9 @@ enum StatusChamado {
 /// denormalizado p/ resposta mesmo se o usuário mudar depois.
 model ChamadoSuporte {
   id              String           @id @default(cuid())
+  // Protocolo sequencial legível (padrão de service desk): exibido como #000123
+  // para o usuário referenciar o chamado. Gerado pelo banco (SERIAL).
+  numero          Int              @unique @default(autoincrement())
   organizacaoId   String
   usuarioId       String?
   nome            String

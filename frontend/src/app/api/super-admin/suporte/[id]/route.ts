@@ -4,6 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { logError } from "@/lib/audit-log";
 import { limiters } from "@/lib/rate-limit";
 import { SessionUser as SU } from "@/lib/auth-helpers";
+import { criarNotificacao } from "@/lib/notificacoes";
+
+const protocolo = (n: number) => `#${String(n).padStart(6, "0")}`;
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -39,10 +42,28 @@ export async function PATCH(request: Request, { params }: Params) {
       return NextResponse.json({ error: "Nada para atualizar." }, { status: 400 });
     }
 
-    const existing = await prisma.chamadoSuporte.findUnique({ where: { id }, select: { id: true } });
+    const existing = await prisma.chamadoSuporte.findUnique({
+      where: { id },
+      select: { id: true, organizacaoId: true, usuarioId: true, numero: true, assunto: true },
+    });
     if (!existing) return NextResponse.json({ error: "Chamado não encontrado." }, { status: 404 });
 
     await prisma.chamadoSuporte.update({ where: { id }, data });
+
+    // Avisa o usuário (in-app) quando o suporte responde ou resolve o chamado.
+    const respondeu = typeof data.respostaSuporte === "string" && data.respostaSuporte.length > 0;
+    const resolveu = data.status === "resolvido";
+    if (existing.usuarioId && (respondeu || resolveu)) {
+      await criarNotificacao({
+        organizacaoId: existing.organizacaoId,
+        destinatarioId: existing.usuarioId,
+        tipo: "chamado_respondido",
+        titulo: resolveu && !respondeu ? "Chamado resolvido" : "Resposta do suporte",
+        corpo: `Seu chamado ${protocolo(existing.numero)} — ${existing.assunto} — teve uma atualização.`,
+        linkAcao: "/mira",
+      });
+    }
+
     return NextResponse.json({ ok: true });
   } catch (err) {
     logError("super-admin suporte PATCH", err);

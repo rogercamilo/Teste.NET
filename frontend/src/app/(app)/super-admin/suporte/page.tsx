@@ -22,6 +22,7 @@ export default async function SuporteSuperAdminPage() {
   const rows = await prisma.chamadoSuporte.findMany({
     select: {
       id: true,
+      numero: true,
       nome: true,
       email: true,
       categoria: true,
@@ -40,6 +41,7 @@ export default async function SuporteSuperAdminPage() {
 
   const chamados: ChamadoAdmin[] = rows.map((c) => ({
     id: c.id,
+    numero: c.numero,
     nome: c.nome,
     email: c.email,
     organizacao: c.organizacao?.nome ?? "—",

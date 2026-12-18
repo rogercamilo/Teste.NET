@@ -19,6 +19,7 @@ type Categoria = "bug" | "duvida" | "sugestao";
 type Status = "aberto" | "em_andamento" | "resolvido";
 interface Chamado {
   id: string;
+  numero: number;
   categoria: Categoria;
   assunto: string;
   status: Status;
@@ -26,6 +27,8 @@ interface Chamado {
   respondidoEm: string | null;
   criadoEm: string;
 }
+
+const protocolo = (n: number) => `#${String(n).padStart(6, "0")}`;
 
 const CATS: { v: Categoria; label: string; icon: typeof Bug }[] = [
   { v: "bug", label: "Problema / Bug", icon: Bug },
@@ -92,7 +95,7 @@ function SuporteChamado() {
   const [descricao, setDescricao] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [ok, setOk] = useState(false);
+  const [numero, setNumero] = useState<number | null>(null);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -107,7 +110,8 @@ function SuporteChamado() {
         body: JSON.stringify({ categoria, assunto, descricao, paginaOrigem }),
       });
       if (!r.ok) throw new Error("falha");
-      setOk(true);
+      const data = await r.json();
+      setNumero(typeof data.numero === "number" ? data.numero : null);
       setAssunto("");
       setDescricao("");
       setCategoria("duvida");
@@ -119,19 +123,25 @@ function SuporteChamado() {
     }
   }
 
-  if (ok) {
+  if (numero !== null) {
     return (
       <div className="rounded-2xl border border-success/30 bg-success/10 p-5 text-sm">
         <div className="flex items-start gap-2">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" aria-hidden />
-          <div>
+          <div className="min-w-0">
             <p className="font-semibold text-foreground">Chamado aberto!</p>
-            <p className="mt-1 text-muted-foreground">
-              O suporte da Formattio vai analisar e responder. Você acompanha o status aqui embaixo.
+            <p className="mt-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-success/40 bg-background px-2.5 py-1 font-mono text-sm font-semibold text-foreground">
+                Protocolo {protocolo(numero)}
+              </span>
+            </p>
+            <p className="mt-2 text-muted-foreground">
+              Guarde este número. O suporte da Formattio vai analisar e responder — você é avisado e
+              acompanha o status aqui embaixo.
             </p>
             <button
               type="button"
-              onClick={() => setOk(false)}
+              onClick={() => setNumero(null)}
               className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10"
             >
               Abrir outro chamado
@@ -256,7 +266,10 @@ function MeusChamados() {
           return (
             <li key={c.id} className="rounded-lg border border-border p-3">
               <div className="flex items-start justify-between gap-2">
-                <p className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{c.assunto}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="font-mono text-[11px] text-muted-foreground">{protocolo(c.numero)}</p>
+                  <p className="truncate text-sm font-medium text-foreground">{c.assunto}</p>
+                </div>
                 <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium", sm.cls)}>
                   <Icon className="h-3 w-3" aria-hidden />
                   {sm.label}

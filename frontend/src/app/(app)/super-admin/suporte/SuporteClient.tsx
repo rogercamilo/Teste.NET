@@ -11,6 +11,7 @@ type Status = "aberto" | "em_andamento" | "resolvido";
 
 export interface ChamadoAdmin {
   id: string;
+  numero: number;
   nome: string;
   email: string;
   organizacao: string;
@@ -35,6 +36,7 @@ const STATUS_META: Record<Status, { label: string; icon: typeof Clock; cls: stri
   resolvido: { label: "Resolvido", icon: CheckCircle2, cls: "text-success bg-success/10" },
 };
 const STATUS_ORDER: Status[] = ["aberto", "em_andamento", "resolvido"];
+const protocolo = (n: number) => `#${String(n).padStart(6, "0")}`;
 
 export function SuporteClient({ chamadosIniciais }: { chamadosIniciais: ChamadoAdmin[] }) {
   const [chamados, setChamados] = useState(chamadosIniciais);
@@ -108,6 +110,8 @@ export function SuporteClient({ chamadosIniciais }: { chamadosIniciais: ChamadoA
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <span className="font-mono">{protocolo(c.numero)}</span>
+                        <span className="opacity-50">·</span>
                         <CIcon className="h-3.5 w-3.5" aria-hidden /> {cm.label}
                       </span>
                       <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium", sm.cls)}>
@@ -168,8 +172,13 @@ function Detalhe({ chamado, onAplicar }: { chamado: ChamadoAdmin; onAplicar: (id
   return (
     <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm">
       <div>
-        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <CIcon className="h-3.5 w-3.5" aria-hidden /> {cm.label}
+        <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+          <span className="rounded border border-border bg-muted/50 px-1.5 py-0.5 font-mono font-semibold text-foreground">
+            {protocolo(chamado.numero)}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <CIcon className="h-3.5 w-3.5" aria-hidden /> {cm.label}
+          </span>
         </span>
         <h2 className="mt-1 text-base font-semibold text-foreground">{chamado.assunto}</h2>
         <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">

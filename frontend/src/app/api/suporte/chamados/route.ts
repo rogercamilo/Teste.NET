@@ -52,10 +52,10 @@ export async function POST(request: Request) {
         descricao,
         paginaOrigem,
       },
-      select: { id: true, criadoEm: true },
+      select: { id: true, numero: true, criadoEm: true },
     });
 
-    return NextResponse.json({ ok: true, id: chamado.id, criadoEm: chamado.criadoEm });
+    return NextResponse.json({ ok: true, id: chamado.id, numero: chamado.numero, criadoEm: chamado.criadoEm });
   } catch (err) {
     logError("suporte chamado POST", err);
     return NextResponse.json({ error: "Falha ao abrir o chamado." }, { status: 500 });
@@ -72,6 +72,7 @@ export async function GET() {
       where: { organizacaoId: user.organizacaoId, usuarioId: user.id ?? undefined },
       select: {
         id: true,
+        numero: true,
         categoria: true,
         assunto: true,
         status: true,

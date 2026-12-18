@@ -27,6 +27,7 @@ import {
   Clock,
   Megaphone,
   PlaneTakeoff,
+  LifeBuoy,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -53,7 +54,8 @@ export type TipoNotificacao =
   | "encontro_agendado"
   | "encontro_atualizado"
   | "encontro_lembrete"
-  | "licenca_solicitada";
+  | "licenca_solicitada"
+  | "chamado_respondido";
 
 export interface Notificacao {
   id: string;
@@ -94,6 +96,7 @@ const TIPO_CONFIG: Record<TipoNotificacao, TipoConfig> = {
   encontro_atualizado:      { Icon: CalendarClock, label: "Encontro atualizado", className: "bg-amber-100 text-amber-700"      },
   encontro_lembrete:        { Icon: Clock,         label: "Lembrete de encontro",className: "bg-blue-100 text-blue-700"        },
   licenca_solicitada:       { Icon: PlaneTakeoff,  label: "Pedido de licença",   className: "bg-amber-100 text-amber-700"      },
+  chamado_respondido:       { Icon: LifeBuoy,      label: "Suporte",             className: "bg-primary/10 text-primary"       },
 };
 
 const FALLBACK_CONFIG: TipoConfig = { Icon: Bell, label: "Aviso", className: "bg-muted text-muted-foreground" };
