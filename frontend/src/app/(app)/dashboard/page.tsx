@@ -9,11 +9,11 @@ import { toAgendamento } from "@/lib/converters";
 import { SessionUser } from "@/lib/auth-helpers";
 import { getUserName } from "@/lib/current-user";
 import { aniversariantesNaJanela } from "@/lib/dashboard-semana";
-import { totalRequerido, REQUISITOS_ETAPAS } from "@/types";
+import { totalRequerido, REQUISITOS_ETAPAS, hasVocacionalAccess } from "@/types";
 import { progressoNaEtapa, avaliarRiscoFormando } from "@/lib/jornada-progresso";
 import { avaliarCadenciaAcompanhamento, normalizarCadencia } from "@/lib/acompanhamento-cadencia";
 import { construirSankeyJornada } from "@/lib/jornada-sankey";
-import type { DashboardStats, NivelFormativo, NotaAdesao, PerfilUsuario, ProgressoEtapa } from "@/types";
+import type { DashboardStats, NivelFormativo, NotaAdesao, PerfilUsuario, ProgressoEtapa, TipoOrganizacao } from "@/types";
 
 const PERFIL_FC = "formador_comunitario" as const;
 
@@ -676,9 +676,11 @@ export default async function DashboardPage() {
   // vocacional habilitado. Capability lida da organização.
   const orgFlags = await prisma.organizacao.findUnique({
     where: { id: user.organizacaoId },
-    select: { vocacionalHabilitado: true },
+    select: { tipoOrganizacao: true, vocacionalHabilitado: true },
   });
-  const vocacional = !!orgFlags?.vocacionalHabilitado;
+  // Orgs canônicas têm o módulo nativo; as demais dependem do flag. Usa o mesmo
+  // helper do menu/guards (hasVocacionalAccess) para não divergir.
+  const vocacional = hasVocacionalAccess(orgFlags?.tipoOrganizacao as TipoOrganizacao | null | undefined, orgFlags?.vocacionalHabilitado);
 
   const [grupoFormacao, stats, nomeBanco, caminho] = await Promise.all([
     grupoFormacaoId

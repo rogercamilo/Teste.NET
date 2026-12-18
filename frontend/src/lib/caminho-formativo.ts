@@ -39,7 +39,8 @@ export interface CaminhoPayload {
    */
   etapaLabels?: Record<string, string>;
   /**
-   * Módulo Período Vocacional habilitado na org. Quando true, a etapa
+   * Módulo Período Vocacional DISPONÍVEL na org — habilitado pelo flag OU nativo
+   * por tipo canônico (ver `hasVocacionalAccess`). Quando true, a etapa
    * `vocacional` entra na escada mesmo sem grade/grupo.
    */
   vocacionalHabilitado?: boolean;

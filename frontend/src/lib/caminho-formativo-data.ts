@@ -4,6 +4,8 @@
  * Prisma e NÃO deve ser importado por componentes cliente.
  */
 import { prisma } from "@/lib/prisma";
+import { hasVocacionalAccess } from "@/types";
+import type { TipoOrganizacao } from "@/types";
 import type { CaminhoPayload } from "@/lib/caminho-formativo";
 
 export { construirGrafoCaminho } from "@/lib/caminho-formativo";
@@ -27,6 +29,7 @@ export async function carregarCaminhoFormativo(organizacaoId: string): Promise<C
     prisma.organizacao.findUnique({
       where: { id: organizacaoId },
       select: {
+        tipoOrganizacao: true,
         vocacionalHabilitado: true,
         termoPreDiscipulado: true,
         termoDiscipulado: true,
@@ -57,6 +60,12 @@ export async function carregarCaminhoFormativo(organizacaoId: string): Promise<C
       "formacao-permanente": org?.termoFormacaoPermanente?.trim() || "Formação Permanente",
       vocacional: org?.termoVocacional?.trim() || "Período Vocacional",
     },
-    vocacionalHabilitado: !!org?.vocacionalHabilitado,
+    // Orgs canônicas (nova_comunidade / instituto_religioso) têm o módulo
+    // vocacional nativo; as demais dependem do flag. Usa o mesmo helper do
+    // gate do dashboard/menu para a etapa vocacional não divergir entre eles.
+    vocacionalHabilitado: hasVocacionalAccess(
+      org?.tipoOrganizacao as TipoOrganizacao | null | undefined,
+      org?.vocacionalHabilitado,
+    ),
   };
 }
