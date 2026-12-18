@@ -28,7 +28,7 @@ interface Props {
 
 // Dimensões dos cards por tipo (ajustadas para caber o rótulo com folga).
 const DIM: Record<GrafoKind, { w: number; h: number }> = {
-  etapa: { w: 188, h: 60 },
+  etapa: { w: 206, h: 60 },
   grade: { w: 224, h: 60 },
   grupo: { w: 208, h: 60 },
 };
@@ -240,6 +240,14 @@ function NodeCard({ node, selected, onClick }: { node: GrafoNode; selected: bool
         selected ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "",
       )}
     >
+      {node.kind === "etapa" && node.ordem != null && (
+        <span
+          aria-label={`Etapa número ${node.ordem} na ordem do caminho`}
+          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground"
+        >
+          {node.ordem}
+        </span>
+      )}
       <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", meta.tile)}>{meta.icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold leading-tight text-foreground">{node.name}</span>
@@ -491,6 +499,10 @@ function Legenda() {
         <LegLinha tipo="solida" label="Vínculo grade → grupo" />
         <LegLinha tipo="tracejada" label="Grupo sem grade (liga à etapa)" />
       </div>
+      <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">1</span>
+        O número indica a ordem das etapas — Período Vocacional primeiro, depois as demais.
+      </p>
     </div>
   );
 }

@@ -57,6 +57,7 @@ export interface GrafoNode {
   ativo?: boolean;
   gradeId?: string | null;
   vinculado?: boolean; // grupo: tem grade?
+  ordem?: number; // etapa: posição no caminho (1-based, só p/ nós de etapa)
   x: number;
   y: number;
 }
@@ -112,8 +113,12 @@ export function construirGrafoCaminho(payload: CaminhoPayload): GrafoCaminho {
   for (const g of grades) presentes.add(g.nivel);
   for (const g of grupos) if (g.nivel) presentes.add(g.nivel);
 
-  const backbone: string[] = [...SEQUENCIA_ETAPAS];
+  // Ordem de EXIBIÇÃO do caminho: Período Vocacional PRIMEIRO, depois as etapas da
+  // escada canônica na sequência configurada. É só a ordem visual — NÃO altera
+  // `SEQUENCIA_ETAPAS` (a escada de promoção formal, usada por proximaEtapa etc.).
+  const backbone: string[] = [];
   if (vocacionalHabilitado || presentes.has("vocacional")) backbone.push("vocacional");
+  backbone.push(...SEQUENCIA_ETAPAS);
 
   const niveisOrdenados = [
     ...backbone,
@@ -128,8 +133,10 @@ export function construirGrafoCaminho(payload: CaminhoPayload): GrafoCaminho {
   const nodes: GrafoNode[] = [];
   const links: GrafoLink[] = [];
   let y = 0;
+  let ordem = 0;
 
   for (const nivel of niveisOrdenados) {
+    ordem++;
     const gs = gradesPorNivel[nivel];
     const grs = grupos.filter((g) => g.nivel === nivel);
     const rows = Math.max(gs.length, grs.length, 1);
@@ -137,7 +144,7 @@ export function construirGrafoCaminho(payload: CaminhoPayload): GrafoCaminho {
     const centerY = bandTop + ((rows - 1) * ROW) / 2;
 
     const etapaId = `etapa:${nivel}`;
-    nodes.push({ id: etapaId, name: rotuloNivel(nivel, etapaLabels), kind: "etapa", nivel, x: COL.etapa, y: centerY });
+    nodes.push({ id: etapaId, name: rotuloNivel(nivel, etapaLabels), kind: "etapa", nivel, ordem, x: COL.etapa, y: centerY });
 
     gs.forEach((g, i) => {
       const id = `grade:${g.id}`;
