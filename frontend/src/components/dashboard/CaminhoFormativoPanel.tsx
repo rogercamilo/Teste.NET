@@ -199,7 +199,8 @@ export function CaminhoFormativoPanel({ data, editavel }: Props) {
                 </g>
               </svg>
             </div>
-            <p className="px-4 pb-2 text-xs text-muted-foreground">
+            <Legenda />
+            <p className="px-4 pb-3 text-xs text-muted-foreground">
               Clique num cartão para ver detalhes · arraste para mover · roda do mouse aproxima
             </p>
           </div>
@@ -467,6 +468,59 @@ function PainelGrupo({ node, data, editavel, saving, erro, onVincular }: {
         </div>
       )}
     </div>
+  );
+}
+
+// ── Legenda ──────────────────────────────────────────────────────────────────
+// Vocabulário visual do grafo. Cor NUNCA sozinha: cada item leva ícone + palavra
+// (daltonismo + leitura). Os swatches espelham o contorno real dos cartões.
+
+function Legenda() {
+  return (
+    <div className="space-y-2 border-t border-border px-4 py-3" aria-label="Legenda do caminho formativo">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Cartões</span>
+        <LegCartao cor="border-primary" iconCor="text-primary" icon={<Milestone className="h-3.5 w-3.5" />} label="Etapa formativa" />
+        <LegCartao cor="border-success" iconCor="text-success" icon={<Layers className="h-3.5 w-3.5" />} label="Grade ativa" />
+        <LegCartao cor="border-warning" dashed iconCor="text-warning" icon={<Layers className="h-3.5 w-3.5" />} label="Grade inativa" />
+        <LegCartao cor="border-info" iconCor="text-info" icon={<Users className="h-3.5 w-3.5" />} label="Grupo com grade" />
+        <LegCartao cor="border-warning" dashed iconCor="text-info" icon={<Users className="h-3.5 w-3.5" />} label="Grupo sem grade" />
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Ligações</span>
+        <LegLinha tipo="solida" label="Vínculo grade → grupo" />
+        <LegLinha tipo="tracejada" label="Grupo sem grade (liga à etapa)" />
+      </div>
+    </div>
+  );
+}
+
+function LegCartao({ cor, dashed, iconCor, icon, label }: { cor: string; dashed?: boolean; iconCor: string; icon: ReactNode; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 bg-card", cor, dashed && "border-dashed")}>
+        <span className={iconCor}>{icon}</span>
+      </span>
+      <span className="text-xs text-foreground">{label}</span>
+    </span>
+  );
+}
+
+function LegLinha({ tipo, label }: { tipo: "solida" | "tracejada"; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <svg width="26" height="8" aria-hidden className="shrink-0">
+        {tipo === "solida" ? (
+          <>
+            <line x1="1" y1="4" x2="18" y2="4" strokeWidth="2.4" style={{ stroke: "var(--primary)" }} />
+            <path d="M18 1 L25 4 L18 7 z" style={{ fill: "var(--primary)" }} />
+          </>
+        ) : (
+          <line x1="1" y1="4" x2="25" y2="4" strokeWidth="2.2" className="aresta-fluxo" style={{ stroke: "var(--muted-foreground)", opacity: 0.7 }} />
+        )}
+      </svg>
+      <span className="text-xs text-foreground">{label}</span>
+    </span>
   );
 }
 
