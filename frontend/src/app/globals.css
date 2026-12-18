@@ -242,11 +242,36 @@
     to { stroke-dashoffset: -26; }
   }
 
+  /* Mira IA — destaque "neon" do item do sidebar. O glow usa a ÚNICA voltagem
+     (clay/--primary), reservada a momentos de marca como a IA — não é neon
+     colorido estilo ClickUp. Base = glow estático (mantido no reduced-motion);
+     o pulso lento só reforça. */
+  .mira-glow {
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--primary) 42%, transparent),
+      0 0 18px -5px color-mix(in oklch, var(--primary) 68%, transparent),
+      0 0 4px -1px color-mix(in oklch, var(--primary) 50%, transparent);
+    animation: miraPulse 3s ease-in-out infinite;
+  }
+  @keyframes miraPulse {
+    0%, 100% {
+      box-shadow:
+        0 0 0 1px color-mix(in oklch, var(--primary) 34%, transparent),
+        0 0 14px -5px color-mix(in oklch, var(--primary) 52%, transparent);
+    }
+    50% {
+      box-shadow:
+        0 0 0 1px color-mix(in oklch, var(--primary) 58%, transparent),
+        0 0 22px -3px color-mix(in oklch, var(--primary) 80%, transparent);
+    }
+  }
+
   /* Acessibilidade: usuários com "reduzir movimento" não veem animações. */
   @media (prefers-reduced-motion: reduce) {
     .animate-in-fast,
     .skeleton-shimmer::after,
-    .aresta-fluxo {
+    .aresta-fluxo,
+    .mira-glow {
       animation: none;
     }
   }

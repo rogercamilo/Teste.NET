@@ -21,7 +21,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { resolveImageSrc } from "@/lib/utils";
+import { cn, resolveImageSrc } from "@/lib/utils";
 import { resolveNavGroups, type NavGroup } from "./nav-items";
 import { useComunidade, useTermos } from "@/lib/data-store";
 import { hasVocacionalAccess, hasFormacaoEspecificaAccess } from "@/types";
@@ -235,25 +235,39 @@ export function AppSidebar({ user, nomePlataforma }: AppSidebarProps) {
   );
 }
 
-/** Item EM DESTAQUE da Mira IA no sidebar (clay), leva à página própria /mira. */
+/**
+ * Item EM DESTAQUE da Mira IA no sidebar. Zona própria, destacada das demais:
+ * cartão maior (duas linhas), borda + fundo clay e GLOW "neon" (classe
+ * `.mira-glow`, em clay — a voltagem de marca reservada à IA; respeita
+ * reduced-motion). Divisores acima/abaixo demarcam a área como diferente.
+ */
 function MiraItem({ pathname }: { pathname: string }) {
   const ativo = pathname === "/mira" || pathname.startsWith("/mira/");
   return (
-    <SidebarGroup className="py-1">
+    <SidebarGroup className="py-1.5">
+      <SidebarSeparator className="mb-1.5 group-data-[collapsible=icon]:hidden" />
       <SidebarMenu>
         <SidebarMenuItem>
           <SidebarMenuButton
             render={<Link href="/mira" />}
             isActive={ativo}
             tooltip="Mira IA — sua guia na Formattio"
-            size="sm"
-            className="bg-primary/10 font-medium text-primary hover:bg-primary/15 hover:text-primary data-[active=true]:bg-primary/15 data-[active=true]:text-primary"
+            className={cn(
+              "mira-glow h-auto rounded-xl border border-primary/40 bg-primary/10 py-2.5 text-primary",
+              "hover:bg-primary/15 hover:text-primary data-[active=true]:bg-primary/20 data-[active=true]:text-primary",
+            )}
           >
-            <Sparkles className="h-4 w-4" />
-            <span>Mira IA</span>
+            <Sparkles className="h-5 w-5 shrink-0" />
+            <span className="flex flex-col items-start leading-tight">
+              <span className="text-sm font-semibold">Mira IA</span>
+              <span className="text-[11px] font-normal text-primary/70 group-data-[collapsible=icon]:hidden">
+                Assistente
+              </span>
+            </span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
+      <SidebarSeparator className="mt-1.5 group-data-[collapsible=icon]:hidden" />
     </SidebarGroup>
   );
 }
