@@ -71,7 +71,7 @@ export const AJUDA_CONTEUDO: AjudaSecao[] = [
         secao: "Primeiros passos",
         icon: "Compass",
         titulo: "Como navegar na plataforma",
-        tags: ["menu", "busca", "tema", "notificações", "navegação"],
+        tags: ["menu", "busca", "tema", "tema escuro", "tema claro", "modo escuro", "notificações", "sino", "navegação"],
         paragrafos: [
           "O menu da esquerda reúne todas as áreas, agrupadas por seção (Principal, Formativo, Gestão Comunitária e Sistema). O que aparece ali depende do seu perfil e do plano da comunidade — por isso você pode não ver todos os itens descritos neste manual.",
           "No topo da tela ficam os atalhos: a Busca, o botão de tema claro/escuro, o menu de Ajuda e o sino de notificações. A trilha ao lado do menu (o “caminho de pão”) mostra onde você está e deixa voltar com um clique.",
@@ -89,7 +89,7 @@ export const AJUDA_CONTEUDO: AjudaSecao[] = [
         icon: "LifeBuoy",
         titulo: "Sua conta e segurança",
         deepLink: "/configuracoes?tab=perfil",
-        tags: ["senha", "foto", "lgpd", "mfa", "dois fatores", "privacidade", "segurança"],
+        tags: ["perfil", "senha", "trocar senha", "alterar senha", "foto", "foto de perfil", "mudar foto", "lgpd", "mfa", "dois fatores", "verificação em duas etapas", "privacidade", "segurança", "minha conta"],
         paragrafos: [
           "Seus dados pessoais, foto e senha ficam em Configurações › Perfil. Ali você também encontra as opções de privacidade (LGPD) para exportar ou solicitar a exclusão dos seus dados.",
           "Recomendamos ativar a verificação em duas etapas (MFA) quando disponível para a sua conta, pela aba Perfil, reforçando a proteção do acesso.",
@@ -118,7 +118,7 @@ export const AJUDA_CONTEUDO: AjudaSecao[] = [
         icon: "Calendar",
         titulo: "Agenda",
         deepLink: "/agenda",
-        tags: ["calendário", "encontros", "eventos", "compromissos"],
+        tags: ["calendário", "encontros", "eventos", "compromissos", "retiro", "marcar retiro", "novo evento", "remarcar"],
         paragrafos: [
           "Mostra, em calendário, os encontros formativos (por status/cor) e seus compromissos pessoais. É onde você acompanha a cadência dos encontros e marca eventos.",
         ],
@@ -199,7 +199,7 @@ export const AJUDA_CONTEUDO: AjudaSecao[] = [
         titulo: "Jornada Vocacional",
         gatedModulo: "vocacional",
         gatedNota: "Disponível para novas comunidades e institutos religiosos.",
-        tags: ["processos eclesiásticos", "admissão", "promessas", "ministérios", "termos", "canônico"],
+        tags: ["processos eclesiásticos", "admissão", "promessas", "ministérios", "termos", "gerar termo", "emitir termo", "termo de promessa", "formulário", "canônico"],
         paragrafos: [
           "Conduz os processos eclesiásticos da caminhada (admissões, promessas, ministérios e demais atos), com formulários reais e geração dos termos.",
           "O registro segue a prudência que decorre do direito canônico — a plataforma orienta e documenta; a autoridade competente decide.",

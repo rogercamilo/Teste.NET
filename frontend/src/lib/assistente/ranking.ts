@@ -13,20 +13,21 @@ export interface ArtigoResultado {
   corpo: string; // mantém tokens
   deepLink: string | null;
   gatedModulo: string | null;
-  rankFts: number; // relevância do full-text search (0 = nenhum termo casou)
+  rankFts: number; // relevância do full-text search (ts_rank, crédito parcial)
   sim: number; // word_similarity (trigram) — tolera erro de digitação
-  score: number; // combinado (rankFts*5 + sim) — ordenação
+  score: number; // combinado (rankFts*5 + sim) — ordenação e confiança
 }
 
 /**
- * Limiar para RESPONDER COM CONVICÇÃO. Exige, além do score, que tenha havido
- * casamento REAL de termo (FTS) — trigram sozinho (semelhança de caracteres) não
- * basta, pois pode empurrar um artigo sem relação acima do score. Calibrado
- * contra o KB: matches legítimos pontuam ≥0.35 com rankFts>0.
+ * Limiares por SCORE (rankFts*5 + word_similarity). Calibrados contra o KB
+ * (ver scripts/.calibra-mira.mjs): matches corretos fortes pontuam ~0.9–3; fracos
+ * ~0.3–0.8; sem relação não retornam (filtrados no SQL). NÃO usamos o booleano
+ * `@@` como sinal: com plainto_tsquery ele exige TODOS os termos (AND), então
+ * qualquer palavra extra da pergunta derruba o match — estrito demais.
  */
-export const LIMIAR_ALTA = 0.3;
-/** Abaixo da alta mas com algum sinal → candidato PLAUSÍVEL: a Mira confirma. */
-export const LIMIAR_MEDIA = 0.18;
+export const LIMIAR_ALTA = 0.7;
+/** Abaixo da alta mas com sinal → candidato PLAUSÍVEL: a Mira confirma. */
+export const LIMIAR_MEDIA = 0.3;
 /** Alias retrocompatível. */
 export const LIMIAR_RESPOSTA = LIMIAR_ALTA;
 
@@ -87,8 +88,7 @@ export function decidirResposta(resultados: ArtigoResultado[]): DecisaoResposta 
   const top = resultados[0] ?? null;
   if (!top) return { confianca: "baixa", casou: false, principal: null, relacionados: [] };
 
-  const temFts = top.rankFts > 0.001;
-  if (temFts && top.score >= LIMIAR_ALTA) {
+  if (top.score >= LIMIAR_ALTA) {
     return { confianca: "alta", casou: true, principal: top, relacionados: resultados.slice(1, 3) };
   }
   if (top.score >= LIMIAR_MEDIA) {

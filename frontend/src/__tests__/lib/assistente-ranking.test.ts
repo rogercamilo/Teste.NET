@@ -13,8 +13,8 @@ const TERMOS: AjudaTermos = {
   formacaoEspecifica: "Curso",
 };
 
-function artigo(slug: string, rankFts: number, sim: number): ArtigoResultado {
-  return { slug, secao: "x", titulo: slug, corpo: "", deepLink: null, gatedModulo: null, rankFts, sim, score: rankFts * 5 + sim };
+function artigo(slug: string, score: number): ArtigoResultado {
+  return { slug, secao: "x", titulo: slug, corpo: "", deepLink: null, gatedModulo: null, rankFts: 0, sim: 0, score };
 }
 
 describe("normalizarPergunta", () => {
@@ -36,25 +36,21 @@ describe("canonizarTermos", () => {
 });
 
 describe("decidirResposta", () => {
-  it("ALTA: FTS casou e score alto → responde direto", () => {
-    const d = decidirResposta([artigo("a", 0.1, 0.3), artigo("b", 0, 0.2), artigo("c", 0, 0.1)]);
+  it("ALTA: score alto → responde direto", () => {
+    const d = decidirResposta([artigo("a", 1.2), artigo("b", 0.2), artigo("c", 0.1)]);
     expect(d.confianca).toBe("alta");
     expect(d.casou).toBe(true);
     expect(d.principal?.slug).toBe("a");
     expect(d.relacionados.map((r) => r.slug)).toEqual(["b", "c"]);
   });
-  it("MÉDIA: score plausível mas SEM casamento de FTS → confirma (não afirma)", () => {
-    const d = decidirResposta([artigo("a", 0, 0.25), artigo("b", 0, 0.1)]);
+  it("MÉDIA: score plausível (entre os limiares) → confirma (não afirma)", () => {
+    const d = decidirResposta([artigo("a", 0.4), artigo("b", 0.1)]);
     expect(d.confianca).toBe("media");
     expect(d.casou).toBe(false);
     expect(d.principal?.slug).toBe("a");
   });
-  it("MÉDIA: FTS casou mas score fraco (abaixo do alto) → confirma", () => {
-    const d = decidirResposta([artigo("a", 0.03, 0.03)]); // score 0.18
-    expect(d.confianca).toBe("media");
-  });
-  it("BAIXA: sem sinal suficiente → fallback com sugestões", () => {
-    const d = decidirResposta([artigo("a", 0, 0.1), artigo("b", 0, 0.05)]);
+  it("BAIXA: score abaixo do médio → fallback com sugestões", () => {
+    const d = decidirResposta([artigo("a", 0.2), artigo("b", 0.1)]);
     expect(d.confianca).toBe("baixa");
     expect(d.casou).toBe(false);
     expect(d.principal).toBeNull();
