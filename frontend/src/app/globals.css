@@ -248,21 +248,25 @@
      o pulso lento só reforça. */
   .mira-glow {
     box-shadow:
-      0 0 0 1px color-mix(in oklch, var(--primary) 42%, transparent),
-      0 0 18px -5px color-mix(in oklch, var(--primary) 68%, transparent),
-      0 0 4px -1px color-mix(in oklch, var(--primary) 50%, transparent);
-    animation: miraPulse 3s ease-in-out infinite;
+      0 0 0 1px color-mix(in oklch, var(--primary) 60%, transparent),
+      0 0 12px -2px color-mix(in oklch, white 45%, transparent),
+      0 0 30px -3px color-mix(in oklch, var(--primary) 90%, transparent);
+    animation: miraPulse 2.4s ease-in-out infinite;
   }
   @keyframes miraPulse {
+    /* Pulso perceptível: o halo BRANCO (a cor da escrita sobre clay) acende e
+       apaga junto com o glow clay, dando a sensação de luz "ligando". */
     0%, 100% {
       box-shadow:
-        0 0 0 1px color-mix(in oklch, var(--primary) 34%, transparent),
-        0 0 14px -5px color-mix(in oklch, var(--primary) 52%, transparent);
+        0 0 0 1px color-mix(in oklch, var(--primary) 45%, transparent),
+        0 0 9px -2px color-mix(in oklch, white 25%, transparent),
+        0 0 18px -4px color-mix(in oklch, var(--primary) 60%, transparent);
     }
     50% {
       box-shadow:
-        0 0 0 1px color-mix(in oklch, var(--primary) 58%, transparent),
-        0 0 22px -3px color-mix(in oklch, var(--primary) 80%, transparent);
+        0 0 0 1px color-mix(in oklch, var(--primary) 82%, transparent),
+        0 0 18px -2px color-mix(in oklch, white 68%, transparent),
+        0 0 40px -2px color-mix(in oklch, var(--primary) 100%, transparent);
     }
   }
 

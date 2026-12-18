@@ -253,14 +253,14 @@ function MiraItem({ pathname }: { pathname: string }) {
             isActive={ativo}
             tooltip="Mira IA — sua guia na Formattio"
             className={cn(
-              "mira-glow h-auto rounded-xl border border-primary/40 bg-primary/10 py-2.5 text-primary",
+              "mira-glow h-auto rounded-xl border border-primary/40 bg-primary/10 py-3 text-primary",
               "hover:bg-primary/15 hover:text-primary data-[active=true]:bg-primary/20 data-[active=true]:text-primary",
             )}
           >
-            <Sparkles className="h-5 w-5 shrink-0" />
+            <Sparkles className="h-6 w-6 shrink-0" />
             <span className="flex flex-col items-start leading-tight">
-              <span className="text-sm font-semibold">Mira IA</span>
-              <span className="text-[11px] font-normal text-primary/70 group-data-[collapsible=icon]:hidden">
+              <span className="text-lg font-bold tracking-tight">Mira IA</span>
+              <span className="text-xs font-medium text-primary/70 group-data-[collapsible=icon]:hidden">
                 Assistente
               </span>
             </span>
