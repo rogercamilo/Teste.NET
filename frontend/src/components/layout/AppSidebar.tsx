@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import Link from "next/link";
 import NextImage from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -76,6 +76,15 @@ export function AppSidebar({ user, nomePlataforma }: AppSidebarProps) {
     formacaoEspecificaOk,
   });
 
+  // Onde injetar o item da Mira: ANTES de "Gestão Comunitária" (i.e., logo após
+  // "Formativo"); se o papel não tiver essa seção, antes de "Sistema"; se nenhuma,
+  // `null` → cai no fallback ao fim da nav.
+  const miraAnchor = navGroups.some((g) => g.label === "Gestão Comunitária")
+    ? "Gestão Comunitária"
+    : navGroups.some((g) => g.label === "Sistema")
+      ? "Sistema"
+      : null;
+
   const initials = user.name
     .split(" ")
     .map((n) => n[0])
@@ -134,66 +143,52 @@ export function AppSidebar({ user, nomePlataforma }: AppSidebarProps) {
       <SidebarSeparator />
 
       <SidebarContent>
-        {/* Assistente de ajuda — item EM DESTAQUE (abre o widget flutuante).
-            Oculto p/ super-admin (que usa o cockpit da plataforma). */}
-        {!isSuperAdmin && (
-          <SidebarGroup className="py-1">
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  tooltip="Assistente de ajuda"
-                  size="sm"
-                  onClick={() => {
-                    setOpenMobile(false);
-                    window.dispatchEvent(new CustomEvent("abrir-assistente"));
-                  }}
-                  className="bg-primary/10 font-medium text-primary hover:bg-primary/15 hover:text-primary"
-                >
-                  <Sparkles className="h-4 w-4" />
-                  <span>Assistente de ajuda</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
-        )}
         {navGroups.map((group) => (
-          <SidebarGroup key={group.label} className="py-1 gap-1">
-            <SidebarGroupLabel className="h-6 font-bold">{group.label}</SidebarGroupLabel>
-            <SidebarMenu>
-              {group.items.map((item) => {
-                // Itens com deep-link para aba (`/rota?tab=x`, ex.: cockpit do
-                // super-admin): ativo quando a rota bate E a aba corrente bate.
-                // Sem `?tab=` na URL, a aba padrão é "visao-geral".
-                const qIdx = item.href.indexOf("?");
-                let isActive: boolean;
-                if (qIdx !== -1) {
-                  const base = item.href.slice(0, qIdx);
-                  const itemTab = new URLSearchParams(item.href.slice(qIdx + 1)).get("tab");
-                  isActive =
-                    pathname === base &&
-                    (searchParams.get("tab") ?? "visao-geral") === itemTab;
-                } else {
-                  isActive =
-                    pathname === item.href ||
-                    (!item.exact && pathname.startsWith(item.href + "/"));
-                }
-                return (
-                  <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton
-                      render={<Link href={item.href} />}
-                      isActive={isActive}
-                      tooltip={item.title}
-                      size="sm"
-                    >
-                      <item.icon className="h-4 w-4" />
-                      <span>{item.title}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroup>
+          <Fragment key={group.label}>
+            {/* Mira IA — item EM DESTAQUE (clay), posicionado ENTRE Formativo e
+                Gestão Comunitária; leva à página própria /mira. Oculto p/
+                super-admin (que tem o cockpit da plataforma). */}
+            {!isSuperAdmin && group.label === miraAnchor && <MiraItem pathname={pathname} />}
+            <SidebarGroup className="py-1 gap-1">
+              <SidebarGroupLabel className="h-6 font-bold">{group.label}</SidebarGroupLabel>
+              <SidebarMenu>
+                {group.items.map((item) => {
+                  // Itens com deep-link para aba (`/rota?tab=x`, ex.: cockpit do
+                  // super-admin): ativo quando a rota bate E a aba corrente bate.
+                  // Sem `?tab=` na URL, a aba padrão é "visao-geral".
+                  const qIdx = item.href.indexOf("?");
+                  let isActive: boolean;
+                  if (qIdx !== -1) {
+                    const base = item.href.slice(0, qIdx);
+                    const itemTab = new URLSearchParams(item.href.slice(qIdx + 1)).get("tab");
+                    isActive =
+                      pathname === base &&
+                      (searchParams.get("tab") ?? "visao-geral") === itemTab;
+                  } else {
+                    isActive =
+                      pathname === item.href ||
+                      (!item.exact && pathname.startsWith(item.href + "/"));
+                  }
+                  return (
+                    <SidebarMenuItem key={item.href}>
+                      <SidebarMenuButton
+                        render={<Link href={item.href} />}
+                        isActive={isActive}
+                        tooltip={item.title}
+                        size="sm"
+                      >
+                        <item.icon className="h-4 w-4" />
+                        <span>{item.title}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroup>
+          </Fragment>
         ))}
+        {/* Fallback: papel sem "Gestão Comunitária"/"Sistema" → Mira ao fim. */}
+        {!isSuperAdmin && miraAnchor === null && <MiraItem pathname={pathname} />}
       </SidebarContent>
 
       <SidebarFooter>
@@ -237,5 +232,28 @@ export function AppSidebar({ user, nomePlataforma }: AppSidebarProps) {
 
       <SidebarRail />
     </Sidebar>
+  );
+}
+
+/** Item EM DESTAQUE da Mira IA no sidebar (clay), leva à página própria /mira. */
+function MiraItem({ pathname }: { pathname: string }) {
+  const ativo = pathname === "/mira" || pathname.startsWith("/mira/");
+  return (
+    <SidebarGroup className="py-1">
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            render={<Link href="/mira" />}
+            isActive={ativo}
+            tooltip="Mira IA — sua guia na Formattio"
+            size="sm"
+            className="bg-primary/10 font-medium text-primary hover:bg-primary/15 hover:text-primary data-[active=true]:bg-primary/15 data-[active=true]:text-primary"
+          >
+            <Sparkles className="h-4 w-4" />
+            <span>Mira IA</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarGroup>
   );
 }

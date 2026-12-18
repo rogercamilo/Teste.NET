@@ -42,9 +42,9 @@ export default async function AssistenteCuradoriaPage() {
             <Sparkles className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-title font-semibold tracking-tight">Assistente — curadoria</h1>
+            <h1 className="text-title font-semibold tracking-tight">Mira — curadoria</h1>
             <p className="text-sm text-muted-foreground">
-              Aprendizado do assistente: lacunas e desempenho do manual.
+              Aprendizado da Mira IA: lacunas e desempenho do manual.
             </p>
           </div>
         </div>

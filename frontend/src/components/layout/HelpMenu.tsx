@@ -36,7 +36,7 @@ export function HelpMenu({ onBuscar }: { onBuscar?: () => void }) {
 
           <DropdownMenuItem onClick={() => window.dispatchEvent(new CustomEvent("abrir-assistente"))}>
             <Sparkles />
-            Perguntar ao assistente
+            Falar com a Mira
           </DropdownMenuItem>
 
           <DropdownMenuItem render={<Link href="/ajuda" />}>
