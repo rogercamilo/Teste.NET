@@ -13,6 +13,11 @@ import { ThemeProvider as NextThemesProvider } from "next-themes";
  * - `nonce` → o next-themes injeta um <script> anti-flash; sob a CSP do app
  *   (`script-src 'nonce-…' 'strict-dynamic'`) ele precisa carregar o nonce do
  *   request, senão é bloqueado. O nonce chega do proxy via header `x-nonce`.
+ *
+ * NÃO usamos `disableTransitionOnChange` (que o next-themes aplica para matar
+ * transições na troca): queremos o cross-fade de amanhecer/anoitecer. O controle
+ * do quando-animar é nosso, via a classe `.theme-transition` que o [ThemeToggle]
+ * adiciona ao <html> durante a troca (ver globals.css).
  */
 export function ThemeProvider({
   children,
@@ -26,7 +31,6 @@ export function ThemeProvider({
       attribute="class"
       defaultTheme="light"
       enableSystem={false}
-      disableTransitionOnChange
       nonce={nonce}
     >
       {children}

@@ -23,6 +23,24 @@ export function ThemeToggle() {
   const isDark = mounted && resolvedTheme === "dark";
   const isLight = mounted && resolvedTheme !== "dark";
 
+  /**
+   * Troca o tema acionando o cross-fade de amanhecer/anoitecer: marca o <html>
+   * com `.theme-transition` por ~750ms (um pouco além dos 700ms da transição em
+   * globals.css) para que só a TROCA anime, e então alterna o tema. Pula o efeito
+   * quando o usuário pediu "reduzir movimento".
+   */
+  const trocarTema = (novo: "light" | "dark") => {
+    if (novo !== resolvedTheme && typeof document !== "undefined") {
+      const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduz) {
+        const html = document.documentElement;
+        html.classList.add("theme-transition");
+        window.setTimeout(() => html.classList.remove("theme-transition"), 750);
+      }
+    }
+    setTheme(novo);
+  };
+
   const segmento =
     "inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
 
@@ -34,7 +52,7 @@ export function ThemeToggle() {
     >
       <button
         type="button"
-        onClick={() => setTheme("light")}
+        onClick={() => trocarTema("light")}
         aria-label="Ativar tema claro"
         aria-pressed={isLight}
         title="Tema claro"
@@ -49,7 +67,7 @@ export function ThemeToggle() {
       </button>
       <button
         type="button"
-        onClick={() => setTheme("dark")}
+        onClick={() => trocarTema("dark")}
         aria-label="Ativar tema escuro"
         aria-pressed={isDark}
         title="Tema escuro"

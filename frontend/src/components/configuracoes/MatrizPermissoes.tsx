@@ -68,7 +68,7 @@ export default function MatrizPermissoes() {
       <Legenda />
 
       {/* ── Desktop: matriz completa (1ª coluna fixa) ───────────────────────── */}
-      <div className="hidden md:block overflow-x-auto rounded-xl border border-border">
+      <div className="hidden md:block overflow-x-auto rounded-xl border border-border bg-card">
         <table className="w-full min-w-[720px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/40">
@@ -166,13 +166,13 @@ function ModuloRows({
         </td>
       </tr>
       {features.map((f) => (
-        <tr key={f.nome} className="border-b border-border/60 last:border-0 hover:bg-accent/40">
-          <td className="sticky left-0 z-10 bg-card px-4 py-2.5 align-top">
+        <tr key={f.nome} className="group border-b border-border/60 last:border-0">
+          <td className="sticky left-0 z-10 bg-card px-4 py-2.5 align-top transition-colors group-hover:bg-muted">
             <span className="font-medium text-foreground">{featureLabel(f, termos)}</span>
             {f.nota && <span className="block text-xs text-muted-foreground">{f.nota}</span>}
           </td>
           {PERFIS_COLUNAS.map((p) => (
-            <td key={p.key} className="px-3 py-2.5 text-center">
+            <td key={p.key} className="px-3 py-2.5 text-center transition-colors group-hover:bg-muted">
               <NivelChip nivel={f.niveis[p.key]} />
             </td>
           ))}
