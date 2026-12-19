@@ -280,21 +280,22 @@
     }
   }
 
-  /* Transição suave claro↔escuro — sensação de amanhecer/anoitecer. Vale SÓ
-     durante a troca de tema: o ThemeToggle adiciona `.theme-transition` ao <html>
-     por ~750ms, então as cores das superfícies fazem cross-fade; fora disso não
-     há transição (não anima hover/foco nem o carregamento). Respeita "reduzir
-     movimento". A curva longa + warm-white→warm-dark dá o clima de entardecer. */
+  /* Transição claro↔escuro = VÉU de amanhecer/anoitecer (ver [ThemeToggle]).
+     NÃO fazemos cross-fade de cor elemento a elemento: isso leva todo texto e
+     fundo a tons de cinza intermediários ao mesmo tempo, deixando a tela
+     "lavada"/ilegível por um instante. Em vez disso, uma cortina na cor do novo
+     canvas faz fade-in, o tema troca INSTANTÂNEO por baixo (imperceptível) e a
+     cortina faz fade-out — a troca em si nunca aparece. */
+  .theme-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+  }
   @media (prefers-reduced-motion: no-preference) {
-    html.theme-transition,
-    html.theme-transition *,
-    html.theme-transition *::before,
-    html.theme-transition *::after {
-      transition-property: background-color, border-color, color, fill, stroke,
-        box-shadow, text-decoration-color, outline-color !important;
-      transition-duration: 700ms !important;
-      transition-timing-function: cubic-bezier(0.33, 0, 0.2, 1) !important;
-      transition-delay: 0s !important;
+    .theme-veil {
+      transition: opacity var(--theme-veil-dur, 500ms) ease;
     }
   }
 
