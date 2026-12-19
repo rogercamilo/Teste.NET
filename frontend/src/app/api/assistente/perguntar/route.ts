@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     });
 
     const termos: AjudaTermos = {
-      grupoFormacao: org?.termoGrupoFormacao?.trim() || "Morada",
+      grupoFormacao: org?.termoGrupoFormacao?.trim() || "Grupo de Formação",
       formando: org?.termoFormando?.trim() || "Formando",
       formacaoEspecifica: org?.termoFormacaoEspecifica?.trim() || "Formação Específica",
     };

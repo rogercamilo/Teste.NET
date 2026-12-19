@@ -2,22 +2,35 @@
 
 import Link from "next/link";
 import {
+  Bell,
+  Bot,
+  BookHeart,
   BookMarked,
   BookOpen,
+  Building2,
   Calendar,
   Compass,
   FileBarChart,
+  FileText,
   FolderOpen,
   GraduationCap,
   Home,
+  KeyRound,
   LayoutDashboard,
   Library,
   LifeBuoy,
+  Lock,
+  Mail,
+  Network,
   ScrollText,
+  Search,
   Settings,
+  ShieldCheck,
   Smartphone,
   Sprout,
   Stamp,
+  TrendingUp,
+  User,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -50,6 +63,20 @@ const ICONES: Record<string, LucideIcon> = {
   Library,
   Settings,
   Smartphone,
+  Bell,
+  Bot,
+  BookHeart,
+  Building2,
+  FileText,
+  KeyRound,
+  Lock,
+  Mail,
+  Network,
+  Search,
+  ShieldCheck,
+  Stamp,
+  TrendingUp,
+  User,
 };
 
 export default function AjudaPage() {
@@ -57,7 +84,7 @@ export default function AjudaPage() {
   const [comunidade] = useComunidade();
 
   const termos: AjudaTermos = {
-    grupoFormacao: grupoFormacao || "Morada",
+    grupoFormacao: grupoFormacao || "Grupo de Formação",
     formando: formando || "Formando",
     formacaoEspecifica: comunidade.termoFormacaoEspecifica || "Formação Específica",
   };
