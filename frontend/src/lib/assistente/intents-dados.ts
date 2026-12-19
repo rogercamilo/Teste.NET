@@ -26,8 +26,11 @@ export interface IntentDado {
   tags: string[];
   /** papéis que podem executar (gate na busca e no gateway). */
   papeis: PerfilUsuario[];
-  /** apresentador puro: stats escopado → frase humana. `null` = não se aplica ao perfil. */
-  responder: (stats: DashboardStats, termos: AjudaTermos, perfil: PerfilUsuario) => RespostaIntent | null;
+  /**
+   * apresentador puro: stats escopado → frase humana. `null` = não se aplica ao
+   * perfil. `pergunta` (crua) habilita EXTRAÇÃO DE ENTIDADE (ex.: nome da morada).
+   */
+  responder: (stats: DashboardStats, termos: AjudaTermos, perfil: PerfilUsuario, pergunta: string) => RespostaIntent | null;
 }
 
 const GESTAO: PerfilUsuario[] = ["formador_geral", "administrador", "fundador"];
@@ -42,6 +45,19 @@ function nomes(lista: { nome: string }[], max = 3): string {
 
 const pl = (t: string) => `${t}s`;
 const low = (t: string) => t.toLowerCase();
+
+/** Normaliza para casar nomes sem acento/caixa (extração de entidade sem LLM). */
+function normalizar(s: string): string {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+
+/** Acha o item cujo `nome` aparece na pergunta (match por substring normalizada;
+ *  nome mais longo vence, p/ preferir o específico). Mínimo 3 chars p/ evitar ruído. */
+export function acharPorNome<T extends { nome: string }>(pergunta: string, itens: T[]): T | null {
+  const q = normalizar(pergunta);
+  const ord = [...itens].sort((a, b) => b.nome.length - a.nome.length);
+  return ord.find((it) => it.nome.trim().length >= 3 && q.includes(normalizar(it.nome))) ?? null;
+}
 
 export const INTENTS_DADOS: IntentDado[] = [
   {
@@ -141,6 +157,42 @@ export const INTENTS_DADOS: IntentDado[] = [
         texto: `Sua comunidade tem ${s.totalGruposFormacao} ${low(pl(t.grupoFormacao))} ativas${lista}. ${vigentes} com plano e grade vigente.`,
         deepLink: "/grupos-formacao",
       };
+    },
+  },
+  {
+    id: "detalhe_morada",
+    titulo: "Detalhe de uma morada",
+    exemplos: [
+      "quantos formandos tem na morada", "como está a morada", "detalhe da morada",
+      "situação da morada", "formandos da morada", "quem é o formador da morada",
+      "presença da morada",
+    ],
+    tags: ["morada específica", "detalhe morada", "formandos da morada", "formador da morada", "presença da morada"],
+    papeis: GESTAO,
+    // EXTRAÇÃO DE ENTIDADE: acha, na pergunta, o nome de uma morada real do tenant.
+    responder: (s, t, _perfil, pergunta) => {
+      if (s.gruposFormacaoResumo === undefined) return null;
+      const resumo = s.gruposFormacaoResumo;
+      const alvo = acharPorNome(pergunta, resumo);
+      if (!alvo) {
+        return {
+          texto: `De qual ${t.grupoFormacao} você quer saber? As ativas são: ${nomes(resumo, 8)}.`,
+          deepLink: "/grupos-formacao",
+        };
+      }
+      const partes: string[] = [`${alvo.formandosAtivos} ${low(pl(t.formando))} ativos (de ${alvo.totalFormandos})`];
+      if (alvo.formadorNome) partes.push(`formador: ${alvo.formadorNome}`);
+      partes.push(
+        alvo.temPlano && alvo.gradeVigente
+          ? "com plano e grade vigente"
+          : !alvo.temPlano
+            ? "sem plano"
+            : !alvo.temGrade
+              ? "sem grade"
+              : "grade expirada",
+      );
+      if (alvo.taxaPresenca != null) partes.push(`presença ${alvo.taxaPresenca}% (90 dias)`);
+      return { texto: `${t.grupoFormacao} ${alvo.nome}: ${partes.join("; ")}.`, deepLink: "/grupos-formacao" };
     },
   },
 ];

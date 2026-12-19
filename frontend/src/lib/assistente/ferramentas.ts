@@ -51,6 +51,7 @@ export async function executarFerramenta(
   intentId: string,
   ctx: FerramentaCtx,
   termos: AjudaTermos,
+  pergunta: string,
 ): Promise<RespostaFerramenta | null> {
   const intent = getIntentDado(intentId);
   if (!intent) return null;
@@ -69,7 +70,8 @@ export async function executarFerramenta(
   const stats = await getDashboardData(ctx.organizacaoId, ctx.grupoFormacaoId, ctx.usuarioId, ctx.perfil);
 
   // 3. Apresentador puro; null = campo ausente p/ este perfil (defesa em profundidade).
-  const r = intent.responder(stats, termos, ctx.perfil);
+  //    `pergunta` habilita extração de entidade (ex.: nome da morada).
+  const r = intent.responder(stats, termos, ctx.perfil, pergunta);
   if (!r) {
     return {
       ok: false,

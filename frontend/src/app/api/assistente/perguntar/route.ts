@@ -10,6 +10,7 @@ import { aplicarTokens, type AjudaTermos } from "@/lib/ajuda/conteudo";
 import { buscarArtigos } from "@/lib/assistente/busca";
 import { canonizarTermos, decidirResposta, normalizarPergunta } from "@/lib/assistente/ranking";
 import { executarFerramenta } from "@/lib/assistente/ferramentas";
+import { acharPorNome } from "@/lib/assistente/intents-dados";
 
 const MAX_PERGUNTA = 500;
 
@@ -62,9 +63,50 @@ export async function POST(request: Request) {
     }
     if (org?.formacaoEspecificaHabilitado) modulosAtivos.push("formacao_especifica");
 
+    const perfilUser = (user.role ?? "formador_comunitario") as PerfilUsuario;
+
+    // ── Roteamento por ENTIDADE (determinístico, sem LLM): se a pergunta cita o
+    // NOME de uma morada real do tenant (só a gestão enxerga moradas por nome),
+    // responde o detalhe direto. Senão, a intent de detalhe fica FORA da busca
+    // normal — não "rouba" perguntas genéricas sobre moradas.
+    if (perfilUser === "formador_geral" || perfilUser === "administrador" || perfilUser === "fundador") {
+      const moradas = await prisma.grupoFormacao.findMany({
+        where: { organizacaoId: user.organizacaoId, ativo: true },
+        select: { nome: true },
+      });
+      if (acharPorNome(pergunta, moradas)) {
+        const r = await executarFerramenta(
+          "detalhe_morada",
+          { organizacaoId: user.organizacaoId, usuarioId: user.id ?? null, perfil: perfilUser, grupoFormacaoId: user.grupoFormacaoId ?? null },
+          termos,
+          pergunta,
+        );
+        const logEnt = await prisma.assistentePerguntaLog.create({
+          data: {
+            organizacaoId: user.organizacaoId,
+            usuarioId: user.id ?? null,
+            perguntaCrua: pergunta,
+            perguntaNormalizada: normalizarPergunta(pergunta),
+            artigoSlug: "intent-detalhe_morada",
+            score: 99,
+            casou: true,
+          },
+          select: { id: true },
+        });
+        const respEnt = r
+          ? { slug: "intent-detalhe_morada", titulo: "Detalhe da morada", corpo: r.texto, deepLink: r.deepLink }
+          : null;
+        return NextResponse.json({ confianca: "alta", casou: true, logId: logEnt.id, resposta: respEnt, sugestoes: [] });
+      }
+    }
+
     // Canoniza os termos do tenant (ex.: "célula" → "morada") p/ casar com o KB.
     const consulta = canonizarTermos(pergunta, termos);
-    const resultados = await buscarArtigos(consulta, { modulosAtivos });
+    // `detalhe_morada` só entra por roteamento de entidade (acima); fora dele não
+    // compete na busca normal.
+    const resultados = (await buscarArtigos(consulta, { modulosAtivos })).filter(
+      (r) => r.intentId !== "detalhe_morada",
+    );
     const decisao = decidirResposta(resultados);
 
     // Log tenant-scoped (plano do tenant). A pergunta crua fica AQUI, nunca sobe
@@ -97,6 +139,7 @@ export async function POST(request: Request) {
             grupoFormacaoId: user.grupoFormacaoId ?? null,
           },
           termos,
+          pergunta,
         );
         resposta = r
           ? { slug: p.slug, titulo: aplicarTokens(p.titulo, termos), corpo: r.texto, deepLink: r.deepLink }
