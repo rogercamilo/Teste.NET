@@ -45,9 +45,10 @@ let _id = 0;
 const novoId = () => `m${++_id}`;
 
 export function MiraChat({ variant = "widget", onNavegar }: { variant?: "widget" | "pagina"; onNavegar?: () => void }) {
+  // Termos da própria tenant (useTermos já garante defaults canônicos não-vazios).
   const { grupoFormacao, formando } = useTermos();
-  const gf = (grupoFormacao || "Morada").toLowerCase();
-  const fm = (formando || "Formando").toLowerCase();
+  const gf = grupoFormacao.toLowerCase();
+  const fm = formando.toLowerCase();
 
   const [carregando, setCarregando] = useState(false);
   const [texto, setTexto] = useState("");
