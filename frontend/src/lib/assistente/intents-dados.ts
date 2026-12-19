@@ -125,15 +125,20 @@ export const INTENTS_DADOS: IntentDado[] = [
   {
     id: "visao_moradas",
     titulo: "Visão das moradas",
-    exemplos: ["quantas moradas eu tenho", "resumo das moradas", "quantos grupos de formação", "visão geral das moradas"],
-    tags: ["moradas", "grupos", "quantas", "resumo", "visão geral"],
+    exemplos: [
+      "quais são as moradas ativas na comunidade", "quais moradas eu tenho", "lista de moradas",
+      "nomes das moradas", "quantas moradas eu tenho", "resumo das moradas",
+      "quantos grupos de formação", "visão geral das moradas",
+    ],
+    tags: ["moradas", "grupos", "quais moradas", "lista de moradas", "nomes", "ativas", "quantas", "resumo", "visão geral"],
     papeis: GESTAO,
     responder: (s, t) => {
       if (s.totalGruposFormacao === undefined) return null;
       const resumo = s.gruposFormacaoResumo ?? [];
       const vigentes = resumo.filter((m) => m.temPlano && m.gradeVigente).length;
+      const lista = resumo.length ? `: ${nomes(resumo, 6)}` : "";
       return {
-        texto: `Sua comunidade tem ${s.totalGruposFormacao} ${low(pl(t.grupoFormacao))}; ${vigentes} com plano e grade vigente.`,
+        texto: `Sua comunidade tem ${s.totalGruposFormacao} ${low(pl(t.grupoFormacao))} ativas${lista}. ${vigentes} com plano e grade vigente.`,
         deepLink: "/grupos-formacao",
       };
     },
