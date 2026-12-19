@@ -1970,6 +1970,10 @@ model Depoimento {
 model AssistenteArtigo {
   id           String   @id @default(cuid())
   slug         String   @unique
+  // "artigo" = texto do manual; "intent_dado" = intenção de dado (a resposta é
+  // COMPUTADA por uma ferramenta escopada, não o corpo). A busca é a mesma.
+  tipo         String   @default("artigo")
+  intentId     String? // id da ferramenta no registry (quando tipo = intent_dado)
   secao        String
   titulo       String
   corpo        String

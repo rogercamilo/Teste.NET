@@ -14,6 +14,8 @@ interface LinhaBusca {
   corpo: string;
   deepLink: string | null;
   gatedModulo: string | null;
+  tipo: string;
+  intentId: string | null;
   rank_fts: number;
   sim: number;
 }
@@ -34,7 +36,7 @@ export async function buscarArtigos(
 
   const linhas = await prisma.$queryRaw<LinhaBusca[]>(Prisma.sql`
     SELECT
-      slug, secao, titulo, corpo, "deepLink", "gatedModulo",
+      slug, secao, titulo, corpo, "deepLink", "gatedModulo", tipo, "intentId",
       ts_rank(to_tsvector('portuguese', f_unaccent(busca)), plainto_tsquery('portuguese', f_unaccent(${q}))) AS rank_fts,
       word_similarity(f_unaccent(${q}), f_unaccent(busca)) AS sim
     FROM "AssistenteArtigo"
@@ -61,6 +63,8 @@ export async function buscarArtigos(
         corpo: l.corpo,
         deepLink: l.deepLink,
         gatedModulo: l.gatedModulo,
+        tipo: l.tipo,
+        intentId: l.intentId,
         rankFts,
         sim,
         score: rankFts * 5 + sim,

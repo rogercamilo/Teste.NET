@@ -5,10 +5,11 @@ import { logError } from "@/lib/audit-log";
 import { limiters } from "@/lib/rate-limit";
 import { SessionUser as SU } from "@/lib/auth-helpers";
 import { hasVocacionalAccess } from "@/types";
-import type { TipoOrganizacao } from "@/types";
+import type { TipoOrganizacao, PerfilUsuario } from "@/types";
 import { aplicarTokens, type AjudaTermos } from "@/lib/ajuda/conteudo";
 import { buscarArtigos } from "@/lib/assistente/busca";
 import { canonizarTermos, decidirResposta, normalizarPergunta } from "@/lib/assistente/ranking";
+import { executarFerramenta } from "@/lib/assistente/ferramentas";
 
 const MAX_PERGUNTA = 500;
 
@@ -81,14 +82,34 @@ export async function POST(request: Request) {
       select: { id: true },
     });
 
-    const resposta = decisao.principal
-      ? {
-          slug: decisao.principal.slug,
-          titulo: aplicarTokens(decisao.principal.titulo, termos),
-          corpo: aplicarTokens(decisao.principal.corpo, termos),
-          deepLink: decisao.principal.deepLink,
-        }
-      : null;
+    let resposta: { slug: string; titulo: string; corpo: string; deepLink: string | null } | null = null;
+    if (decisao.principal) {
+      const p = decisao.principal;
+      if (p.tipo === "intent_dado" && p.intentId) {
+        // Intenção de dado: executa pelo GATEWAY (escopo + papel + loader). O texto
+        // já vem humano e com a terminologia do tenant aplicada.
+        const r = await executarFerramenta(
+          p.intentId,
+          {
+            organizacaoId: user.organizacaoId,
+            usuarioId: user.id ?? null,
+            perfil: (user.role ?? "formador_comunitario") as PerfilUsuario,
+            grupoFormacaoId: user.grupoFormacaoId ?? null,
+          },
+          termos,
+        );
+        resposta = r
+          ? { slug: p.slug, titulo: aplicarTokens(p.titulo, termos), corpo: r.texto, deepLink: r.deepLink }
+          : { slug: p.slug, titulo: aplicarTokens(p.titulo, termos), corpo: aplicarTokens(p.corpo, termos), deepLink: p.deepLink };
+      } else {
+        resposta = {
+          slug: p.slug,
+          titulo: aplicarTokens(p.titulo, termos),
+          corpo: aplicarTokens(p.corpo, termos),
+          deepLink: p.deepLink,
+        };
+      }
+    }
 
     const sugestoes = decisao.relacionados.map((r) => ({
       slug: r.slug,

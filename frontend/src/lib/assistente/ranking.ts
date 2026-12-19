@@ -13,6 +13,8 @@ export interface ArtigoResultado {
   corpo: string; // mantém tokens
   deepLink: string | null;
   gatedModulo: string | null;
+  tipo: string; // "artigo" | "intent_dado"
+  intentId: string | null; // ferramenta a executar quando tipo = intent_dado
   rankFts: number; // relevância do full-text search (ts_rank, crédito parcial)
   sim: number; // word_similarity (trigram) — tolera erro de digitação
   score: number; // combinado (rankFts*5 + sim) — ordenação e confiança

@@ -170,7 +170,7 @@ export const AJUDA_CONTEUDO: AjudaSecao[] = [
         icon: "Users",
         titulo: "{{formandoPlural}}",
         deepLink: "/formandos",
-        tags: ["ficha", "presença", "progresso", "parecer", "acompanhamento", "1:1"],
+        tags: ["ficha", "presença", "progresso", "parecer", "acompanhamento", "1:1", "registrar acompanhamento", "como acompanhar", "fazer acompanhamento"],
         paragrafos: [
           "É o coração do acompanhamento. Cada {{formando}} tem uma ficha com dados, foto, presença, progresso na etapa, pareceres e o histórico da sua caminhada.",
           "A presença nos encontros alimenta automaticamente o progresso da etapa. O quadro geral da ficha reúne frequência, requisitos cumpridos e o parecer consolidado das perspectivas.",

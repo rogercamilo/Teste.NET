@@ -14,7 +14,7 @@ const TERMOS: AjudaTermos = {
 };
 
 function artigo(slug: string, score: number): ArtigoResultado {
-  return { slug, secao: "x", titulo: slug, corpo: "", deepLink: null, gatedModulo: null, rankFts: 0, sim: 0, score };
+  return { slug, secao: "x", titulo: slug, corpo: "", deepLink: null, gatedModulo: null, tipo: "artigo", intentId: null, rankFts: 0, sim: 0, score };
 }
 
 describe("normalizarPergunta", () => {

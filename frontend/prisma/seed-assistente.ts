@@ -16,6 +16,7 @@ import {
   textoBuscavel,
   type AjudaTermos,
 } from "../src/lib/ajuda/conteudo";
+import { INTENTS_DADOS } from "../src/lib/assistente/intents-dados";
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
@@ -56,6 +57,8 @@ async function main() {
       deepLink: a.deepLink ?? null,
       tags: a.tags ?? [],
       gatedModulo: a.gatedModulo ?? null,
+      tipo: "artigo",
+      intentId: null,
       ordem: i,
       ativo: true,
     };
@@ -67,12 +70,39 @@ async function main() {
     });
   }
 
-  // Poda artigos que saíram do manual.
+  // Intenções de dado (resposta COMPUTADA pelo gateway): linhas pesquisáveis
+  // tipo "intent_dado". A busca sai dos exemplos+tags; o corpo não é renderizado.
+  for (let j = 0; j < INTENTS_DADOS.length; j++) {
+    const it = INTENTS_DADOS[j];
+    const slug = `intent-${it.id}`;
+    slugs.push(slug);
+    const busca = aplicarTokens([it.titulo, ...it.exemplos, ...it.tags].join(" "), TERMOS_PADRAO);
+    const dados = {
+      secao: "Dados",
+      titulo: it.titulo,
+      corpo: it.titulo,
+      busca,
+      deepLink: null,
+      tags: it.tags,
+      gatedModulo: null,
+      tipo: "intent_dado",
+      intentId: it.id,
+      ordem: 1000 + j,
+      ativo: true,
+    };
+    await prisma.assistenteArtigo.upsert({
+      where: { slug },
+      create: { slug, ...dados },
+      update: dados,
+    });
+  }
+
+  // Poda linhas que saíram (artigos ou intents).
   const removidos = await prisma.assistenteArtigo.deleteMany({
     where: { slug: { notIn: slugs } },
   });
 
-  console.log(`✓ KB do assistente: ${slugs.length} artigos (upsert), ${removidos.count} removidos.`);
+  console.log(`✓ KB do assistente: ${slugs.length} linhas (${AJUDA_ARTIGOS.length} artigos + ${INTENTS_DADOS.length} intents de dado), ${removidos.count} removidas.`);
 }
 
 main()
