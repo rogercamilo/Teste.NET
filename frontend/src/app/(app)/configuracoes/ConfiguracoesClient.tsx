@@ -109,12 +109,13 @@ import type { BillingInfo } from "@/lib/billing-data";
 import type { UsageInfo } from "@/lib/plan-limits";
 import PrivacidadeTab from "@/components/PrivacidadeTab";
 import NotificacoesTab from "@/components/NotificacoesTab";
+import MatrizPermissoes from "@/components/configuracoes/MatrizPermissoes";
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { THEME_PALETTES, applyThemePalette } from "@/lib/themes";
 
-const VALID_TABS = ["perfil", "usuarios", "comunidade", "email", "plano", "notificacoes", "privacidade"];
+const VALID_TABS = ["perfil", "usuarios", "comunidade", "email", "plano", "notificacoes", "privacidade", "permissoes"];
 
 /** Lê a mensagem de erro de uma resposta sem sucesso de forma resiliente.
  *  Respostas de timeout/gateway (502/504) costumam vir como HTML, não JSON —
@@ -263,6 +264,10 @@ export default function ConfiguracoesClient({
             <Bell className="h-3.5 w-3.5" />
             Notificações
           </TabsTrigger>
+          <TabsTrigger value="permissoes" className="text-xs h-7 gap-1.5">
+            <KeyRound className="h-3.5 w-3.5" />
+            Permissões
+          </TabsTrigger>
         </TabsList>
         </div>
 
@@ -393,6 +398,17 @@ export default function ConfiguracoesClient({
             </div>
           </TabsContent>
         )}
+
+        <TabsContent value="permissoes" className="mt-4">
+          <div className="space-y-6">
+            <TabHero
+              icon={<KeyRound />}
+              title="Módulos e Permissões"
+              subtitle="Visão de todas as funcionalidades da plataforma e o nível de acesso de cada perfil."
+            />
+            <MatrizPermissoes />
+          </div>
+        </TabsContent>
       </Tabs>
     </div>
   );
